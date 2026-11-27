@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { GargantuaPage } from './components/GargantuaPage';
 import { RadiantPage } from './components/RadiantPage';
 import { IpodDannyPage } from './components/IpodDannyPage';
+import { IpodStorePage } from './components/IpodStorePage';
 
 export function VideoBackground() {
     const videoRef = useRef(null);
@@ -57,7 +58,8 @@ function NavBar() {
             <div className="nav-links">
                 <a href="/#hero" className="nav-link">Horizon</a>
                 <Link to="/radiant" className="nav-link">Radiant</Link>
-                <Link to="/ipod" className="nav-link">iPod</Link>
+                <Link to="/ipod-mongolia" className="nav-link">iPod Shop</Link>
+                <Link to="/ipod" className="nav-link">iPod Modding</Link>
                 <a href="/portfolio" className="nav-link">Mission Log</a>
                 <a href="/#vessel" className="nav-link">Vessel Specs</a>
                 <a href="/weather" className="nav-link">Atmospheric Data</a>
@@ -82,7 +84,8 @@ function NavBar() {
                 <div className="mobile-nav-links">
                     <a href="/#hero" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Horizon</a>
                     <Link to="/radiant" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Radiant</Link>
-                    <Link to="/ipod" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>iPod</Link>
+                    <Link to="/ipod-mongolia" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>iPod Shop</Link>
+                    <Link to="/ipod" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>iPod Modding</Link>
                     <a href="/portfolio" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Mission Log</a>
                     <a href="/#vessel" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Vessel Specs</a>
                     <a href="/weather" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Atmospheric Data</a>
@@ -226,7 +229,10 @@ function App() {
                 <Route path="/blackhole" element={<GargantuaPage />} />
                 <Route path="/radiant" element={<RadiantPage />} />
                 <Route path="/ipod" element={<IpodDannyPage />} />
-                <Route path="/ipod-mongolia" element={<IpodDannyPage />} />
+                <Route path="/ipod-mongolia" element={<IpodStorePage />} />
+                <Route path="/ipodmongolia" element={<IpodStorePage />} />
+                <Route path="/ipodMongolia" element={<IpodStorePage />} />
+                <Route path="/iPodMongolia" element={<IpodStorePage />} />
             </Routes>
         </Router>
     );

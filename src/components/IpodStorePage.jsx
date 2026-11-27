@@ -1,0 +1,1326 @@
+import { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Link } from 'react-router-dom';
+
+const RECEIVER_EMAIL = 'chuluunbaatar@gmail.com';
+
+const IPOD_PRODUCTS = [
+    {
+        id: 'classic-6-black-80gb',
+        name: 'iPod Classic 6th Gen',
+        subtitle: '80GB · Хар (Matte Black)',
+        category: 'classic',
+        capacity: '80GB',
+        color: 'Хар (Black)',
+        colorHex: '#1d1d1f',
+        price: 500000,
+        year: '2007',
+        dac: 'Cirrus Logic DAC',
+        tag: 'Flagship · Cover Flow',
+        condition: 'Урд тал маш цэвэрхэн · Арын хром зураастай',
+        description:
+            'Өнгөт Cover Flow цэстэй, 20,000 хүртэл дуу багтаах 80GB багтаамжтай 6-р үеийн iPod Classic. Матт хар металл нүүр маш цэвэрхэн, арын хром гэр стандарт хэрэглээний нарийн зураастай.',
+        frontImg: '/ipods/classic-6-black-front.webp',
+        backImg: '/ipods/classic-6-black-back.webp',
+        badgeTone: 'slate',
+    },
+    {
+        id: 'classic-4-photo-20gb',
+        name: 'iPod 4th Gen Photo',
+        subtitle: '20GB · Цагаан (Color Display)',
+        category: 'classic',
+        capacity: '20GB',
+        color: 'Цагаан (Classic White)',
+        colorHex: '#f5f5f7',
+        price: 300000,
+        year: '2005',
+        dac: 'Wolfson WM8975 DAC',
+        tag: 'Өнгөт дэлгэц · Wolfson',
+        condition: 'Урд бие маш цэвэрхэн · Дэлгэц тод',
+        description:
+            'Аудиофилуудын үнэлдэг Wolfson WM8975 чип болон өнгөт дэлгэц хосолсон 2005 оны загвар. Цомгийн ковер болон фото зураг харуулна. Урд тал болон Click Wheel цэвэрхэн.',
+        frontImg: '/ipods/classic-4-photo-20gb-front.webp',
+        backImg: '/ipods/classic-4-photo-20gb-back.webp',
+        badgeTone: 'blue',
+    },
+    {
+        id: 'classic-4-mono-40gb-a',
+        name: 'iPod 4th Gen (Click Wheel)',
+        subtitle: '40GB · Цагаан (A1059 Mono)',
+        category: 'classic',
+        capacity: '40GB',
+        color: 'Цагаан (Classic White)',
+        colorHex: '#f5f5f7',
+        price: 300000,
+        year: '2004',
+        dac: 'Wolfson WM8975 DAC',
+        tag: 'Retro Mono · Wolfson',
+        condition: 'Дэлгэц цэвэр · Дээд ирмэгт хөнгөн ул мөр',
+        description:
+            '2004 оны жинхэнэ ретро цэнхэр-цагаан тусгалтай монохром дэлгэц, Wolfson WM8975 дулаан дуугаралттай 40GB загвар. Дэлгэцийн пиксел бүрэн бүтэн, дээд ирмэг дээр бага зэрэг сэвтэй.',
+        frontImg: '/ipods/classic-4-40gb-front.webp',
+        backImg: '/ipods/classic-4-40gb-back.webp',
+        badgeTone: 'amber',
+    },
+    {
+        id: 'classic-4-mono-40gb-b',
+        name: 'iPod 4th Gen (Click Wheel #2)',
+        subtitle: '40GB · Цагаан (A1059 Mono)',
+        category: 'classic',
+        capacity: '40GB',
+        color: 'Цагаан (Classic White)',
+        colorHex: '#f5f5f7',
+        price: 300000,
+        year: '2004',
+        dac: 'Wolfson WM8975 DAC',
+        tag: 'Retro Mono · Wolfson',
+        condition: 'Хэвийн ажиллагаатай · Дэлгэц доод ирмэгт жижиг толботой',
+        description:
+            '40GB багтаамж, Wolfson WM8975 аудио чип бүхий 2004 оны A1059 загвар. Ажиллагаа бүрэн хэвийн. Анхаарах зүйл: дэлгэцийн доод ирмэг дээр жижиг хар пиксел толбо байгаа (зураг дээрээс шалгана уу).',
+        frontImg: '/ipods/classic-4-40gb-b-front.webp',
+        backImg: '/ipods/classic-4-40gb-b-back.webp',
+        badgeTone: 'amber',
+    },
+    {
+        id: 'nano-4-blue-8gb',
+        name: 'iPod Nano 4th Gen',
+        subtitle: '8GB · Цэнхэр (Electric Blue)',
+        category: 'nano',
+        capacity: '8GB',
+        color: 'Цэнхэр (Electric Blue)',
+        colorHex: '#2542b8',
+        price: 180000,
+        year: '2008',
+        dac: 'Cirrus Logic CS42L58',
+        tag: 'Маш цэвэрхэн · 8GB',
+        condition: 'Маш цэвэрхэн · Цэнэг сайн',
+        description:
+            'Гүн цэнхэр өнгийн аноджуулсан хөнгөн цагаан их биетэй 8GB Nano 4 (A1285). Дэлгэц болон Click Wheel маш цэвэрхэн, өдөр тутам болон бэлтгэлд авч явахад хамгийн тохиромжтой.',
+        frontImg: '/ipods/nano-4-blue-front.webp',
+        backImg: '/ipods/nano-4-blue-back.webp',
+        badgeTone: 'blue',
+    },
+    {
+        id: 'nano-4-pink-4gb',
+        name: 'iPod Nano 4th Gen',
+        subtitle: '4GB · Ягаан (Magenta Pink)',
+        category: 'nano',
+        capacity: '4GB',
+        color: 'Ягаан (Magenta Pink)',
+        colorHex: '#d91b6b',
+        price: 170000,
+        year: '2008',
+        dac: 'Cirrus Logic CS42L58',
+        tag: 'Цэвэрхэн · 4GB',
+        condition: 'Бие цэвэрхэн · Дэлгэц тод',
+        description:
+            'Тод ягаан өнгийн их биетэй 4GB iPod Nano 4 (A1285). Босоо 2.0 инчийн өнгөт дэлгэц маш тод бөгөөд цэнэг сайн барина. Хүлээлгэж өгөхийн өмнө цэвэрлэн бэлтгэж өгнө.',
+        frontImg: '/ipods/nano-4-pink-front.webp',
+        backImg: '/ipods/nano-4-pink-back.webp',
+        badgeTone: 'pink',
+    },
+    {
+        id: 'mini-1-blue-4gb',
+        name: 'iPod Mini (1st Gen)',
+        subtitle: '4GB · Мөсөн Цэнхэр (Ice Blue)',
+        category: 'mini',
+        capacity: '4GB',
+        color: 'Цэнхэр (Ice Blue)',
+        colorHex: '#6c97ab',
+        price: 160000,
+        year: '2004',
+        dac: 'Wolfson WM8731L DAC',
+        tag: 'Collector Icon · Wolfson',
+        condition: 'Бие цэвэрхэн · Гэрэлтдэг дэлгэц',
+        description:
+            '2004 оны iPod Mini 1-р үе! Бат бөх аноджуулсан хөнгөн цагаан гэр болон алдарт Wolfson WM8731L аналог дуугаралттай чип. Ретро дизайн сонирхогчдын сонгодог загвар.',
+        frontImg: '/ipods/mini-1-blue-front.webp',
+        backImg: '/ipods/mini-1-blue-back.webp',
+        badgeTone: 'blue',
+    },
+    {
+        id: 'nano-2-silver-2gb',
+        name: 'iPod Nano 2nd Gen',
+        subtitle: '2GB · Мөнгөлөг (Silver)',
+        category: 'nano',
+        capacity: '2GB',
+        color: 'Мөнгөлөг (Silver)',
+        colorHex: '#c8cacd',
+        price: 120000,
+        year: '2006',
+        dac: 'Wolfson WM8975 DAC',
+        tag: 'Хямд · Wolfson DAC',
+        condition: 'Хөнгөн хэрэглээний зураастай · Хэвийн',
+        description:
+            'Мөнгөлөг хөнгөн цагаан их биетэй 2006 оны iPod Nano 2 (A1199). Wolfson WM8975 чиптэй тул жижигхэн хэрнээ гайхалтай дулаан дуугаралт гаргана. Хамгийн боломжийн үнэтэй iPod.',
+        frontImg: '/ipods/nano-2-silver-front.webp',
+        backImg: '/ipods/nano-2-silver-back.webp',
+        badgeTone: 'slate',
+    },
+];
+
+const CATEGORIES = [
+    { id: 'all', label: 'Бүгд', count: IPOD_PRODUCTS.length },
+    { id: 'classic', label: 'iPod Classic', count: IPOD_PRODUCTS.filter((p) => p.category === 'classic').length },
+    { id: 'nano', label: 'iPod Nano', count: IPOD_PRODUCTS.filter((p) => p.category === 'nano').length },
+    { id: 'mini', label: 'iPod Mini', count: IPOD_PRODUCTS.filter((p) => p.category === 'mini').length },
+];
+
+const MUSIC_TIERS = [
+    {
+        id: 'none',
+        title: 'Дуу хуулуулахгүй',
+        subtitle: 'Үндсэн хоосон / сток төлөвт нь авна',
+        pricePerSong: 0,
+    },
+    {
+        id: 'standard',
+        title: 'Стандарт (MP3 / AAC)',
+        subtitle: 'Өндөр чанартай 256–320kbps формат',
+        pricePerSong: 100,
+    },
+    {
+        id: 'lossless',
+        title: 'Lossless Hi-Fi (ALAC / FLAC)',
+        subtitle: 'CD чанартай жинхэнэ дуугаралт',
+        pricePerSong: 200,
+    },
+];
+
+const BANK_ACCOUNTS = [
+    { id: 'khan', bank: 'Хаан Банк (Чулуунбаатар)', number: 'MN13000500 5111 573 367' },
+    { id: 'mbank', bank: 'М Банк (Чулуунбаатар)', number: 'MN53003900 8000 9696 99' },
+];
+
+const SONG_PRESETS = [50, 100, 200, 500];
+
+const getBadgeClasses = (tone) => {
+    if (tone === 'blue') return 'bg-[#0071e3]/10 text-[#0066cc] border-[#0071e3]/20';
+    if (tone === 'pink') return 'bg-rose-500/10 text-rose-700 border-rose-500/20';
+    if (tone === 'amber') return 'bg-amber-500/10 text-amber-800 border-amber-500/25';
+    return 'bg-neutral-900/5 text-neutral-700 border-neutral-900/10';
+};
+
+export function IpodStorePage() {
+    const [activeCategory, setActiveCategory] = useState('all');
+    const [sortOrder, setSortOrder] = useState('default');
+    const [cardSide, setCardSide] = useState({}); // { [id]: 'front' | 'back' }
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [activeProduct, setActiveProduct] = useState(null);
+    const [modalSide, setModalSide] = useState('front');
+
+    // Music service state
+    const [musicTier, setMusicTier] = useState('none');
+    const [songCount, setSongCount] = useState(100);
+
+    // Checkout form state
+    const [name, setName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [deliveryType, setDeliveryType] = useState('pickup'); // pickup | delivery
+    const [notes, setNotes] = useState('');
+    const [status, setStatus] = useState('idle'); // idle | loading | success | error
+    const [copiedBankId, setCopiedBankId] = useState(null);
+
+    useEffect(() => {
+        const prevTitle = document.title;
+        document.title = 'iPod Mongolia — Бэлэн iPod Худалдаа';
+        return () => {
+            document.title = prevTitle;
+        };
+    }, []);
+
+    const filteredProducts = useMemo(() => {
+        const list = activeCategory === 'all'
+            ? [...IPOD_PRODUCTS]
+            : IPOD_PRODUCTS.filter((p) => p.category === activeCategory);
+
+        if (sortOrder === 'price-asc') {
+            list.sort((a, b) => a.price - b.price);
+        } else if (sortOrder === 'price-desc') {
+            list.sort((a, b) => b.price - a.price);
+        }
+        return list;
+    }, [activeCategory, sortOrder]);
+
+    const selectedProducts = useMemo(
+        () => IPOD_PRODUCTS.filter((p) => selectedIds.includes(p.id)),
+        [selectedIds]
+    );
+
+    const ipodsSubtotal = useMemo(
+        () => selectedProducts.reduce((sum, p) => sum + p.price, 0),
+        [selectedProducts]
+    );
+
+    const activeMusicTier = MUSIC_TIERS.find((t) => t.id === musicTier) || MUSIC_TIERS[0];
+    const normalizedSongs = musicTier === 'none' ? 0 : Math.max(0, Number(songCount) || 0);
+    const musicSubtotal = normalizedSongs * activeMusicTier.pricePerSong;
+    const grandTotal = ipodsSubtotal + musicSubtotal;
+
+    const toggleSelectProduct = (id) => {
+        setSelectedIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+    };
+
+    const selectAndScrollToCheckout = (id) => {
+        setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+        setActiveProduct(null);
+        setTimeout(() => {
+            const el = document.getElementById('checkout-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+    };
+
+    const toggleCardSide = (id, side) => {
+        setCardSide((prev) => ({ ...prev, [id]: side }));
+    };
+
+    const handleCopyBank = async (bank) => {
+        try {
+            await navigator.clipboard.writeText(bank.number);
+            setCopiedBankId(bank.id);
+            setTimeout(() => setCopiedBankId(null), 1800);
+        } catch {
+            // Ignore clipboard errors on restricted browsers
+        }
+    };
+
+    const buildOrderSummaryText = () => {
+        const lines = selectedProducts.map(
+            (p) => `- ${p.name} (${p.capacity}, ${p.color}) — ${p.price.toLocaleString()} ₮`
+        );
+        lines.push('- 30-pin USB цэнэглэгч кабель — Дагалдана (0 ₮)');
+        if (musicTier !== 'none') {
+            lines.push(
+                `- Дуу хуулах: ${activeMusicTier.title} (~${normalizedSongs} дуу × ${activeMusicTier.pricePerSong} ₮ = ${musicSubtotal.toLocaleString()} ₮)`
+            );
+        }
+        return lines.join('\n');
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (selectedProducts.length === 0) {
+            alert('Та худалдан авах iPod-оо эхлээд сонгоно уу.');
+            const catalogEl = document.getElementById('catalog-section');
+            if (catalogEl) catalogEl.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+        if (!name.trim() || !phone.trim()) {
+            alert('Нэр болон утасны дугаараа оруулна уу.');
+            return;
+        }
+
+        setStatus('loading');
+
+        const payload = {
+            _subject: `Шинэ iPod Худалдан Авалтын Захиалга - ${name}`,
+            Хуудас: 'iPod Mongolia Store (Бэлэн худалдаа)',
+            Нэр: name,
+            Утас: phone,
+            Хүлээн_авах: deliveryType === 'pickup' ? 'Өөрөө ирж шалгаад авна (УБ)' : 'Хүргэлтээр авах (УБ)',
+            Сонгосон_бараа: buildOrderSummaryText(),
+            Нийт_дүн: `${grandTotal.toLocaleString()} ₮`,
+            Нэмэлт_тайлбар: notes || 'Байхгүй',
+        };
+
+        try {
+            const response = await fetch(`https://formsubmit.co/ajax/${RECEIVER_EMAIL}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (response.ok && result.success) {
+                setStatus('success');
+            } else {
+                setStatus('error');
+            }
+        } catch (error) {
+            console.error('Error submitting store order:', error);
+            setStatus('error');
+        }
+    };
+
+    return (
+        <div
+            className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white pb-24"
+            style={{ fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
+        >
+            {/* Classic Apple Frosted Silver Header */}
+            <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[#d2d2d7]/80">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <Link
+                            to="/"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] transition-colors"
+                            title="Нүүр хуудас руу буцах"
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M19 12H5M5 12L12 19M5 12L12 5" />
+                            </svg>
+                        </Link>
+                        <div className="flex items-center gap-2.5">
+                            <img
+                                src="/ipods/ipod-mongolia-logo-clean.png"
+                                alt="iPod Mongolia"
+                                className="h-9 sm:h-10 w-auto mix-blend-multiply"
+                            />
+                            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f5f5f7] text-[#6e6e73] border border-[#d2d2d7]">
+                                Store · Бэлэн худалдаа
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <Link
+                            to="/ipod"
+                            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#e8e8ed] hover:to-[#dcdce2] border border-[#c7c7cc] shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all"
+                        >
+                            <span className="hidden md:inline">Өөрийн iPod-г сайжруулах</span>
+                            <span className="md:hidden">Custom Засвар</span>
+                            <span aria-hidden="true">→</span>
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById('checkout-section');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shadow-[0_2px_6px_rgba(0,113,227,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all cursor-pointer"
+                        >
+                            <span>Сагс</span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px] font-mono leading-none">
+                                {selectedIds.length}
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* Retro Apple Minimalist Hero */}
+            <section className="bg-white border-b border-[#e5e5ea] relative overflow-hidden">
+                <div
+                    className="absolute inset-0 pointer-events-none opacity-60"
+                    style={{
+                        backgroundImage:
+                            'radial-gradient(circle at 50% 0%, rgba(0, 113, 227, 0.06) 0%, transparent 60%)',
+                    }}
+                />
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-14 text-center relative">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f7] border border-[#d2d2d7] text-xs font-medium text-[#424245] mb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        Нийт {IPOD_PRODUCTS.length} ширхэг бэлэн · Шалгагдсан оригинал iPod
+                    </div>
+
+                    <h1
+                        className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.08]"
+                        style={{ fontFamily: '"Space Grotesk", "Plus Jakarta Sans", sans-serif' }}
+                    >
+                        1,000 дууг халаасандаа.
+                    </h1>
+                    <p className="mt-4 text-base sm:text-lg text-[#6e6e73] max-w-2xl mx-auto leading-relaxed">
+                        Утасны анхаарал сарниулалтгүй, цэвэр хөгжмийн мэдрэмж. Манай цуглуулга дахь бэлэн{' '}
+                        <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
+                        <strong className="text-[#1d1d1f] font-semibold">Mini</strong> болон{' '}
+                        <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загваруудаас сонгоорой.
+                    </p>
+
+                    {/* Value Guarantees Strip */}
+                    <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto text-left">
+                        <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-white border border-[#d2d2d7] flex items-center justify-center shrink-0 text-base shadow-xs">
+                                🔌
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-[#1d1d1f]">USB кабель дагалдана</div>
+                                <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
+                                    Бүх iPod-д 30-pin цэнэглэгч, дата кабель үнэгүй дагалдана.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-white border border-[#d2d2d7] flex items-center justify-center shrink-0 text-base shadow-xs">
+                                🎵
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-[#1d1d1f]">Дуу хуулах: 100 – 200 ₮</div>
+                                <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
+                                    Хүсвэл MP3 (100₮) эсвэл Lossless ALAC (200₮) дуу суулгаж өгнө.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-white border border-[#d2d2d7] flex items-center justify-center shrink-0 text-base shadow-xs">
+                                🎧
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-[#1d1d1f]">Бодит зураг · Шалгагдсан</div>
+                                <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
+                                    Төхөөрөмж бүрийн урд болон арын бодит зургийг эндээс үзнэ үү.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Main Catalog Section */}
+            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-8">
+                {/* Filter & Sort Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {CATEGORIES.map((cat) => {
+                            const active = activeCategory === cat.id;
+                            return (
+                                <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => setActiveCategory(cat.id)}
+                                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                        active
+                                            ? 'bg-[#1d1d1f] text-white shadow-sm'
+                                            : 'bg-white text-[#424245] border border-[#d2d2d7] hover:border-[#86868b] hover:text-[#1d1d1f]'
+                                    }`}
+                                >
+                                    <span>{cat.label}</span>
+                                    <span
+                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                                            active ? 'bg-white/20 text-white' : 'bg-[#f5f5f7] text-[#6e6e73]'
+                                        }`}
+                                    >
+                                        {cat.count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end sm:self-auto">
+                        <label htmlFor="sort-select" className="text-xs font-medium text-[#6e6e73]">
+                            Эрэмбэ:
+                        </label>
+                        <select
+                            id="sort-select"
+                            value={sortOrder}
+                            onChange={(e) => setSortOrder(e.target.value)}
+                            className="bg-white border border-[#d2d2d7] rounded-full px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] cursor-pointer"
+                        >
+                            <option value="default">Анхдагч дараалал</option>
+                            <option value="price-asc">Үнэ: Багаас их рүү</option>
+                            <option value="price-desc">Үнэ: Ихээс бага руу</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Product Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {filteredProducts.map((product) => {
+                        const side = cardSide[product.id] || 'front';
+                        const isSelected = selectedIds.includes(product.id);
+                        const imgSrc = side === 'front' ? product.frontImg : product.backImg;
+
+                        return (
+                            <motion.article
+                                layout
+                                key={product.id}
+                                className={`bg-white rounded-3xl border transition-all duration-300 flex flex-col overflow-hidden group ${
+                                    isSelected
+                                        ? 'border-[#0071e3] ring-2 ring-[#0071e3]/20 shadow-[0_12px_32px_rgba(0,113,227,0.12)]'
+                                        : 'border-[#e5e5ea] hover:border-[#c7c7cc] shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.07)]'
+                                }`}
+                            >
+                                {/* Image Box */}
+                                <div className="relative aspect-[3/4] bg-[#f5f5f7] overflow-hidden">
+                                    <img
+                                        src={imgSrc}
+                                        alt={`${product.name} ${product.subtitle} (${side === 'front' ? 'Урд тал' : 'Ар тал'})`}
+                                        loading="lazy"
+                                        onClick={() => {
+                                            setActiveProduct(product);
+                                            setModalSide(side);
+                                        }}
+                                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 cursor-zoom-in"
+                                    />
+
+                                    {/* Top-left Highlight Tag */}
+                                    <span
+                                        className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-semibold border backdrop-blur-md ${getBadgeClasses(
+                                            product.badgeTone
+                                        )} bg-white/85`}
+                                    >
+                                        {product.tag}
+                                    </span>
+
+                                    {/* Front / Back Switcher */}
+                                    <div
+                                        className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex bg-white/90 backdrop-blur-md rounded-full p-0.5 border border-[#d2d2d7] shadow-sm"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleCardSide(product.id, 'front')}
+                                            className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                                                side === 'front'
+                                                    ? 'bg-[#1d1d1f] text-white'
+                                                    : 'text-[#6e6e73] hover:text-[#1d1d1f]'
+                                            }`}
+                                        >
+                                            Урд
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleCardSide(product.id, 'back')}
+                                            className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                                                side === 'back'
+                                                    ? 'bg-[#1d1d1f] text-white'
+                                                    : 'text-[#6e6e73] hover:text-[#1d1d1f]'
+                                            }`}
+                                        >
+                                            Ар
+                                        </button>
+                                    </div>
+
+                                    {/* Zoom indicator button */}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setActiveProduct(product);
+                                            setModalSide(side);
+                                        }}
+                                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/85 hover:bg-white border border-[#d2d2d7] flex items-center justify-center text-[#424245] hover:text-[#1d1d1f] shadow-xs transition-all cursor-pointer"
+                                        title="Томруулж харах"
+                                    >
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <circle cx="11" cy="11" r="8" />
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                            <line x1="11" y1="8" x2="11" y2="14" />
+                                            <line x1="8" y1="11" x2="14" y2="11" />
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                {/* Card Content */}
+                                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[11px] font-mono font-semibold text-[#6e6e73] uppercase tracking-wide">
+                                                {product.year} · {product.capacity}
+                                            </span>
+                                            <span
+                                                className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                                                style={{ backgroundColor: product.colorHex }}
+                                                title={product.color}
+                                            />
+                                        </div>
+
+                                        <h2 className="text-lg font-bold text-[#1d1d1f] mt-1 leading-snug">
+                                            {product.name}
+                                        </h2>
+                                        <p className="text-xs font-medium text-[#6e6e73] mt-0.5">
+                                            {product.color}
+                                        </p>
+
+                                        <div className="mt-3 space-y-1.5 text-[11px] text-[#424245]">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-[#0071e3]">●</span>
+                                                <span className="font-mono font-medium">{product.dac}</span>
+                                            </div>
+                                            <div className="flex items-start gap-1.5">
+                                                <span className="text-emerald-600 mt-0.5">✓</span>
+                                                <span>{product.condition}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1.5 text-[#6e6e73]">
+                                                <span>🔌</span>
+                                                <span>USB 30-pin кабель дагалдана</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-3 border-t border-[#f0f0f3]">
+                                        <div className="flex items-baseline justify-between mb-3">
+                                            <span className="text-[11px] text-[#6e6e73]">Үнэ</span>
+                                            <span className="text-xl font-extrabold text-[#1d1d1f] font-mono tracking-tight">
+                                                {product.price.toLocaleString()} ₮
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveProduct(product);
+                                                    setModalSide(side);
+                                                }}
+                                                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#ececf0] hover:to-[#e0e0e6] border border-[#c7c7cc] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all cursor-pointer"
+                                            >
+                                                Дэлгэрэнгүй
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSelectProduct(product.id)}
+                                                className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                                                    isSelected
+                                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs'
+                                                        : 'bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] text-white border border-[#0062c4] shadow-[0_1px_4px_rgba(0,113,227,0.25),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                                                }`}
+                                            >
+                                                {isSelected ? 'Сонгосон ✓' : 'Сонгох'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.article>
+                        );
+                    })}
+                </div>
+
+                {/* Checkout & Music Add-on Section */}
+                <section id="checkout-section" className="pt-8 scroll-mt-20">
+                    <div className="bg-white rounded-3xl border border-[#d2d2d7]/80 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
+                        <div className="bg-gradient-to-b from-[#fafafa] to-[#f2f2f5] border-b border-[#e5e5ea] px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <span className="text-[11px] font-mono uppercase tracking-widest text-[#0071e3] font-semibold">
+                                    Order &amp; Checkout
+                                </span>
+                                <h2 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] mt-0.5">
+                                    Захиалга баталгаажуулах
+                                </h2>
+                            </div>
+                            {selectedProducts.length > 0 && (
+                                <span className="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-[#0071e3]/10 text-[#0066cc] border border-[#0071e3]/20 w-fit">
+                                    {selectedProducts.length} ширхэг iPod сонгогдлоо
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="p-6 sm:p-8">
+                            {status === 'success' ? (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.97 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="max-w-lg mx-auto py-8 text-center space-y-5"
+                                >
+                                    <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                                        ✓
+                                    </div>
+                                    <div>
+                                        <h3 className="text-2xl font-bold text-[#1d1d1f]">
+                                            Таны захиалгыг хүлээж авлаа!
+                                        </h3>
+                                        <p className="text-sm text-[#6e6e73] mt-2 leading-relaxed">
+                                            Захиалгын мэдээлэл амжилттай илгээгдлээ. Бид тантай{' '}
+                                            <strong className="text-[#1d1d1f]">{phone}</strong> дугаараар тун удахгүй
+                                            холбогдоно.
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-[#f5f5f7] border border-[#e5e5ea] rounded-2xl p-5 text-left text-xs space-y-2">
+                                        <div className="font-mono uppercase text-[10px] text-[#6e6e73]">
+                                            Захиалгын хураангуй
+                                        </div>
+                                        <p>
+                                            <strong>Захиалагч:</strong> {name} ({phone})
+                                        </p>
+                                        <p>
+                                            <strong>Хүлээн авах:</strong>{' '}
+                                            {deliveryType === 'pickup' ? 'Өөрөө ирж авна' : 'Хүргэлтээр авна'}
+                                        </p>
+                                        <div className="pt-2 border-t border-[#e5e5ea] whitespace-pre-line text-[#424245] leading-relaxed">
+                                            {buildOrderSummaryText()}
+                                        </div>
+                                        <p className="pt-2 border-t border-[#e5e5ea] text-sm font-bold text-[#1d1d1f]">
+                                            Нийт дүн: {grandTotal.toLocaleString()} ₮
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setStatus('idle');
+                                            setSelectedIds([]);
+                                            setMusicTier('none');
+                                            setNotes('');
+                                        }}
+                                        className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                                    >
+                                        Шинэ захиалга үүсгэх
+                                    </button>
+                                </motion.div>
+                            ) : (
+                                <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                    {/* Left Column: Selected iPods + Music Service + Details */}
+                                    <div className="lg:col-span-7 space-y-8">
+                                        {/* 1. Selected iPods */}
+                                        <div className="space-y-3">
+                                            <h3 className="text-sm font-bold text-[#1d1d1f] flex items-center gap-2">
+                                                <span className="w-5 h-5 rounded-full bg-[#1d1d1f] text-white text-[11px] font-mono inline-flex items-center justify-center">
+                                                    1
+                                                </span>
+                                                Сонгосон iPod
+                                            </h3>
+
+                                            {selectedProducts.length === 0 ? (
+                                                <div className="p-5 rounded-2xl bg-[#f5f5f7] border border-dashed border-[#c7c7cc] text-center space-y-3">
+                                                    <p className="text-xs text-[#6e6e73]">
+                                                        Одоогоор ямар нэг iPod сонгогдоогүй байна. Дээрх жагсаалтаас{' '}
+                                                        <strong className="text-[#1d1d1f]">Сонгох</strong> товч дээр
+                                                        дарж сонгоно уу.
+                                                    </p>
+                                                    <div className="flex flex-wrap justify-center gap-2">
+                                                        {IPOD_PRODUCTS.map((p) => (
+                                                            <button
+                                                                key={p.id}
+                                                                type="button"
+                                                                onClick={() => toggleSelectProduct(p.id)}
+                                                                className="px-3 py-1.5 rounded-full bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[11px] font-medium text-[#1d1d1f] transition-colors cursor-pointer"
+                                                            >
+                                                                + {p.name} ({p.capacity}) · {p.price.toLocaleString()} ₮
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-2.5">
+                                                    {selectedProducts.map((p) => (
+                                                        <div
+                                                            key={p.id}
+                                                            className="p-3.5 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-between gap-4"
+                                                        >
+                                                            <div className="flex items-center gap-3.5 min-w-0">
+                                                                <img
+                                                                    src={p.frontImg}
+                                                                    alt={p.name}
+                                                                    className="w-12 h-14 object-cover rounded-xl border border-[#d2d2d7] shrink-0"
+                                                                />
+                                                                <div className="min-w-0">
+                                                                    <div className="text-sm font-bold text-[#1d1d1f] truncate">
+                                                                        {p.name} ({p.capacity})
+                                                                    </div>
+                                                                    <div className="text-xs text-[#6e6e73]">
+                                                                        {p.color} · 🔌 USB кабель дагалдана
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center gap-3 shrink-0">
+                                                                <span className="text-sm font-bold font-mono text-[#1d1d1f]">
+                                                                    {p.price.toLocaleString()} ₮
+                                                                </span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => toggleSelectProduct(p.id)}
+                                                                    className="w-7 h-7 rounded-full bg-white hover:bg-rose-50 border border-[#d2d2d7] hover:border-rose-300 text-[#6e6e73] hover:text-rose-600 flex items-center justify-center text-xs transition-colors cursor-pointer"
+                                                                    title="Хасах"
+                                                                >
+                                                                    ✕
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* 2. Music Preloading Service */}
+                                        <div className="space-y-3 pt-4 border-t border-[#e5e5ea]">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h3 className="text-sm font-bold text-[#1d1d1f] flex items-center gap-2">
+                                                    <span className="w-5 h-5 rounded-full bg-[#1d1d1f] text-white text-[11px] font-mono inline-flex items-center justify-center">
+                                                        2
+                                                    </span>
+                                                    Дуу хөгжим суулгуулах (Сонголтоор)
+                                                </h3>
+                                                <span className="text-[11px] font-mono font-semibold text-[#0071e3]">
+                                                    100 – 200 ₮ / дуу
+                                                </span>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                                {MUSIC_TIERS.map((tier) => {
+                                                    const active = musicTier === tier.id;
+                                                    return (
+                                                        <button
+                                                            key={tier.id}
+                                                            type="button"
+                                                            onClick={() => setMusicTier(tier.id)}
+                                                            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                                                                active
+                                                                    ? 'bg-[#0071e3]/[0.06] border-[#0071e3] ring-1 ring-[#0071e3]/20'
+                                                                    : 'bg-[#f5f5f7] border-[#e5e5ea] hover:border-[#c7c7cc]'
+                                                            }`}
+                                                        >
+                                                            <div>
+                                                                <div className="text-xs font-bold text-[#1d1d1f]">
+                                                                    {tier.title}
+                                                                </div>
+                                                                <div className="text-[11px] text-[#6e6e73] mt-1 leading-snug">
+                                                                    {tier.subtitle}
+                                                                </div>
+                                                            </div>
+                                                            <div className="mt-2.5 text-xs font-mono font-bold text-[#0066cc]">
+                                                                {tier.pricePerSong > 0
+                                                                    ? `${tier.pricePerSong} ₮ / дуу`
+                                                                    : 'Үнэгүй (0 ₮)'}
+                                                            </div>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {musicTier !== 'none' && (
+                                                <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] space-y-3">
+                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                        <div>
+                                                            <label
+                                                                htmlFor="song-count-input"
+                                                                className="text-xs font-bold text-[#1d1d1f] block"
+                                                            >
+                                                                Суулгах дууны багцаа тоо:
+                                                            </label>
+                                                            <span className="text-[11px] text-[#6e6e73]">
+                                                                Хүссэн дуу, хамтлаг, цомгийн нэрсээ доорх тайлбар хэсэгт
+                                                                бичээрэй.
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <input
+                                                                id="song-count-input"
+                                                                type="number"
+                                                                min="1"
+                                                                max="20000"
+                                                                value={songCount}
+                                                                onChange={(e) => setSongCount(e.target.value)}
+                                                                className="w-24 px-3 py-1.5 rounded-xl bg-white border border-[#c7c7cc] text-sm font-mono font-bold text-center focus:outline-none focus:border-[#0071e3]"
+                                                            />
+                                                            <span className="text-xs text-[#6e6e73]">дуу</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e5e5ea]">
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {SONG_PRESETS.map((preset) => (
+                                                                <button
+                                                                    key={preset}
+                                                                    type="button"
+                                                                    onClick={() => setSongCount(preset)}
+                                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+                                                                        Number(songCount) === preset
+                                                                            ? 'bg-[#1d1d1f] text-white'
+                                                                            : 'bg-white border border-[#d2d2d7] text-[#424245] hover:border-[#86868b]'
+                                                                    }`}
+                                                                >
+                                                                    {preset} дуу
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                        <div className="text-xs font-mono font-bold text-[#1d1d1f]">
+                                                            Тооцоолсон: +{musicSubtotal.toLocaleString()} ₮
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* 3. Customer Info */}
+                                        <div className="space-y-4 pt-4 border-t border-[#e5e5ea]">
+                                            <h3 className="text-sm font-bold text-[#1d1d1f] flex items-center gap-2">
+                                                <span className="w-5 h-5 rounded-full bg-[#1d1d1f] text-white text-[11px] font-mono inline-flex items-center justify-center">
+                                                    3
+                                                </span>
+                                                Худалдан авагчийн мэдээлэл
+                                            </h3>
+
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="text-xs font-semibold text-[#424245] block mb-1.5">
+                                                        Нэр *
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        placeholder="Таны нэр"
+                                                        value={name}
+                                                        onChange={(e) => setName(e.target.value)}
+                                                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] border border-[#d2d2d7] focus:bg-white focus:border-[#0071e3] focus:outline-none text-sm transition-colors"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-xs font-semibold text-[#424245] block mb-1.5">
+                                                        Утасны дугаар *
+                                                    </label>
+                                                    <input
+                                                        type="tel"
+                                                        required
+                                                        placeholder="9900xxxx"
+                                                        value={phone}
+                                                        onChange={(e) => setPhone(e.target.value)}
+                                                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] border border-[#d2d2d7] focus:bg-white focus:border-[#0071e3] focus:outline-none text-sm transition-colors"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDeliveryType('pickup')}
+                                                    className={`p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                                                        deliveryType === 'pickup'
+                                                            ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                                                            : 'bg-[#f5f5f7] text-[#424245] border-[#d2d2d7]'
+                                                    }`}
+                                                >
+                                                    Өөрөө ирж шалгаад авна
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDeliveryType('delivery')}
+                                                    className={`p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                                                        deliveryType === 'delivery'
+                                                            ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                                                            : 'bg-[#f5f5f7] text-[#424245] border-[#d2d2d7]'
+                                                    }`}
+                                                >
+                                                    Хүргэлтээр авах
+                                                </button>
+                                            </div>
+
+                                            <div>
+                                                <label className="text-xs font-semibold text-[#424245] block mb-1.5">
+                                                    Тэмдэглэл / Суулгуулах дууны хүсэлт / Хаяг
+                                                </label>
+                                                <textarea
+                                                    rows="3"
+                                                    placeholder="Жишээ: Linkin Park, Nujabes, Монгол 90-ээд оны дуунууд суулгуулъя / Хүргэлтийн хаяг..."
+                                                    value={notes}
+                                                    onChange={(e) => setNotes(e.target.value)}
+                                                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] border border-[#d2d2d7] focus:bg-white focus:border-[#0071e3] focus:outline-none text-sm resize-none transition-colors"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Right Column: Summary & Payment Details */}
+                                    <div className="lg:col-span-5 space-y-5">
+                                        {/* Summary Box */}
+                                        <div className="p-6 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] space-y-4">
+                                            <h3 className="text-sm font-bold text-[#1d1d1f]">Төлбөрийн тооцоо</h3>
+
+                                            <div className="space-y-2 text-xs text-[#424245]">
+                                                <div className="flex justify-between">
+                                                    <span>Сонгосон iPod ({selectedProducts.length} ш):</span>
+                                                    <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                        {ipodsSubtotal.toLocaleString()} ₮
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between">
+                                                    <span>USB 30-pin кабель:</span>
+                                                    <span className="font-semibold text-emerald-700">Дагалдана (0 ₮)</span>
+                                                </div>
+                                                {musicTier !== 'none' && (
+                                                    <div className="flex justify-between">
+                                                        <span>
+                                                            Дуу хуулах ({normalizedSongs} × {activeMusicTier.pricePerSong} ₮):
+                                                        </span>
+                                                        <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                            +{musicSubtotal.toLocaleString()} ₮
+                                                        </span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="pt-4 border-t border-[#d2d2d7] flex items-baseline justify-between">
+                                                <span className="text-xs font-bold uppercase tracking-wide text-[#6e6e73]">
+                                                    Нийт төлөх дүн
+                                                </span>
+                                                <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#1d1d1f] tracking-tight">
+                                                    {grandTotal.toLocaleString()} ₮
+                                                </span>
+                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={status === 'loading'}
+                                                className="w-full py-3.5 px-6 rounded-2xl text-sm font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] disabled:opacity-60 border border-[#0062c4] shadow-[0_4px_12px_rgba(0,113,227,0.3),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2"
+                                            >
+                                                {status === 'loading' ? 'Илгээж байна...' : 'Захиалга илгээх →'}
+                                            </button>
+
+                                            {status === 'error' && (
+                                                <p className="text-xs text-rose-600 font-medium text-center">
+                                                    Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Bank & Contact Box */}
+                                        <div className="p-5 rounded-2xl bg-white border border-[#e5e5ea] space-y-4">
+                                            <div>
+                                                <h4 className="text-xs font-bold text-[#1d1d1f] mb-2">
+                                                    Шилжүүлэг хийх дансууд
+                                                </h4>
+                                                <div className="space-y-2">
+                                                    {BANK_ACCOUNTS.map((acc) => (
+                                                        <div
+                                                            key={acc.id}
+                                                            className="p-3 rounded-xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-between gap-2"
+                                                        >
+                                                            <div>
+                                                                <div className="text-[10px] font-medium text-[#6e6e73]">
+                                                                    {acc.bank}
+                                                                </div>
+                                                                <div className="text-xs font-mono font-bold text-[#1d1d1f] mt-0.5">
+                                                                    {acc.number}
+                                                                </div>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleCopyBank(acc)}
+                                                                className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[10px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
+                                                            >
+                                                                {copiedBankId === acc.id ? 'Хууллаа ✓' : 'Хуулах'}
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <div className="pt-3 border-t border-[#e5e5ea] grid grid-cols-2 gap-2 text-xs">
+                                                <a
+                                                    href="tel:99029760"
+                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                >
+                                                    <div className="text-[10px] text-[#6e6e73]">Утас</div>
+                                                    <div className="font-bold font-mono text-[#1d1d1f] mt-0.5">
+                                                        99029760
+                                                    </div>
+                                                </a>
+                                                <a
+                                                    href="https://facebook.com/iPodMongolia"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                >
+                                                    <div className="text-[10px] text-[#6e6e73]">Facebook</div>
+                                                    <div className="font-bold text-[#0066cc] mt-0.5 truncate">
+                                                        /iPodMongolia ↗
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Cross-Link Promo Card to Custom Workshop */}
+                <section className="rounded-3xl bg-gradient-to-br from-[#1d1d1f] via-[#2b2b30] to-[#121215] text-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+                    <div className="space-y-2 max-w-xl">
+                        <span className="text-[11px] font-mono uppercase tracking-widest text-indigo-300">
+                            iPod Mongolia Custom Workshop
+                        </span>
+                        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                            Танд хуучин эсвэл батарей муудсан iPod Classic байгаа юу?
+                        </h3>
+                        <p className="text-sm text-neutral-300 leading-relaxed">
+                            Өөрийн iPod-д 128GB–512GB SD карт, 2000mAh батарей, өнгө өнгийн металл урд болон U2 арын гэр,
+                            дэлгэц захиалан суулгуулаарай.
+                        </p>
+                    </div>
+                    <Link
+                        to="/ipod"
+                        className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-100 text-[#1d1d1f] font-bold text-sm transition-all shrink-0 shadow-lg"
+                    >
+                        Custom Modding хийлгэх →
+                    </Link>
+                </section>
+            </main>
+
+            {/* Footer */}
+            <footer className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 text-center text-xs text-[#6e6e73] space-y-2">
+                <p className="font-medium text-[#424245]">iPod Mongolia · Улаанбаатар</p>
+                <p>Ажиллагаа шалгагдсан оригинал Apple iPod цуглуулга · Утас: 99029760</p>
+            </footer>
+
+            {/* Floating Quick Bar when items are selected */}
+            <AnimatePresence>
+                {selectedProducts.length > 0 && status !== 'success' && (
+                    <motion.div
+                        initial={{ y: 80, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 80, opacity: 0 }}
+                        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-xl bg-white/95 backdrop-blur-xl border border-[#c7c7cc] shadow-[0_10px_30px_rgba(0,0,0,0.14)] rounded-full px-4 py-2.5 flex items-center justify-between gap-4"
+                    >
+                        <div className="min-w-0 pl-2">
+                            <div className="text-xs font-bold text-[#1d1d1f] truncate">
+                                Сонгосон: {selectedProducts.length} iPod
+                            </div>
+                            <div className="text-[11px] font-mono text-[#0066cc] font-semibold">
+                                Нийт: {grandTotal.toLocaleString()} ₮
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById('checkout-section');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                            className="px-5 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shrink-0 cursor-pointer"
+                        >
+                            Захиалга өгөх ↓
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Product Detail & Gallery Modal */}
+            <AnimatePresence>
+                {activeProduct && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setActiveProduct(null)}
+                        className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.96, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.96, opacity: 0 }}
+                            transition={{ type: 'spring', duration: 0.35 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="bg-white rounded-3xl border border-[#d2d2d7] max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-12 relative"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => setActiveProduct(null)}
+                                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5ea] border border-[#d2d2d7] flex items-center justify-center text-[#1d1d1f] cursor-pointer"
+                                title="Хаах"
+                            >
+                                ✕
+                            </button>
+
+                            {/* Gallery Side */}
+                            <div className="md:col-span-6 bg-[#f5f5f7] p-4 sm:p-6 flex flex-col items-center justify-center gap-4">
+                                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-[#e5e5ea]">
+                                    <img
+                                        src={modalSide === 'front' ? activeProduct.frontImg : activeProduct.backImg}
+                                        alt={activeProduct.name}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalSide('front')}
+                                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                            modalSide === 'front'
+                                                ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                                                : 'bg-white text-[#424245] border-[#d2d2d7]'
+                                        }`}
+                                    >
+                                        Урд тал
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalSide('back')}
+                                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                            modalSide === 'back'
+                                                ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                                                : 'bg-white text-[#424245] border-[#d2d2d7]'
+                                        }`}
+                                    >
+                                        Ар тал
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Details Side */}
+                            <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                                <div className="space-y-4">
+                                    <div>
+                                        <span
+                                            className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getBadgeClasses(
+                                                activeProduct.badgeTone
+                                            )}`}
+                                        >
+                                            {activeProduct.tag}
+                                        </span>
+                                        <h3 className="text-2xl font-extrabold text-[#1d1d1f] mt-2">
+                                            {activeProduct.name}
+                                        </h3>
+                                        <p className="text-sm font-medium text-[#6e6e73]">
+                                            {activeProduct.subtitle}
+                                        </p>
+                                    </div>
+
+                                    <p className="text-sm text-[#424245] leading-relaxed">
+                                        {activeProduct.description}
+                                    </p>
+
+                                    <div className="rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] divide-y divide-[#e5e5ea] text-xs">
+                                        <div className="px-4 py-2.5 flex justify-between">
+                                            <span className="text-[#6e6e73]">Багтаамж</span>
+                                            <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                {activeProduct.capacity}
+                                            </span>
+                                        </div>
+                                        <div className="px-4 py-2.5 flex justify-between">
+                                            <span className="text-[#6e6e73]">Он</span>
+                                            <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                {activeProduct.year}
+                                            </span>
+                                        </div>
+                                        <div className="px-4 py-2.5 flex justify-between">
+                                            <span className="text-[#6e6e73]">Аудио DAC</span>
+                                            <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                {activeProduct.dac}
+                                            </span>
+                                        </div>
+                                        <div className="px-4 py-2.5 flex justify-between gap-4">
+                                            <span className="text-[#6e6e73] shrink-0">Байдал</span>
+                                            <span className="font-medium text-right text-[#1d1d1f]">
+                                                {activeProduct.condition}
+                                            </span>
+                                        </div>
+                                        <div className="px-4 py-2.5 flex justify-between">
+                                            <span className="text-[#6e6e73]">Дагалдах</span>
+                                            <span className="font-semibold text-emerald-700">
+                                                USB 30-pin кабель
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="pt-4 border-t border-[#e5e5ea] space-y-3">
+                                    <div className="flex items-baseline justify-between">
+                                        <span className="text-xs font-medium text-[#6e6e73]">Бэлэн үнэ</span>
+                                        <span className="text-2xl font-extrabold font-mono text-[#1d1d1f]">
+                                            {activeProduct.price.toLocaleString()} ₮
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => selectAndScrollToCheckout(activeProduct.id)}
+                                        className="w-full py-3.5 px-6 rounded-2xl text-sm font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shadow-[0_4px_12px_rgba(0,113,227,0.3),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all cursor-pointer"
+                                    >
+                                        Энэ iPod-г захиалах →
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}

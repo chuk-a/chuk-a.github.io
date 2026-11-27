@@ -307,13 +307,21 @@ export function IpodDannyPage() {
         >
 
             <div className="max-w-6xl mx-auto px-4 pt-8">
-                {/* Back Link */}
-                <div className="mb-8">
+                {/* Back Link & Store Link */}
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                     <Link to="/" className="inline-flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-sm font-mono tracking-wide">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                         Буцах
+                    </Link>
+
+                    <Link
+                        to="/ipod-mongolia"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all"
+                    >
+                        <span>Бэлэн худалдаалагдаж буй iPod-ууд үзэх</span>
+                        <span aria-hidden="true">→</span>
                     </Link>
                 </div>
 
