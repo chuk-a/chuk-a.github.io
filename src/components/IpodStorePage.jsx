@@ -523,27 +523,27 @@ export function IpodStorePage() {
                             'radial-gradient(circle at 50% 0%, rgba(0, 113, 227, 0.06) 0%, transparent 60%)',
                     }}
                 />
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-14 text-center relative">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f7] border border-[#d2d2d7] text-xs font-medium text-[#424245] mb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-8 sm:pt-10 sm:pb-10 text-center relative">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f7] border border-[#d2d2d7] text-xs font-medium text-[#424245] mb-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
                         Нийт {AVAILABLE_COUNT} ширхэг бэлэн · Шалгагдсан оригинал iPod
                     </div>
 
                     <h1
-                        className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.08]"
+                        className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.12]"
                         style={{ fontFamily: '"Space Grotesk", "Plus Jakarta Sans", sans-serif' }}
                     >
-                        1,000 дууг халаасандаа.
+                        Бэлэн iPod худалдаа
                     </h1>
-                    <p className="mt-4 text-base sm:text-lg text-[#6e6e73] max-w-2xl mx-auto leading-relaxed">
-                        Утасны анхаарал сарниулалтгүй, цэвэр хөгжмийн мэдрэмж. Манай цуглуулга дахь бэлэн{' '}
+                    <p className="mt-2.5 text-sm sm:text-base text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
+                        Шалгагдсан{' '}
                         <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
                         <strong className="text-[#1d1d1f] font-semibold">Mini</strong> болон{' '}
-                        <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загваруудаас сонгоорой.
+                        <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд.
                     </p>
 
                     {/* Value Guarantees Strip */}
-                    <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto text-left">
+                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto text-left">
                         <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-start gap-3">
                             <div className="w-9 h-9 rounded-xl bg-white border border-[#d2d2d7] flex items-center justify-center shrink-0 text-base shadow-xs">
                                 🔌
