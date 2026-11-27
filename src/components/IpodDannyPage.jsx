@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 
@@ -37,6 +37,35 @@ const OTHER_PARTS = [
     { id: 'bypass', name: '128GB хязгаарлалт давах (Bypass Limit)', description: 'iPod Classic 6 дахь үеийн (6th gen) хувьд 128GB-аас дээш багтаамжтай карт (256GB эсвэл 512GB) ашиглах үед 128GB-ийн хязгаарлалтыг тойрч гарах систем суулгах.', price: 20000, category: 'parts' },
     { id: 'shipping', name: 'Улс хоорондын тээвэр (International Shipping)', description: 'Улс хоорондын ачаа тээвэр, карго болон холбогдох үйлчилгээ.', price: 20000, category: 'service', isRequired: true },
     { id: 'labor', name: 'Ажлын хөлс (Labor)', description: 'iPod угсралт, оношилгоо, цэвэрлэгээ болон эд анги солих үйлчилгээ.', price: 60000, category: 'service', isRequired: true }
+];
+
+const CUSTOM_BUILDS = [
+    {
+        id: 'mod-red-black',
+        tag: 'Манай бүтээл #01',
+        title: 'iPod Classic — Улаан & Хар загвар',
+        subtitle: 'Crimson Red Faceplate · Black Click Wheel',
+        description: 'Улаан металл урд гэр, хар Click Wheel болон голын улаан товчлуураар өнгө хослуулан угсарсан бодит бүтээл.',
+        image: '/ipods/mod-red-black.webp',
+        specs: ['Улаан металл урд гэр', 'Хар Click Wheel', 'Улаан голын товч'],
+        preset: {
+            faceplateColor: 'red',
+            clickwheelColor: 'black'
+        }
+    },
+    {
+        id: 'mod-blue-silver',
+        tag: 'Манай бүтээл #02',
+        title: 'iPod Classic — Цэнхэр & Цагаан загвар',
+        subtitle: 'Ocean Blue Faceplate · White Click Wheel',
+        description: 'Гүн цэнхэр металл урд гэр, цайвар цагаан Click Wheel болон цэнхэр голын товчлуураар өнгө хослуулан угсарсан бодит бүтээл.',
+        image: '/ipods/mod-blue-silver.webp',
+        specs: ['Цэнхэр металл урд гэр', 'Цагаан / Мөнгөлөг Click Wheel', 'Цэнхэр голын товч'],
+        preset: {
+            faceplateColor: 'blue',
+            clickwheelColor: 'silver'
+        }
+    }
 ];
 
 export function IpodDannyPage() {
@@ -147,6 +176,18 @@ export function IpodDannyPage() {
             ...prev,
             [id]: !prev[id]
         }));
+    };
+
+    const applyBuildPreset = (preset) => {
+        setSelectedParts(prev => ({
+            ...prev,
+            faceplate: true,
+            center: true,
+            clickwheel: true
+        }));
+        setFaceplateColor(preset.faceplateColor);
+        setClickwheelColor(preset.clickwheelColor);
+        document.getElementById('customizer-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
     // Compile selected parts string
@@ -341,7 +382,62 @@ export function IpodDannyPage() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-6">
+                {/* Custom Builds Showcase */}
+                <div className="mb-14">
+                    <div className="flex items-center gap-3 mb-6">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <h2 className="text-lg font-bold text-white tracking-tight">Манай бүтээлүүд</h2>
+                        <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Our Custom Builds</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        {CUSTOM_BUILDS.map((build) => (
+                            <div
+                                key={build.id}
+                                className="group bg-neutral-900/60 border border-white/5 hover:border-indigo-500/30 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,102,241,0.08)]"
+                            >
+                                <div className="relative aspect-square overflow-hidden bg-neutral-950">
+                                    <img
+                                        src={build.image}
+                                        alt={build.title}
+                                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                                    />
+                                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-mono text-emerald-400 font-semibold uppercase tracking-wider">
+                                        {build.tag}
+                                    </div>
+                                </div>
+
+                                <div className="p-5">
+                                    <h3 className="text-sm font-bold text-white leading-snug">{build.title}</h3>
+                                    <p className="text-[11px] text-indigo-400 font-mono mt-1">{build.subtitle}</p>
+                                    <p className="text-xs text-neutral-400 mt-2 leading-relaxed">{build.description}</p>
+
+                                    <div className="flex flex-wrap gap-1.5 mt-3">
+                                        {build.specs.map((spec) => (
+                                            <span
+                                                key={spec}
+                                                className="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[10px] text-neutral-400 font-mono"
+                                            >
+                                                {spec}
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => applyBuildPreset(build.preset)}
+                                        className="mt-4 w-full px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 hover:border-indigo-500/50 text-xs font-semibold text-indigo-300 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2"
+                                    >
+                                        <span>Энэ загвараар тохируулах</span>
+                                        <span aria-hidden="true">↓</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div id="customizer-workspace" className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-6">
                     {/* Live Preview Column */}
                     <div className="lg:col-span-5 flex flex-col items-center justify-center lg:sticky lg:top-12">
                         <div className="w-full max-w-sm bg-neutral-900/80 md:bg-neutral-900/40 md:backdrop-blur-xl border border-white/5 rounded-3xl p-8 flex flex-col items-center shadow-2xl relative">
@@ -1183,7 +1279,7 @@ export function IpodDannyPage() {
                                     <ol className="list-decimal pl-5 space-y-3 text-xs md:text-sm">
                                         <li>iPod болон түүний эд анги, нэмэлт хэрэгслийг хэрэглэгчид хүлээлгэн өгсөн өдрийн дараа үүссэн механик гэмтэл (нүдэнд ил харагдахуйцаар хагарсан, хайлсан, цуурсан, сэв суусан, тасарсан, шалбарсан, мурийлт тахийлт үүссэн, ус чийг болон шингэн биет орсон, цахилгаан тэжээлийн гэмтэл).</li>
                                         <li>Гэмтэл нь вирус түүнтэй адилтгах программаас үүдсэн, мэргэжлийн бус аргаар программ хангамж уншуулсан, программ хангамжийн үндсэн тохиргоог өөрчлөх эсвэл дахин хуурамч программ хангамж суулгасан.</li>
-                                        <li>Баталгаат хугацаандаа "iPod Mongolia"-оос өөр албан ёсны бус засвар үйлчилгээний төв, хувь хүнээр засуулсан, оношлуулах байдлаар задарсан.</li>
+                                        <li>Баталгаат хугацаандаа &quot;iPod Mongolia&quot;-оос өөр албан ёсны бус засвар үйлчилгээний төв, хувь хүнээр засуулсан, оношлуулах байдлаар задарсан.</li>
                                         <li>Ахуйн болон хувийн хэрэгцээнд зориулсан барааг үйлдвэрийн болон зориулалтын бусаар ашигласан, ашиглах заавар зөрчсөн.</li>
                                         <li>iPod болон түүний эд анги, нэмэлт хэрэгслийн ашиглалтын зөвлөмжийг зөрчсөнөөс үүссэн болон элэгдэж хуучирсантай холбоотой эвдрэл гэмтэл.</li>
                                     </ol>
