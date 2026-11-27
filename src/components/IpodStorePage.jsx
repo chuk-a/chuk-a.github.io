@@ -243,7 +243,9 @@ const IPOD_PRODUCTS = [
         description:
             'Домогт Wolfson WM8758 аудио чип болон өнгөт видео дэлгэцтэй 5-р үеийн iPod Classic (оригинал хайрцагтай). Энэ загвар борлуулагдсан тул захиалах боломжгүй.',
         frontImg: '/ipods/classic-5-white-sold.webp',
-        backImg: null,
+        backImg: '/ipods/classic-5-white-2.webp',
+        frontLabel: 'Зураг 1',
+        backLabel: 'Зураг 2',
         badgeTone: 'sold',
     },
 ];
@@ -683,24 +685,24 @@ export function IpodStorePage() {
                                             <button
                                                 type="button"
                                                 onClick={() => toggleCardSide(product.id, 'front')}
-                                                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                                                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                                                     side === 'front'
                                                         ? 'bg-[#1d1d1f] text-white'
                                                         : 'text-[#6e6e73] hover:text-[#1d1d1f]'
                                                 }`}
                                             >
-                                                Урд
+                                                {product.frontLabel || 'Урд'}
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => toggleCardSide(product.id, 'back')}
-                                                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                                                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                                                     side === 'back'
                                                         ? 'bg-[#1d1d1f] text-white'
                                                         : 'text-[#6e6e73] hover:text-[#1d1d1f]'
                                                 }`}
                                             >
-                                                Ар
+                                                {product.backLabel || 'Ар'}
                                             </button>
                                         </div>
                                     )}
@@ -1394,7 +1396,7 @@ export function IpodStorePage() {
                                                     : 'bg-white text-[#424245] border-[#d2d2d7]'
                                             }`}
                                         >
-                                            Урд тал
+                                            {activeProduct.frontLabel || 'Урд тал'}
                                         </button>
                                         <button
                                             type="button"
@@ -1405,7 +1407,7 @@ export function IpodStorePage() {
                                                     : 'bg-white text-[#424245] border-[#d2d2d7]'
                                             }`}
                                         >
-                                            Ар тал
+                                            {activeProduct.backLabel || 'Ар тал'}
                                         </button>
                                     </div>
                                 )}
