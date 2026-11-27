@@ -93,7 +93,7 @@ const IPOD_PRODUCTS = [
         capacity: '40GB',
         color: 'Цагаан (Classic White)',
         colorHex: '#f5f5f7',
-        price: 300000,
+        price: 350000,
         year: '2004',
         dac: 'Wolfson WM8975 DAC',
         tag: 'Retro Mono · Wolfson',
