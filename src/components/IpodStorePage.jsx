@@ -17,12 +17,53 @@ const IPOD_PRODUCTS = [
         year: '2007',
         dac: 'Cirrus Logic DAC',
         tag: 'Flagship · Cover Flow',
+        includesCable: true,
         condition: 'Урд тал маш цэвэрхэн · Арын хром зураастай',
         description:
             'Өнгөт Cover Flow цэстэй, 20,000 хүртэл дуу багтаах 80GB багтаамжтай 6-р үеийн iPod Classic. Матт хар металл нүүр маш цэвэрхэн, арын хром гэр стандарт хэрэглээний нарийн зураастай.',
         frontImg: '/ipods/classic-6-black-front.webp',
         backImg: '/ipods/classic-6-black-back.webp',
         badgeTone: 'slate',
+    },
+    {
+        id: 'classic-3-white-20gb',
+        name: 'iPod 3rd Gen (Touch Buttons)',
+        subtitle: 'Бодит 20GB (Арын гэр 15GB) · Цагаан',
+        category: 'classic',
+        capacity: '20GB',
+        color: 'Цагаан (Classic White)',
+        colorHex: '#f5f5f7',
+        price: 350000,
+        year: '2003',
+        dac: 'Wolfson WM8731 DAC',
+        tag: '3rd Gen · Улаан товчлуур',
+        includesCable: false,
+        condition: 'Арын гэр 15GB, бодит 20GB · Залгуургүй (12V FW)',
+        description:
+            'Улаан гэрэлтдэг мэдрэгч товчлууртай домогт 2003 оны iPod 3rd Gen (A1040). Арын гэр дээр 15GB бичигтэй боловч бодит багтаамж нь 20GB. Wolfson WM8731 чиптэй. Анхаар: цэнэглэгч залгуур дагалдахгүй ба 12 вольтын FireWire цэнэглэгчээр цэнэглэнэ.',
+        frontImg: '/ipods/classic-3-20gb-front.webp',
+        backImg: '/ipods/classic-3-20gb-back.webp',
+        badgeTone: 'amber',
+    },
+    {
+        id: 'classic-3-white-10gb',
+        name: 'iPod 3rd Gen (Touch Buttons)',
+        subtitle: '10GB · Цагаан (A1040)',
+        category: 'classic',
+        capacity: '10GB',
+        color: 'Цагаан (Classic White)',
+        colorHex: '#f5f5f7',
+        price: 300000,
+        year: '2003',
+        dac: 'Wolfson WM8731 DAC',
+        tag: '3rd Gen · Улаан товчлуур',
+        includesCable: false,
+        condition: 'Бие цэвэрхэн · Дэлгэц тод · Залгуургүй (12V FW)',
+        description:
+            '2003 оны анхны мэдрэгчтэй улаан гэрэлтдэг товчлуурт iPod 3rd Gen 10GB (A1040). Wolfson WM8731 аудио чиптэй, дэлгэц тод цэвэрхэн. Анхаар: цэнэглэгч залгуур дагалдахгүй ба 12 вольтын FireWire цэнэглэгчээр цэнэглэнэ.',
+        frontImg: '/ipods/classic-3-10gb-front.webp',
+        backImg: '/ipods/classic-3-10gb-back.webp',
+        badgeTone: 'amber',
     },
     {
         id: 'classic-4-photo-20gb',
@@ -36,6 +77,7 @@ const IPOD_PRODUCTS = [
         year: '2005',
         dac: 'Wolfson WM8975 DAC',
         tag: 'Өнгөт дэлгэц · Wolfson',
+        includesCable: true,
         condition: 'Урд бие маш цэвэрхэн · Дэлгэц тод',
         description:
             'Аудиофилуудын үнэлдэг Wolfson WM8975 чип болон өнгөт дэлгэц хосолсон 2005 оны загвар. Цомгийн ковер болон фото зураг харуулна. Урд тал болон Click Wheel цэвэрхэн.',
@@ -55,6 +97,7 @@ const IPOD_PRODUCTS = [
         year: '2004',
         dac: 'Wolfson WM8975 DAC',
         tag: 'Retro Mono · Wolfson',
+        includesCable: true,
         condition: 'Дэлгэц цэвэр · Дээд ирмэгт хөнгөн ул мөр',
         description:
             '2004 оны жинхэнэ ретро цэнхэр-цагаан тусгалтай монохром дэлгэц, Wolfson WM8975 дулаан дуугаралттай 40GB загвар. Дэлгэцийн пиксел бүрэн бүтэн, дээд ирмэг дээр бага зэрэг сэвтэй.',
@@ -74,6 +117,7 @@ const IPOD_PRODUCTS = [
         year: '2004',
         dac: 'Wolfson WM8975 DAC',
         tag: 'Retro Mono · Wolfson',
+        includesCable: true,
         condition: 'Хэвийн ажиллагаатай · Дэлгэц доод ирмэгт жижиг толботой',
         description:
             '40GB багтаамж, Wolfson WM8975 аудио чип бүхий 2004 оны A1059 загвар. Ажиллагаа бүрэн хэвийн. Анхаарах зүйл: дэлгэцийн доод ирмэг дээр жижиг хар пиксел толбо байгаа (зураг дээрээс шалгана уу).',
@@ -93,6 +137,7 @@ const IPOD_PRODUCTS = [
         year: '2008',
         dac: 'Cirrus Logic CS42L58',
         tag: 'Маш цэвэрхэн · 8GB',
+        includesCable: true,
         condition: 'Маш цэвэрхэн · Цэнэг сайн',
         description:
             'Гүн цэнхэр өнгийн аноджуулсан хөнгөн цагаан их биетэй 8GB Nano 4 (A1285). Дэлгэц болон Click Wheel маш цэвэрхэн, өдөр тутам болон бэлтгэлд авч явахад хамгийн тохиромжтой.',
@@ -112,6 +157,7 @@ const IPOD_PRODUCTS = [
         year: '2008',
         dac: 'Cirrus Logic CS42L58',
         tag: 'Цэвэрхэн · 4GB',
+        includesCable: true,
         condition: 'Бие цэвэрхэн · Дэлгэц тод',
         description:
             'Тод ягаан өнгийн их биетэй 4GB iPod Nano 4 (A1285). Босоо 2.0 инчийн өнгөт дэлгэц маш тод бөгөөд цэнэг сайн барина. Хүлээлгэж өгөхийн өмнө цэвэрлэн бэлтгэж өгнө.',
@@ -131,12 +177,33 @@ const IPOD_PRODUCTS = [
         year: '2004',
         dac: 'Wolfson WM8731L DAC',
         tag: 'Collector Icon · Wolfson',
+        includesCable: true,
         condition: 'Бие цэвэрхэн · Гэрэлтдэг дэлгэц',
         description:
             '2004 оны iPod Mini 1-р үе! Бат бөх аноджуулсан хөнгөн цагаан гэр болон алдарт Wolfson WM8731L аналог дуугаралттай чип. Ретро дизайн сонирхогчдын сонгодог загвар.',
         frontImg: '/ipods/mini-1-blue-front.webp',
         backImg: '/ipods/mini-1-blue-back.webp',
         badgeTone: 'blue',
+    },
+    {
+        id: 'mini-1-pink-4gb',
+        name: 'iPod Mini (1st Gen)',
+        subtitle: '4GB · Ягаан (Pink)',
+        category: 'mini',
+        capacity: '4GB',
+        color: 'Ягаан (Rose Pink)',
+        colorHex: '#b38297',
+        price: 160000,
+        year: '2004',
+        dac: 'Wolfson WM8731L DAC',
+        tag: 'Collector Icon · Wolfson',
+        includesCable: true,
+        condition: 'Дэлгэц тод · Арын дээд ба доод ирмэгт жижиг сэвтэй',
+        description:
+            'Ягаан өнгийн аноджуулсан хөнгөн цагаан их биетэй 2004 оны iPod Mini (4GB). Алдарт Wolfson WM8731L аналог дуугаралттай. Арын дээд болон доод ирмэг дээр бага зэрэг сэвтэй ч ажиллагаа хэвийн.',
+        frontImg: '/ipods/mini-1-pink-front.webp',
+        backImg: '/ipods/mini-1-pink-back.webp',
+        badgeTone: 'pink',
     },
     {
         id: 'nano-2-silver-2gb',
@@ -150,6 +217,7 @@ const IPOD_PRODUCTS = [
         year: '2006',
         dac: 'Wolfson WM8975 DAC',
         tag: 'Хямд · Wolfson DAC',
+        includesCable: true,
         condition: 'Хөнгөн хэрэглээний зураастай · Хэвийн',
         description:
             'Мөнгөлөг хөнгөн цагаан их биетэй 2006 оны iPod Nano 2 (A1199). Wolfson WM8975 чиптэй тул жижигхэн хэрнээ гайхалтай дулаан дуугаралт гаргана. Хамгийн боломжийн үнэтэй iPod.',
@@ -199,6 +267,15 @@ const getBadgeClasses = (tone) => {
     if (tone === 'pink') return 'bg-rose-500/10 text-rose-700 border-rose-500/20';
     if (tone === 'amber') return 'bg-amber-500/10 text-amber-800 border-amber-500/25';
     return 'bg-neutral-900/5 text-neutral-700 border-neutral-900/10';
+};
+
+const getCableLabel = (includesCable, compact = false) => {
+    if (includesCable) {
+        return compact ? '🔌 USB кабель дагалдана' : 'USB 30-pin кабель дагалдана';
+    }
+    return compact
+        ? '⚡ Залгуургүй (12V FireWire)'
+        : 'Залгуургүй (12V FireWire-аар цэнэглэнэ)';
 };
 
 export function IpodStorePage() {
@@ -288,9 +365,8 @@ export function IpodStorePage() {
 
     const buildOrderSummaryText = () => {
         const lines = selectedProducts.map(
-            (p) => `- ${p.name} (${p.capacity}, ${p.color}) — ${p.price.toLocaleString()} ₮`
+            (p) => `- ${p.name} (${p.capacity}, ${p.color}) [${getCableLabel(p.includesCable)}] — ${p.price.toLocaleString()} ₮`
         );
-        lines.push('- 30-pin USB цэнэглэгч кабель — Дагалдана (0 ₮)');
         if (musicTier !== 'none') {
             lines.push(
                 `- Дуу хуулах: ${activeMusicTier.title} (~${normalizedSongs} дуу × ${activeMusicTier.pricePerSong} ₮ = ${musicSubtotal.toLocaleString()} ₮)`
@@ -440,7 +516,7 @@ export function IpodStorePage() {
                             <div>
                                 <div className="text-xs font-bold text-[#1d1d1f]">USB кабель дагалдана</div>
                                 <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
-                                    Бүх iPod-д 30-pin цэнэглэгч, дата кабель үнэгүй дагалдана.
+                                    3rd Gen-ээс бусад бүх iPod-д 30-pin USB кабель үнэгүй (3rd Gen нь 12V FireWire-аар цэнэглэнэ).
                                 </div>
                             </div>
                         </div>
@@ -637,9 +713,13 @@ export function IpodStorePage() {
                                                 <span className="text-emerald-600 mt-0.5">✓</span>
                                                 <span>{product.condition}</span>
                                             </div>
-                                            <div className="flex items-center gap-1.5 text-[#6e6e73]">
-                                                <span>🔌</span>
-                                                <span>USB 30-pin кабель дагалдана</span>
+                                            <div
+                                                className={`flex items-center gap-1.5 ${
+                                                    product.includesCable ? 'text-[#6e6e73]' : 'text-amber-700 font-medium'
+                                                }`}
+                                            >
+                                                <span>{product.includesCable ? '🔌' : '⚡'}</span>
+                                                <span>{getCableLabel(product.includesCable)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -806,7 +886,7 @@ export function IpodStorePage() {
                                                                         {p.name} ({p.capacity})
                                                                     </div>
                                                                     <div className="text-xs text-[#6e6e73]">
-                                                                        {p.color} · 🔌 USB кабель дагалдана
+                                                                        {p.color} · {getCableLabel(p.includesCable, true)}
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1020,9 +1100,25 @@ export function IpodStorePage() {
                                                         {ipodsSubtotal.toLocaleString()} ₮
                                                     </span>
                                                 </div>
-                                                <div className="flex justify-between">
-                                                    <span>USB 30-pin кабель:</span>
-                                                    <span className="font-semibold text-emerald-700">Дагалдана (0 ₮)</span>
+                                                <div className="flex justify-between gap-2">
+                                                    <span>Цэнэглэгч кабель:</span>
+                                                    {selectedProducts.length === 0 ? (
+                                                        <span className="font-medium text-[#6e6e73] text-right">
+                                                            3rd Gen-ээс бусад iPod-д дагалдана
+                                                        </span>
+                                                    ) : selectedProducts.every((p) => !p.includesCable) ? (
+                                                        <span className="font-semibold text-amber-700 text-right">
+                                                            Дагалдахгүй (12V FireWire)
+                                                        </span>
+                                                    ) : selectedProducts.some((p) => !p.includesCable) ? (
+                                                        <span className="font-semibold text-emerald-700 text-right">
+                                                            3rd Gen-ээс бусдад дагалдана (0 ₮)
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-semibold text-emerald-700 text-right">
+                                                            Дагалдана (0 ₮)
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 {musicTier !== 'none' && (
                                                     <div className="flex justify-between">
@@ -1292,10 +1388,14 @@ export function IpodStorePage() {
                                                 {activeProduct.condition}
                                             </span>
                                         </div>
-                                        <div className="px-4 py-2.5 flex justify-between">
-                                            <span className="text-[#6e6e73]">Дагалдах</span>
-                                            <span className="font-semibold text-emerald-700">
-                                                USB 30-pin кабель
+                                        <div className="px-4 py-2.5 flex justify-between gap-4">
+                                            <span className="text-[#6e6e73] shrink-0">Цэнэглэгч</span>
+                                            <span
+                                                className={`font-semibold text-right ${
+                                                    activeProduct.includesCable ? 'text-emerald-700' : 'text-amber-700'
+                                                }`}
+                                            >
+                                                {getCableLabel(activeProduct.includesCable)}
                                             </span>
                                         </div>
                                     </div>
