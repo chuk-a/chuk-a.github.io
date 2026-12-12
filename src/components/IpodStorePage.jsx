@@ -287,6 +287,7 @@ const BANK_ACCOUNTS = [
 ];
 
 const SONG_PRESETS = [50, 100, 200, 500];
+const DELIVERY_FEE = 10000;
 
 const getBadgeClasses = (tone) => {
     if (tone === 'sold') return 'bg-[#1d1d1f]/90 text-white border-[#1d1d1f]';
@@ -364,7 +365,8 @@ export function IpodStorePage() {
     const activeMusicTier = MUSIC_TIERS.find((t) => t.id === musicTier) || MUSIC_TIERS[0];
     const normalizedSongs = musicTier === 'none' ? 0 : Math.max(0, Number(songCount) || 0);
     const musicSubtotal = normalizedSongs * activeMusicTier.pricePerSong;
-    const grandTotal = ipodsSubtotal + musicSubtotal;
+    const deliveryFee = deliveryType === 'delivery' ? DELIVERY_FEE : 0;
+    const grandTotal = ipodsSubtotal + musicSubtotal + deliveryFee;
 
     const toggleSelectProduct = (id) => {
         const target = IPOD_PRODUCTS.find((p) => p.id === id);
@@ -408,6 +410,9 @@ export function IpodStorePage() {
                 `- Дуу хуулах: ${activeMusicTier.title} (~${normalizedSongs} дуу × ${activeMusicTier.pricePerSong} ₮ = ${musicSubtotal.toLocaleString()} ₮)`
             );
         }
+        if (deliveryType === 'delivery') {
+            lines.push(`- Хүргэлт (УБ): +${DELIVERY_FEE.toLocaleString()} ₮`);
+        }
         return lines.join('\n');
     };
 
@@ -431,7 +436,10 @@ export function IpodStorePage() {
             Хуудас: 'iPod Mongolia Store (Бэлэн худалдаа)',
             Нэр: name,
             Утас: phone,
-            Хүлээн_авах: deliveryType === 'pickup' ? 'Өөрөө ирж шалгаад авна (УБ)' : 'Хүргэлтээр авах (УБ)',
+            Хүлээн_авах:
+                deliveryType === 'pickup'
+                    ? 'Өөрөө ирж шалгаад авна (УБ — 0 ₮)'
+                    : `Хүргэлтээр авах (УБ — +${DELIVERY_FEE.toLocaleString()} ₮)`,
             Сонгосон_бараа: buildOrderSummaryText(),
             Нийт_дүн: `${grandTotal.toLocaleString()} ₮`,
             Нэмэлт_тайлбар: notes || 'Байхгүй',
@@ -447,9 +455,11 @@ export function IpodStorePage() {
                 body: JSON.stringify(payload),
             });
             const result = await response.json();
-            if (response.ok && result.success) {
+            const isSuccess = response.ok && (result.success === true || result.success === 'true');
+            if (isSuccess) {
                 setStatus('success');
             } else {
+                console.error('FormSubmit rejected submission:', result);
                 setStatus('error');
             }
         } catch (error) {
@@ -860,12 +870,12 @@ export function IpodStorePage() {
                                     </div>
                                     <div>
                                         <h3 className="text-2xl font-bold text-[#1d1d1f]">
-                                            Таны захиалгыг хүлээж авлаа!
+                                            Захиалга бүртгэгдлээ — Төлбөр хийж баталгаажуулна уу
                                         </h3>
                                         <p className="text-sm text-[#6e6e73] mt-2 leading-relaxed">
-                                            Захиалгын мэдээлэл амжилттай илгээгдлээ. Бид тантай{' '}
-                                            <strong className="text-[#1d1d1f]">{phone}</strong> дугаараар тун удахгүй
-                                            холбогдоно.
+                                            Дараах данс руу гүйлгээ хийж байж таны захиалга баталгаажна.
+                                            Гүйлгээний утга дээр нэр болон утасны дугаараа (
+                                            <strong className="text-[#1d1d1f]">{phone}</strong>) бичнэ үү.
                                         </p>
                                     </div>
 
@@ -878,13 +888,66 @@ export function IpodStorePage() {
                                         </p>
                                         <p>
                                             <strong>Хүлээн авах:</strong>{' '}
-                                            {deliveryType === 'pickup' ? 'Өөрөө ирж авна' : 'Хүргэлтээр авна'}
+                                            {deliveryType === 'pickup'
+                                                ? 'Өөрөө ирж авна (0 ₮)'
+                                                : `Хүргэлтээр авна (+${DELIVERY_FEE.toLocaleString()} ₮)`}
                                         </p>
                                         <div className="pt-2 border-t border-[#e5e5ea] whitespace-pre-line text-[#424245] leading-relaxed">
                                             {buildOrderSummaryText()}
                                         </div>
                                         <p className="pt-2 border-t border-[#e5e5ea] text-sm font-bold text-[#1d1d1f]">
-                                            Нийт дүн: {grandTotal.toLocaleString()} ₮
+                                            Шилжүүлэх нийт дүн: {grandTotal.toLocaleString()} ₮
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-white border border-[#d2d2d7] rounded-2xl p-5 text-left space-y-3 shadow-xs">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h4 className="text-xs font-bold text-[#1d1d1f]">
+                                                Шилжүүлэг хийх дансууд
+                                            </h4>
+                                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                                Гүйлгээ хийснээр баталгаажна
+                                            </span>
+                                        </div>
+                                        <div className="space-y-2">
+                                            {BANK_ACCOUNTS.map((acc) => (
+                                                <div
+                                                    key={acc.id}
+                                                    className="p-3 rounded-xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-between gap-2"
+                                                >
+                                                    <div>
+                                                        <div className="text-[10px] font-medium text-[#6e6e73]">
+                                                            {acc.bank}
+                                                        </div>
+                                                        <div className="text-xs sm:text-sm font-mono font-bold text-[#1d1d1f] mt-0.5">
+                                                            {acc.number}
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCopyBank(acc)}
+                                                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[11px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
+                                                    >
+                                                        {copiedBankId === acc.id ? 'Хууллаа ✓' : 'Хуулах'}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <p className="text-[11px] text-[#6e6e73] leading-relaxed">
+                                            Шилжүүлэг хийсний дараа шаардлагатай бол{' '}
+                                            <a href="tel:99029760" className="font-semibold text-[#1d1d1f] underline">
+                                                99029760
+                                            </a>{' '}
+                                            дугаар эсвэл{' '}
+                                            <a
+                                                href="https://facebook.com/iPodMongolia"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="font-semibold text-[#0066cc] underline"
+                                            >
+                                                iPod Mongolia Facebook
+                                            </a>{' '}
+                                            хуудсаар мэдэгдэнэ үү.
                                         </p>
                                     </div>
 
@@ -1123,7 +1186,7 @@ export function IpodStorePage() {
                                                             : 'bg-[#f5f5f7] text-[#424245] border-[#d2d2d7]'
                                                     }`}
                                                 >
-                                                    Өөрөө ирж шалгаад авна
+                                                    Өөрөө ирж шалгаад авна (0 ₮)
                                                 </button>
                                                 <button
                                                     type="button"
@@ -1134,7 +1197,7 @@ export function IpodStorePage() {
                                                             : 'bg-[#f5f5f7] text-[#424245] border-[#d2d2d7]'
                                                     }`}
                                                 >
-                                                    Хүргэлтээр авах
+                                                    Хүргэлтээр авах (+10,000 ₮)
                                                 </button>
                                             </div>
 
@@ -1196,6 +1259,18 @@ export function IpodStorePage() {
                                                         </span>
                                                     </div>
                                                 )}
+                                                <div className="flex justify-between">
+                                                    <span>Хүргэлт:</span>
+                                                    {deliveryType === 'delivery' ? (
+                                                        <span className="font-mono font-semibold text-[#1d1d1f]">
+                                                            +{DELIVERY_FEE.toLocaleString()} ₮
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-medium text-[#6e6e73]">
+                                                            0 ₮ (Өөрөө авна)
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             <div className="pt-4 border-t border-[#d2d2d7] flex items-baseline justify-between">
@@ -1222,36 +1297,16 @@ export function IpodStorePage() {
                                             )}
                                         </div>
 
-                                        {/* Bank & Contact Box */}
+                                        {/* Payment Note & Contact Box */}
                                         <div className="p-5 rounded-2xl bg-white border border-[#e5e5ea] space-y-4">
-                                            <div>
-                                                <h4 className="text-xs font-bold text-[#1d1d1f] mb-2">
-                                                    Шилжүүлэг хийх дансууд
+                                            <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80">
+                                                <h4 className="text-xs font-bold text-[#1d1d1f]">
+                                                    Төлбөр ба Баталгаажуулалт
                                                 </h4>
-                                                <div className="space-y-2">
-                                                    {BANK_ACCOUNTS.map((acc) => (
-                                                        <div
-                                                            key={acc.id}
-                                                            className="p-3 rounded-xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-between gap-2"
-                                                        >
-                                                            <div>
-                                                                <div className="text-[10px] font-medium text-[#6e6e73]">
-                                                                    {acc.bank}
-                                                                </div>
-                                                                <div className="text-xs font-mono font-bold text-[#1d1d1f] mt-0.5">
-                                                                    {acc.number}
-                                                                </div>
-                                                            </div>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleCopyBank(acc)}
-                                                                className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[10px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
-                                                            >
-                                                                {copiedBankId === acc.id ? 'Хууллаа ✓' : 'Хуулах'}
-                                                            </button>
-                                                        </div>
-                                                    ))}
-                                                </div>
+                                                <p className="text-[11px] text-[#424245] mt-1 leading-relaxed">
+                                                    Захиалга илгээсний дараа шилжүүлэг хийх дансны мэдээлэл харагдана.
+                                                    Данс руу гүйлгээ хийж байж таны захиалга баталгаажна.
+                                                </p>
                                             </div>
 
                                             <div className="pt-3 border-t border-[#e5e5ea] grid grid-cols-2 gap-2 text-xs">

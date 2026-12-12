@@ -253,9 +253,11 @@ export function IpodDannyPage() {
             });
 
             const result = await response.json();
-            if (response.ok && result.success) {
+            const isSuccess = response.ok && (result.success === true || result.success === 'true');
+            if (isSuccess) {
                 setStatus('success');
             } else {
+                console.error('FormSubmit rejected submission:', result);
                 setStatus('error');
             }
         } catch (error) {
