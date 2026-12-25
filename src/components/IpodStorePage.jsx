@@ -6,6 +6,30 @@ const RECEIVER_EMAIL = 'chuluunbaatar@gmail.com';
 
 const IPOD_PRODUCTS = [
     {
+        id: 'classic-sd64-2000mah-800k',
+        name: 'iPod Classic (64GB SD Mod)',
+        subtitle: '64GB SD · 2000mAh · Хар · Хайрцагтай',
+        category: 'classic',
+        capacity: '64GB SD',
+        color: 'Хар (Matte Black)',
+        colorHex: '#1d1d1f',
+        price: 800000,
+        year: '2008–2009',
+        dac: 'Cirrus Logic DAC',
+        tag: '99% шинэ · 64GB SD + 2000mAh',
+        includesCable: true,
+        condition: '99% шинэ · 2000mAh батарей, 64GB SD карт',
+        description:
+            '99% шинэ төлөвтэй, хайрцагтай iPod Classic (хар). 64GB SD карт (Flash Mod) болон 2000mAh өндөр багтаамжийн батарейтай тул энгийн HDD загвараас илүү хурдан, доргилт даах чадвартай, цэнэгээ удаан барина. Санамж: дагалдах чихэвч оригинал биш.',
+        frontImg: '/ipods/classic-sd64-2000mah-front.webp',
+        backImg: '/ipods/classic-sd64-2000mah-box.webp',
+        extraImg: '/ipods/classic-sd64-2000mah-accessories.webp',
+        frontLabel: 'Урд',
+        backLabel: 'Хайрцаг',
+        extraLabel: 'Дагалдах',
+        badgeTone: 'blue',
+    },
+    {
         id: 'classic-6-black-80gb',
         name: 'iPod Classic 6th Gen',
         subtitle: '80GB · Хар (Matte Black)',
@@ -810,10 +834,16 @@ export function IpodStorePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {filteredProducts.map((product) => {
                         const hasBack = Boolean(product.backImg);
+                        const hasExtra = Boolean(product.extraImg);
                         const side = hasBack ? (cardSide[product.id] || 'front') : 'front';
                         const isSelected = selectedIds.includes(product.id);
                         const isSoldOut = Boolean(product.soldOut);
-                        const imgSrc = side === 'front' ? product.frontImg : product.backImg;
+                        const imgSrc =
+                            side === 'extra' && hasExtra
+                                ? product.extraImg
+                                : side === 'back' && hasBack
+                                    ? product.backImg
+                                    : product.frontImg;
 
                         return (
                             <motion.article
@@ -888,6 +918,19 @@ export function IpodStorePage() {
                                             >
                                                 {product.backLabel || 'Ар'}
                                             </button>
+                                            {hasExtra && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleCardSide(product.id, 'extra')}
+                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                                                        side === 'extra'
+                                                            ? 'bg-[#1d1d1f] text-white'
+                                                            : 'text-[#6e6e73] hover:text-[#1d1d1f]'
+                                                    }`}
+                                                >
+                                                    {product.extraLabel || 'Нэмэлт'}
+                                                </button>
+                                            )}
                                         </div>
                                     )}
 
@@ -1766,9 +1809,11 @@ export function IpodStorePage() {
                                 <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-[#e5e5ea]">
                                     <img
                                         src={
-                                            modalSide === 'back' && activeProduct.backImg
-                                                ? activeProduct.backImg
-                                                : activeProduct.frontImg
+                                            modalSide === 'extra' && activeProduct.extraImg
+                                                ? activeProduct.extraImg
+                                                : modalSide === 'back' && activeProduct.backImg
+                                                    ? activeProduct.backImg
+                                                    : activeProduct.frontImg
                                         }
                                         alt={activeProduct.name}
                                         className={`w-full h-full object-cover ${
@@ -1777,7 +1822,11 @@ export function IpodStorePage() {
                                     />
                                 </div>
                                 {activeProduct.backImg && (
-                                    <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
+                                    <div
+                                        className={`grid gap-2.5 w-full max-w-sm ${
+                                            activeProduct.extraImg ? 'grid-cols-3' : 'grid-cols-2'
+                                        }`}
+                                    >
                                         <button
                                             type="button"
                                             onClick={() => setModalSide('front')}
@@ -1800,6 +1849,19 @@ export function IpodStorePage() {
                                         >
                                             {activeProduct.backLabel || 'Ар тал'}
                                         </button>
+                                        {activeProduct.extraImg && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalSide('extra')}
+                                                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                                    modalSide === 'extra'
+                                                        ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                                                        : 'bg-white text-[#424245] border-[#d2d2d7]'
+                                                }`}
+                                            >
+                                                {activeProduct.extraLabel || 'Нэмэлт'}
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </div>
