@@ -454,7 +454,7 @@ const SONG_PRESETS = [50, 100, 200, 500];
 const DELIVERY_FEE = 10000;
 
 const getBadgeClasses = (tone) => {
-    if (tone === 'sold') return 'bg-[#1d1d1f]/90 text-white border-[#1d1d1f]';
+    if (tone === 'sold') return 'bg-red-600 text-white border-red-700 shadow-sm';
     if (tone === 'blue') return 'bg-[#0071e3]/10 text-[#0066cc] border-[#0071e3]/20';
     if (tone === 'pink') return 'bg-rose-500/10 text-rose-700 border-rose-500/20';
     if (tone === 'amber') return 'bg-amber-500/10 text-amber-800 border-amber-500/25';
@@ -844,12 +844,21 @@ export function IpodStorePage() {
 
                                     {/* Top-left Highlight Tag */}
                                     <span
-                                        className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-semibold border backdrop-blur-md ${getBadgeClasses(
+                                        className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold border backdrop-blur-md ${getBadgeClasses(
                                             product.badgeTone
-                                        )} ${isSoldOut ? '' : 'bg-white/85'}`}
+                                        )} ${isSoldOut ? 'uppercase tracking-wide' : 'bg-white/85'}`}
                                     >
                                         {product.tag}
                                     </span>
+
+                                    {/* Prominent Red Sold Out Banner */}
+                                    {isSoldOut && (
+                                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15">
+                                            <span className="px-4 py-1.5 rounded-xl bg-red-600/95 text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] border border-white/30 shadow-lg -rotate-6">
+                                                Зарагдсан
+                                            </span>
+                                        </div>
+                                    )}
 
                                     {/* Front / Back Switcher */}
                                     {hasBack && (
@@ -952,7 +961,7 @@ export function IpodStorePage() {
                                                 {isSoldOut ? 'Төлөв' : 'Үнэ'}
                                             </span>
                                             {isSoldOut ? (
-                                                <span className="text-sm font-bold uppercase tracking-wide text-[#6e6e73] font-mono">
+                                                <span className="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide font-mono">
                                                     Зарагдсан
                                                 </span>
                                             ) : (
@@ -978,7 +987,7 @@ export function IpodStorePage() {
                                                 <button
                                                     type="button"
                                                     disabled
-                                                    className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#e5e5ea] text-[#86868b] border border-[#d2d2d7] cursor-not-allowed"
+                                                    className="px-3 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 border border-red-200 cursor-not-allowed"
                                                 >
                                                     Sold Out
                                                 </button>
@@ -1701,7 +1710,7 @@ export function IpodStorePage() {
                                         <>
                                             <div className="flex items-baseline justify-between">
                                                 <span className="text-xs font-medium text-[#6e6e73]">Төлөв</span>
-                                                <span className="text-lg font-extrabold font-mono uppercase text-[#6e6e73]">
+                                                <span className="px-3 py-1 rounded-full bg-red-600 text-white text-sm font-extrabold font-mono uppercase tracking-wide">
                                                     Зарагдсан (Sold Out)
                                                 </span>
                                             </div>
