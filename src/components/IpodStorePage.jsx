@@ -1012,6 +1012,141 @@ export function IpodStorePage() {
                     })}
                 </div>
 
+                {/* Quick Start Care Guide Section */}
+                <section id="care-guide-section" className="pt-8 scroll-mt-20">
+                    <div className="bg-white rounded-3xl border border-[#d2d2d7]/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+                        <div className="px-6 sm:px-8 py-5 border-b border-[#1d1d1f] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div>
+                                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#6e6e73] block">
+                                    Quick Start · Important Care Information
+                                </span>
+                                <h2 className="text-xl sm:text-2xl font-light text-[#1d1d1f] tracking-tight mt-1">
+                                    <strong className="font-semibold">iPod</strong> хэрэглэгчийн санамж
+                                </h2>
+                                <p className="text-xs text-[#6e6e73] mt-1">
+                                    Төхөөрөмжийг удаан, найдвартай ашиглах үндсэн заавар.
+                                </p>
+                            </div>
+                            <a
+                                href="/ipods/ipod-mongolia-care-guide.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#1d1d1f] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors w-fit shrink-0"
+                            >
+                                <span>PDF санамж татах (A5)</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
+
+                        <div className="px-6 sm:px-8 divide-y divide-[#d2d2d7] text-xs text-[#3a3a3c]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-[#e5e5ea]">
+                                <div className="py-5 md:pr-7 space-y-2">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-[11px] font-mono font-semibold text-[#86868b]">01</span>
+                                        <h3 className="text-sm font-semibold text-[#1d1d1f]">Хатуу диск ба соронз</h3>
+                                    </div>
+                                    <ul className="space-y-1.5 pl-6 list-disc marker:text-[#1d1d1f] leading-relaxed">
+                                        <li>
+                                            <strong className="text-[#1d1d1f]">Classic, 3rd/4th Gen, Photo, Mini</strong> нь механик хатуу дисктэй (<strong className="text-[#1d1d1f]">HDD</strong>) тул унагаах, доргиохоос зайлсхийнэ.
+                                        </li>
+                                        <li>
+                                            <strong className="text-[#1d1d1f]">MagSafe цэнэглэгч</strong>, хүчтэй соронзтой цүнх/түрийвч, <strong className="text-[#1d1d1f]">том спикерийн соронз</strong> дээр удаан тавьж болохгүй.
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div className="py-5 border-t md:border-t-0 border-[#e5e5ea] md:pl-7 space-y-2">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-[11px] font-mono font-semibold text-[#86868b]">02</span>
+                                        <h3 className="text-sm font-semibold text-[#1d1d1f]">Батарей ба орчин</h3>
+                                    </div>
+                                    <ul className="space-y-1.5 pl-6 list-disc marker:text-[#1d1d1f] leading-relaxed">
+                                        <li>
+                                            <strong className="text-[#1d1d1f]">0% болгоод удааж болохгүй.</strong> Удаан цэнэггүй хэвтвэл батарей нурж, дахин цэнэг авахаа болих эрсдэлтэй.
+                                        </li>
+                                        <li>
+                                            Удаан хэрэглэхгүй бол <strong className="text-[#1d1d1f]">50–70% цэнэгтэй</strong> хадгалж, сард 1 удаа шалгана уу. Хүйтэн, халуун, ус чийгээс хол байлгана.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="py-5 space-y-3">
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-[11px] font-mono font-semibold text-[#86868b]">03</span>
+                                    <h3 className="text-sm font-semibold text-[#1d1d1f]">Цэнэглэгчийн анхааруулга</h3>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-6">
+                                    <div className="p-3.5 rounded-xl bg-[#f5f5f7] border border-[#dcdce1] flex items-start gap-3">
+                                        <span className="px-2 py-1 rounded-md border border-[#1d1d1f] bg-white font-mono text-[11px] font-bold text-[#1d1d1f] shrink-0 text-center leading-tight">
+                                            12V<span className="block text-[8px] font-semibold text-[#6e6e73]">FW</span>
+                                        </span>
+                                        <div>
+                                            <div className="font-semibold text-[#1d1d1f]">iPod 3rd Gen (Touch Buttons)</div>
+                                            <p className="text-[11px] text-[#424245] mt-0.5 leading-snug">
+                                                Зөвхөн 12V FireWire адаптераар цэнэглэгдэнэ. <strong className="text-[#1d1d1f]">USB-ээр цэнэг авахгүй.</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="p-3.5 rounded-xl bg-[#f5f5f7] border border-[#dcdce1] flex items-start gap-3">
+                                        <span className="px-2 py-1 rounded-md border border-[#1d1d1f] bg-white font-mono text-[11px] font-bold text-[#1d1d1f] shrink-0 text-center leading-tight">
+                                            5V<span className="block text-[8px] font-semibold text-[#6e6e73]">USB</span>
+                                        </span>
+                                        <div>
+                                            <div className="font-semibold text-[#1d1d1f]">Nano 4th Gen г.м шинэ загвар</div>
+                                            <p className="text-[11px] text-[#424245] mt-0.5 leading-snug">
+                                                Зөвхөн 5V (1A–2A) USB адаптер / компьютер. <strong className="text-[#1d1d1f]">FireWire-ээр цэнэг авахгүй.</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="py-5 space-y-3">
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-[11px] font-mono font-semibold text-[#86868b]">04</span>
+                                    <h3 className="text-sm font-semibold text-[#1d1d1f]">Компьютер, Sync &amp; Restore</h3>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pl-6">
+                                    <div className="border-t border-[#e5e5ea] pt-2.5">
+                                        <div className="font-semibold text-[#1d1d1f]">Sync / Erase and Sync</div>
+                                        <p className="text-[11px] text-[#424245] mt-1 leading-relaxed">
+                                            Хоосон эсвэл өөр хүний iTunes / Finder дээр «Sync» / «Erase and Sync» дарвал бүх дуу нэг дор устдаг.
+                                        </p>
+                                    </div>
+                                    <div className="border-t border-[#e5e5ea] pt-2.5">
+                                        <div className="font-semibold text-[#1d1d1f]">Restore iPod</div>
+                                        <p className="text-[11px] text-[#424245] mt-1 leading-relaxed">
+                                            «Restore iPod» дарвал төхөөрөмж дээрх бүх мэдээлэл, дуу хөгжим бүрмөсөн устна.
+                                        </p>
+                                    </div>
+                                    <div className="border-t border-[#e5e5ea] pt-2.5">
+                                        <div className="font-semibold text-[#1d1d1f]">Windows (FAT32) · Mac (HFS+)</div>
+                                        <p className="text-[11px] text-[#424245] mt-1 leading-relaxed">
+                                            Өөр системтэй компьютерт (ялангуяа Mac форматтайг Windows дээр) залгахад «Needs to be restored» гардаг тул яаран Restore бүү дар.
+                                        </p>
+                                    </div>
+                                    <div className="border-t border-[#e5e5ea] pt-2.5">
+                                        <div className="font-semibold text-[#1d1d1f]">Eject хийж салгах</div>
+                                        <p className="text-[11px] text-[#424245] mt-1 leading-relaxed">
+                                            <em>«Do not disconnect»</em> арилтал хүлээж, Finder / iTunes дээрээс заавал Eject дарж салгана уу.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="py-5 space-y-1.5">
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-[11px] font-mono font-semibold text-[#86868b]">05</span>
+                                    <h3 className="text-sm font-semibold text-[#1d1d1f]">Хуучин төхөөрөмжийн анхааруулга</h3>
+                                </div>
+                                <p className="pl-6 text-[#424245] leading-relaxed">
+                                    <strong className="text-[#1d1d1f]">15–20 жилийн настай хуучин төхөөрөмж</strong> тул шинэ утас шиг олон хоног 100% алдаагүй ажиллах баталгаа байхгүй. Худалдан авахдаа дэлгэц, товчлуур, 3.5mm оролт болон цэнэглэлтээ сайтар шалгаад авна уу. <strong className="text-[#1d1d1f]">Чихэвч дагалдахгүй.</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* Checkout & Music Add-on Section */}
                 <section id="checkout-section" className="pt-8 scroll-mt-20">
                     <div className="bg-white rounded-3xl border border-[#d2d2d7]/80 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
@@ -1122,6 +1257,33 @@ export function IpodStorePage() {
                                             </a>{' '}
                                             хуудсаар мэдэгдэнэ үү.
                                         </p>
+                                    </div>
+
+                                    <div className="bg-[#f5f5f7] border border-[#d2d2d7] rounded-2xl p-5 text-left space-y-3">
+                                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#d2d2d7]">
+                                            <span className="text-xs font-bold text-[#1d1d1f]">
+                                                iPod хэрэглэгчийн санамж
+                                            </span>
+                                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6e6e73]">
+                                                Quick Start
+                                            </span>
+                                        </div>
+                                        <ul className="space-y-1.5 text-[11px] text-[#3a3a3c] leading-relaxed list-disc pl-4 marker:text-[#1d1d1f]">
+                                            <li>HDD-тэй загваруудыг унагаах, доргиох болон <strong className="text-[#1d1d1f]">MagSafe / хүчтэй соронзноос</strong> хол байлгана.</li>
+                                            <li>Цэнэг <strong className="text-[#1d1d1f]">0% болгоод удааж болохгүй</strong> (батарей нурна) — хадгалах бол 50–70%.</li>
+                                            <li><strong className="text-[#1d1d1f]">3rd Gen → 12V FireWire</strong>, бусад шинэ загвар → <strong className="text-[#1d1d1f]">5V USB</strong>.</li>
+                                            <li>Өөр компьютер дээр «Sync» / «Restore» дарахгүй байх, салгахдаа заавал <strong className="text-[#1d1d1f]">Eject</strong> хийнэ.</li>
+                                            <li>15–20 жилийн настай хуучин төхөөрөмж · <strong className="text-[#1d1d1f]">Чихэвч дагалдахгүй.</strong></li>
+                                        </ul>
+                                        <a
+                                            href="/ipods/ipod-mongolia-care-guide.pdf"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#ececf0] border border-[#c7c7cc] text-[11px] font-semibold text-[#1d1d1f] transition-colors"
+                                        >
+                                            <span>Санамж PDF нээх / татах (A5)</span>
+                                            <span aria-hidden="true">↗</span>
+                                        </a>
                                     </div>
 
                                     <button
