@@ -18,9 +18,9 @@ const IPOD_PRODUCTS = [
         dac: 'Cirrus Logic DAC',
         tag: '99% шинэ · 64GB SD + 2000mAh',
         includesCable: true,
-        condition: '99% шинэ · 2000mAh батарей, 64GB SD карт',
+        condition: '99% шинэ · 2000mAh (14 хоног), 64GB SD карт',
         description:
-            '99% шинэ төлөвтэй, хайрцагтай iPod Classic (хар). 64GB SD карт (Flash Mod) болон 2000mAh өндөр багтаамжийн батарейтай тул энгийн HDD загвараас илүү хурдан, доргилт даах чадвартай, цэнэгээ удаан барина. Санамж: дагалдах чихэвч оригинал биш.',
+            '99% шинэ төлөвтэй, хайрцагтай iPod Classic (хар). 64GB SD карт (Flash Mod) болон 2000mAh өндөр багтаамжийн батарейтай тул энгийн HDD загвараас илүү хурдан, доргилт даах чадвартай, батарей 14 хоног барина. Санамж: дагалдах чихэвч оригинал биш.',
         frontImg: '/ipods/classic-sd64-2000mah-front.webp',
         backImg: '/ipods/classic-sd64-2000mah-box.webp',
         extraImg: '/ipods/classic-sd64-2000mah-accessories.webp',
