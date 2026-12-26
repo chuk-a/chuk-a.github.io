@@ -6,8 +6,8 @@ const RECEIVER_EMAIL = "chuluunbaatar@gmail.com";
 
 const BATTERY_OPTIONS = [
     { id: 'none', name: 'Үндсэн батарейг солихгүй (Stock Battery)', price: 0, description: 'iPod Classic-ийн үндсэн батарейг хэвээр үлдээнэ.' },
-    { id: 'battery_650', name: 'Нимгэн Li-Po Батарей (650mAh)', price: 25000, description: 'Нэмэлт нимгэн лити-полимер батарей. Багтаамж сайтай, цэнэгээ сайн барина.', image: '/battery.jpg' },
-    { id: 'battery_2000', name: 'Нимгэн Li-Po Батарей (2000mAh)', price: 35000, description: 'Өндөр багтаамжтай нимгэн лити-полимер батарей. Маш удаан цэнэгээ барина.', image: '/battery-2000mah.webp' }
+    { id: 'battery_650', name: 'Нимгэн Li-Po Батарей (650mAh)', price: 40000, description: 'Нэмэлт нимгэн лити-полимер батарей. Багтаамж сайтай, цэнэгээ сайн барина.', image: '/battery.jpg' },
+    { id: 'battery_2000', name: 'Нимгэн Li-Po Батарей (2000mAh)', price: 50000, description: 'Өндөр багтаамжтай нимгэн лити-полимер батарей. Маш удаан цэнэгээ барина.', image: '/battery-2000mah.webp' }
 ];
 
 const BACKPLATE_OPTIONS = [
