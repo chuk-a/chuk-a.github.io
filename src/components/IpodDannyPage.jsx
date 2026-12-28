@@ -21,6 +21,8 @@ const BACKPLATE_OPTIONS = [
 
 const STORAGE_OPTIONS = [
     { id: 'none', name: 'Үндсэн хатуу дискээ солихгүй (Stock HDD)', price: 0, description: 'iPod Classic-ийн үндсэн хатуу дискийг хэвээр үлдээнэ.' },
+    { id: 'sd_32', name: '32GB SD карт', price: 45000, description: 'Өндөр хурдны 32GB SD карт.' },
+    { id: 'sd_64', name: '64GB SD карт', price: 60000, description: 'Өндөр хурдны 64GB SD карт.' },
     { id: 'sd_128', name: 'Kingston 128GB SD карт', price: 120000, description: 'Kingston брэндийн өндөр хурдны 128GB SD карт.', image: '/sd-128gb.png' },
     { id: 'sd_256', name: 'Kingston 256GB SD карт', price: 200000, description: 'Kingston брэндийн өндөр хурдны 256GB SD карт.', image: '/sd-256gb.png' },
     { id: 'sd_512', name: 'Kingston 512GB SD карт', price: 380000, description: 'Kingston брэндийн өндөр хурдны 512GB SD карт.', image: '/sd-512gb.png' }
@@ -117,7 +119,7 @@ export function IpodDannyPage() {
             if (batteryOption === 'battery_2000') {
                 setBatteryOption('battery_650');
             }
-        } else if (storageOption === 'sd_128') {
+        } else if (storageOption === 'sd_32' || storageOption === 'sd_64' || storageOption === 'sd_128') {
             setSelectedParts(prev => ({
                 ...prev,
                 adapter: true,
