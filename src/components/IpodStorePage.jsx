@@ -133,8 +133,8 @@ const IPOD_PRODUCTS = [
     },
     {
         id: 'classic-4-u2-20gb',
-        name: 'iPod 4th Gen (U2 / Хар нүүр)',
-        subtitle: '20GB · Хар нүүр, цагаан Click Wheel (A1059)',
+        name: 'iPod 4th Gen (Хар нүүр)',
+        subtitle: '20GB · Хар нүүр, цагаан Click Wheel (A1059 · SN: ...GPS9)',
         category: 'classic',
         capacity: '20GB',
         color: 'Хар / Цагаан Wheel',
@@ -146,7 +146,7 @@ const IPOD_PRODUCTS = [
         includesCable: true,
         condition: 'Дэлгэцийн зүүн талд жижиг сэв · Хром зураастай',
         description:
-            '2004 оны монохром дэлгэц, Wolfson WM8975 дуугаралттай 20GB iPod 4th Gen (A1059, U2 маягийн хар нүүр, цагаан Click Wheel). Ажиллагаа хэвийн. Урд дэлгэцийн зүүн доод ирмэгт жижиг хонхорхой/сэвтэй, арын хром хэрэглээний зураастай.',
+            '2004 оны монохром дэлгэц, Wolfson WM8975 дуугаралттай 20GB iPod 4th Gen (A1059, SN: JQ515WEGPS9 — хар нүүр, цагаан Click Wheel, арын гэр солигдсон). Ажиллагаа хэвийн. Урд дэлгэцийн зүүн доод ирмэгт жижиг хонхорхой/сэвтэй, арын хром хэрэглээний зураастай.',
         frontImg: '/ipods/classic-4-u2-20gb-front.webp',
         backImg: '/ipods/classic-4-u2-20gb-back.webp',
         badgeTone: 'slate',
