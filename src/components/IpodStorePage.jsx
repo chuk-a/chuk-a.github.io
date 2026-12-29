@@ -166,7 +166,7 @@ const IPOD_PRODUCTS = [
         includesCable: false,
         condition: 'Арын гэр 15GB, бодит 20GB · Залгуургүй (12V FW)',
         description:
-            'Улаан гэрэлтдэг мэдрэгч товчлууртай домогт 2003 оны iPod 3rd Gen (A1040). Арын гэр дээр 15GB бичигтэй боловч бодит багтаамж нь 20GB. Wolfson WM8731 чиптэй. Анхаар: цэнэглэгч залгуур дагалдахгүй ба 12 вольтын FireWire цэнэглэгчээр цэнэглэнэ.',
+            'Улаан гэрэлтдэг мэдрэгч товчлууртай домогт 2003 оны iPod 3rd Gen (A1040). Арын гэр дээр 15GB бичигтэй боловч бодит багтаамж нь 20GB. Wolfson WM8731 чиптэй. Анхаар: цэнэглэгч дагалдахгүй — 12V FireWire тусдаа 20,000 ₮.',
         frontImg: '/ipods/classic-3-20gb-front.webp',
         backImg: '/ipods/classic-3-20gb-back.webp',
         badgeTone: 'amber',
@@ -186,7 +186,7 @@ const IPOD_PRODUCTS = [
         includesCable: false,
         condition: 'Бие цэвэрхэн · Дэлгэц тод · Залгуургүй (12V FW)',
         description:
-            '2003 оны анхны мэдрэгчтэй улаан гэрэлтдэг товчлуурт iPod 3rd Gen 10GB (A1040). Wolfson WM8731 аудио чиптэй, дэлгэц тод цэвэрхэн. Анхаар: цэнэглэгч залгуур дагалдахгүй ба 12 вольтын FireWire цэнэглэгчээр цэнэглэнэ.',
+            '2003 оны анхны мэдрэгчтэй улаан гэрэлтдэг товчлуурт iPod 3rd Gen 10GB (A1040). Wolfson WM8731 аудио чиптэй, дэлгэц тод цэвэрхэн. Анхаар: цэнэглэгч дагалдахгүй — 12V FireWire тусдаа 20,000 ₮.',
         frontImg: '/ipods/classic-3-10gb-front.webp',
         backImg: '/ipods/classic-3-10gb-back.webp',
         badgeTone: 'amber',
@@ -496,6 +496,7 @@ const BANK_ACCOUNTS = [
 
 const SONG_PRESETS = [50, 100, 200, 500];
 const DELIVERY_FEE = 10000;
+const FIREWIRE_PRICE = 20000;
 
 const getBadgeClasses = (tone) => {
     if (tone === 'sold') return 'bg-red-600 text-white border-red-700 shadow-sm';
@@ -511,8 +512,8 @@ const getCableLabel = (includesCable, compact = false) => {
         return compact ? '🔌 USB кабель дагалдана' : 'USB 30-pin кабель дагалдана';
     }
     return compact
-        ? '⚡ Залгуургүй (12V FireWire)'
-        : 'Залгуургүй (12V FireWire-аар цэнэглэнэ)';
+        ? '⚡ Залгуургүй (12V FW +20,000 ₮)'
+        : 'Залгуургүй (12V FireWire тусдаа 20,000 ₮)';
 };
 
 export function IpodStorePage() {
@@ -523,9 +524,10 @@ export function IpodStorePage() {
     const [activeProduct, setActiveProduct] = useState(null);
     const [modalSide, setModalSide] = useState('front');
 
-    // Music service state
+    // Music & FireWire add-on state
     const [musicTier, setMusicTier] = useState('none');
     const [songCount, setSongCount] = useState(100);
+    const [addFirewire, setAddFirewire] = useState(false);
 
     // Checkout form state
     const [name, setName] = useState('');
@@ -649,8 +651,10 @@ export function IpodStorePage() {
     const activeMusicTier = MUSIC_TIERS.find((t) => t.id === musicTier) || MUSIC_TIERS[0];
     const normalizedSongs = musicTier === 'none' ? 0 : Math.max(0, Number(songCount) || 0);
     const musicSubtotal = normalizedSongs * activeMusicTier.pricePerSong;
+    const hasThirdGenSelected = selectedProducts.some((p) => !p.includesCable);
+    const firewireFee = hasThirdGenSelected && addFirewire ? FIREWIRE_PRICE : 0;
     const deliveryFee = deliveryType === 'delivery' ? DELIVERY_FEE : 0;
-    const grandTotal = ipodsSubtotal + musicSubtotal + deliveryFee;
+    const grandTotal = ipodsSubtotal + musicSubtotal + firewireFee + deliveryFee;
 
     const toggleSelectProduct = (id) => {
         const target = products.find((p) => p.id === id);
@@ -693,6 +697,9 @@ export function IpodStorePage() {
             lines.push(
                 `- Дуу хуулах: ${activeMusicTier.title} (~${normalizedSongs} дуу × ${activeMusicTier.pricePerSong} ₮ = ${musicSubtotal.toLocaleString()} ₮)`
             );
+        }
+        if (firewireFee > 0) {
+            lines.push(`- 12V FireWire цэнэглэгч (3rd Gen): +${FIREWIRE_PRICE.toLocaleString()} ₮`);
         }
         if (deliveryType === 'delivery') {
             lines.push(`- Хүргэлт (УБ): +${DELIVERY_FEE.toLocaleString()} ₮`);
@@ -869,7 +876,7 @@ export function IpodStorePage() {
                             <div>
                                 <div className="text-xs font-bold text-[#1d1d1f]">USB кабель дагалдана</div>
                                 <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
-                                    3rd Gen-ээс бусад бүх iPod-д 30-pin USB кабель үнэгүй (3rd Gen нь 12V FireWire-аар цэнэглэнэ).
+                                    3rd Gen-ээс бусад бүх iPod-д 30-pin USB кабель үнэгүй (3rd Gen-ийн 12V FireWire тусдаа 20,000 ₮).
                                 </div>
                             </div>
                         </div>
@@ -1472,6 +1479,7 @@ export function IpodStorePage() {
                                             setStatus('idle');
                                             setSelectedIds([]);
                                             setMusicTier('none');
+                                            setAddFirewire(false);
                                             setNotes('');
                                         }}
                                         className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -1549,6 +1557,41 @@ export function IpodStorePage() {
                                                             </div>
                                                         </div>
                                                     ))}
+
+                                                    {hasThirdGenSelected && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setAddFirewire((prev) => !prev)}
+                                                            className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                                                                addFirewire
+                                                                    ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20'
+                                                                    : 'bg-amber-50/50 hover:bg-amber-50 border-amber-200'
+                                                            }`}
+                                                        >
+                                                            <div className="flex items-start gap-3">
+                                                                <span
+                                                                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold transition-colors ${
+                                                                        addFirewire
+                                                                            ? 'bg-amber-600 border-amber-600 text-white'
+                                                                            : 'bg-white border-amber-400 text-transparent'
+                                                                    }`}
+                                                                >
+                                                                    ✓
+                                                                </span>
+                                                                <div>
+                                                                    <div className="text-xs font-bold text-[#1d1d1f]">
+                                                                        ⚡ 12V FireWire цэнэглэгч нэмэх (3rd Gen)
+                                                                    </div>
+                                                                    <div className="text-[11px] text-[#6e6e73] mt-0.5 leading-snug">
+                                                                        iPod 3rd Gen нь энгийн USB-ээр цэнэг авдаггүй тул 12V FireWire тусдаа авч болно.
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <span className="text-xs sm:text-sm font-extrabold font-mono text-amber-800 whitespace-nowrap shrink-0">
+                                                                +{FIREWIRE_PRICE.toLocaleString()} ₮
+                                                            </span>
+                                                        </button>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
@@ -1764,6 +1807,14 @@ export function IpodStorePage() {
                                                         </span>
                                                     )}
                                                 </div>
+                                                {firewireFee > 0 && (
+                                                    <div className="flex justify-between">
+                                                        <span>12V FireWire (3rd Gen):</span>
+                                                        <span className="font-mono font-semibold text-amber-800">
+                                                            +{firewireFee.toLocaleString()} ₮
+                                                        </span>
+                                                    </div>
+                                                )}
                                                 {musicTier !== 'none' && (
                                                     <div className="flex justify-between">
                                                         <span>
