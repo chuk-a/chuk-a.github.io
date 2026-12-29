@@ -729,6 +729,7 @@ export function IpodStorePage() {
             delivery: deliveryLabel,
             productIds: selectedProducts.map((p) => p.id),
             summary: summaryText,
+            totalNum: grandTotal,
             total: totalFormatted,
             notes: notes.trim() || 'Байхгүй',
         };
