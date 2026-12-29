@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 
-const RECEIVER_EMAIL = 'chuluunbaatar@gmail.com';
+const SHEETS_API_URL =
+    'https://script.google.com/macros/s/AKfycbwI9VwqeAx5um5edW3Nau_0pZD7K97f8j4t8hU9mXpg5-O20-Huh5wUbYFikeNwQ0Sm/exec';
 
 const IPOD_PRODUCTS = [
     {
@@ -460,8 +461,6 @@ const IPOD_PRODUCTS = [
     },
 ];
 
-const AVAILABLE_COUNT = IPOD_PRODUCTS.filter((p) => !p.soldOut).length;
-
 const CATEGORIES = [
     { id: 'all', label: 'Бүгд', count: IPOD_PRODUCTS.length },
     { id: 'classic', label: 'iPod Classic', count: IPOD_PRODUCTS.filter((p) => p.category === 'classic').length },
@@ -500,6 +499,7 @@ const DELIVERY_FEE = 10000;
 
 const getBadgeClasses = (tone) => {
     if (tone === 'sold') return 'bg-red-600 text-white border-red-700 shadow-sm';
+    if (tone === 'reserved') return 'bg-amber-500 text-white border-amber-600 shadow-sm';
     if (tone === 'blue') return 'bg-[#0071e3]/10 text-[#0066cc] border-[#0071e3]/20';
     if (tone === 'pink') return 'bg-rose-500/10 text-rose-700 border-rose-500/20';
     if (tone === 'amber') return 'bg-amber-500/10 text-amber-800 border-amber-500/25';
@@ -535,6 +535,33 @@ export function IpodStorePage() {
     const [status, setStatus] = useState('idle'); // idle | loading | success | error
     const [copiedBankId, setCopiedBankId] = useState(null);
 
+    // Live Google Sheets inventory status override
+    const [liveStatuses, setLiveStatuses] = useState({});
+    const [orderSnapshot, setOrderSnapshot] = useState(null);
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const refreshStatuses = useCallback(async () => {
+        try {
+            const res = await fetch(`${SHEETS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+            const data = await res.json();
+            if (data && data.ok && data.statuses && typeof data.statuses === 'object') {
+                setLiveStatuses(data.statuses);
+                setSelectedIds((prev) =>
+                    prev.filter((id) => {
+                        const st = data.statuses[id];
+                        return !st || st === 'available';
+                    })
+                );
+            }
+        } catch (err) {
+            console.warn('Could not load live Sheet statuses, using defaults:', err);
+        }
+    }, []);
+
+    useEffect(() => {
+        refreshStatuses();
+    }, [refreshStatuses]);
+
     useEffect(() => {
         const prevTitle = document.title;
         document.title = 'iPod Mongolia — Бэлэн iPod Худалдаа';
@@ -543,15 +570,63 @@ export function IpodStorePage() {
         };
     }, []);
 
+    const products = useMemo(
+        () =>
+            IPOD_PRODUCTS.map((p) => {
+                const remote = liveStatuses[p.id];
+                const stockStatus =
+                    remote === 'sold' || remote === 'reserved' || remote === 'available'
+                        ? remote
+                        : p.soldOut
+                            ? 'sold'
+                            : 'available';
+                if (stockStatus === 'sold') {
+                    return {
+                        ...p,
+                        stockStatus,
+                        soldOut: true,
+                        reserved: false,
+                        tag: 'Зарагдсан · Sold Out',
+                        condition: 'Борлуулагдсан (Sold Out)',
+                        badgeTone: 'sold',
+                    };
+                }
+                if (stockStatus === 'reserved') {
+                    return {
+                        ...p,
+                        stockStatus,
+                        soldOut: false,
+                        reserved: true,
+                        tag: 'Захиалгатай · Reserved',
+                        badgeTone: 'reserved',
+                    };
+                }
+                return {
+                    ...p,
+                    stockStatus,
+                    soldOut: false,
+                    reserved: false,
+                };
+            }),
+        [liveStatuses]
+    );
+
+    const availableCount = useMemo(
+        () => products.filter((p) => p.stockStatus === 'available').length,
+        [products]
+    );
+
     const filteredProducts = useMemo(() => {
         const list = activeCategory === 'all'
-            ? [...IPOD_PRODUCTS]
-            : IPOD_PRODUCTS.filter((p) => p.category === activeCategory);
+            ? [...products]
+            : products.filter((p) => p.category === activeCategory);
 
         if (sortOrder === 'price-asc' || sortOrder === 'price-desc') {
             list.sort((a, b) => {
-                if (Boolean(a.soldOut) !== Boolean(b.soldOut)) {
-                    return a.soldOut ? 1 : -1;
+                const aUnavailable = a.stockStatus !== 'available';
+                const bUnavailable = b.stockStatus !== 'available';
+                if (aUnavailable !== bUnavailable) {
+                    return aUnavailable ? 1 : -1;
                 }
                 const priceA = a.price ?? 0;
                 const priceB = b.price ?? 0;
@@ -559,11 +634,11 @@ export function IpodStorePage() {
             });
         }
         return list;
-    }, [activeCategory, sortOrder]);
+    }, [products, activeCategory, sortOrder]);
 
     const selectedProducts = useMemo(
-        () => IPOD_PRODUCTS.filter((p) => selectedIds.includes(p.id) && !p.soldOut),
-        [selectedIds]
+        () => products.filter((p) => selectedIds.includes(p.id) && p.stockStatus === 'available'),
+        [products, selectedIds]
     );
 
     const ipodsSubtotal = useMemo(
@@ -578,16 +653,16 @@ export function IpodStorePage() {
     const grandTotal = ipodsSubtotal + musicSubtotal + deliveryFee;
 
     const toggleSelectProduct = (id) => {
-        const target = IPOD_PRODUCTS.find((p) => p.id === id);
-        if (target?.soldOut) return;
+        const target = products.find((p) => p.id === id);
+        if (!target || target.stockStatus !== 'available') return;
         setSelectedIds((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
         );
     };
 
     const selectAndScrollToCheckout = (id) => {
-        const target = IPOD_PRODUCTS.find((p) => p.id === id);
-        if (target?.soldOut) return;
+        const target = products.find((p) => p.id === id);
+        if (!target || target.stockStatus !== 'available') return;
         setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
         setActiveProduct(null);
         setTimeout(() => {
@@ -639,40 +714,62 @@ export function IpodStorePage() {
         }
 
         setStatus('loading');
+        setErrorMessage('');
+
+        const summaryText = buildOrderSummaryText();
+        const deliveryLabel =
+            deliveryType === 'pickup'
+                ? 'Өөрөө ирж шалгаад авна (УБ — 0 ₮)'
+                : `Хүргэлтээр авах (УБ — +${DELIVERY_FEE.toLocaleString()} ₮)`;
+        const totalFormatted = `${grandTotal.toLocaleString()} ₮`;
 
         const payload = {
-            _subject: `Шинэ iPod Худалдан Авалтын Захиалга - ${name}`,
-            Хуудас: 'iPod Mongolia Store (Бэлэн худалдаа)',
-            Нэр: name,
-            Утас: phone,
-            Хүлээн_авах:
-                deliveryType === 'pickup'
-                    ? 'Өөрөө ирж шалгаад авна (УБ — 0 ₮)'
-                    : `Хүргэлтээр авах (УБ — +${DELIVERY_FEE.toLocaleString()} ₮)`,
-            Сонгосон_бараа: buildOrderSummaryText(),
-            Нийт_дүн: `${grandTotal.toLocaleString()} ₮`,
-            Нэмэлт_тайлбар: notes || 'Байхгүй',
+            name: name.trim(),
+            phone: phone.trim(),
+            delivery: deliveryLabel,
+            productIds: selectedProducts.map((p) => p.id),
+            summary: summaryText,
+            total: totalFormatted,
+            notes: notes.trim() || 'Байхгүй',
         };
 
         try {
-            const response = await fetch(`https://formsubmit.co/ajax/${RECEIVER_EMAIL}`, {
+            const response = await fetch(SHEETS_API_URL, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
+                    'Content-Type': 'text/plain;charset=utf-8',
                 },
                 body: JSON.stringify(payload),
             });
             const result = await response.json();
-            const isSuccess = response.ok && (result.success === true || result.success === 'true');
-            if (isSuccess) {
+            if (response.ok && result.ok) {
+                setOrderSnapshot({
+                    name: payload.name,
+                    phone: payload.phone,
+                    deliveryType,
+                    summaryText,
+                    grandTotal,
+                    appliedStatus: result.appliedStatus || 'reserved',
+                });
+                if (result.statuses && typeof result.statuses === 'object') {
+                    setLiveStatuses((prev) => ({ ...prev, ...result.statuses }));
+                }
+                setSelectedIds([]);
                 setStatus('success');
+            } else if (result && result.error === 'already_taken') {
+                setErrorMessage(
+                    'Уучлаарай, сонгосон iPod дөнгөж сая өөр хүнд захиалагдсан эсвэл зарагдсан байна. Өөр загвар сонгоно уу.'
+                );
+                await refreshStatuses();
+                setStatus('error');
             } else {
-                console.error('FormSubmit rejected submission:', result);
+                console.error('Sheets API rejected submission:', result);
+                setErrorMessage('Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.');
                 setStatus('error');
             }
         } catch (error) {
             console.error('Error submitting store order:', error);
+            setErrorMessage('Холболтын алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.');
             setStatus('error');
         }
     };
@@ -746,7 +843,7 @@ export function IpodStorePage() {
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-8 sm:pt-10 sm:pb-10 text-center relative">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f7] border border-[#d2d2d7] text-xs font-medium text-[#424245] mb-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        Нийт {AVAILABLE_COUNT} ширхэг бэлэн · Шалгагдсан оригинал iPod
+                        Нийт {availableCount} ширхэг бэлэн · Шалгагдсан оригинал iPod
                     </div>
 
                     <h1
@@ -859,6 +956,8 @@ export function IpodStorePage() {
                         const side = hasBack ? (cardSide[product.id] || 'front') : 'front';
                         const isSelected = selectedIds.includes(product.id);
                         const isSoldOut = Boolean(product.soldOut);
+                        const isReserved = Boolean(product.reserved);
+                        const isUnavailable = isSoldOut || isReserved;
                         const imgSrc =
                             side === 'extra' && hasExtra
                                 ? product.extraImg
@@ -871,7 +970,7 @@ export function IpodStorePage() {
                                 layout
                                 key={product.id}
                                 className={`bg-white rounded-3xl border transition-all duration-300 flex flex-col overflow-hidden group ${
-                                    isSoldOut
+                                    isUnavailable
                                         ? 'border-[#e5e5ea] opacity-90 bg-[#fafafa]'
                                         : isSelected
                                             ? 'border-[#0071e3] ring-2 ring-[#0071e3]/20 shadow-[0_12px_32px_rgba(0,113,227,0.12)]'
@@ -889,7 +988,7 @@ export function IpodStorePage() {
                                             setModalSide(side);
                                         }}
                                         className={`w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 cursor-zoom-in ${
-                                            isSoldOut ? 'grayscale-[30%] opacity-85' : ''
+                                            isSoldOut ? 'grayscale-[30%] opacity-85' : isReserved ? 'opacity-90' : ''
                                         }`}
                                     />
 
@@ -897,16 +996,20 @@ export function IpodStorePage() {
                                     <span
                                         className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold border backdrop-blur-md ${getBadgeClasses(
                                             product.badgeTone
-                                        )} ${isSoldOut ? 'uppercase tracking-wide' : 'bg-white/85'}`}
+                                        )} ${isUnavailable ? 'uppercase tracking-wide' : 'bg-white/85'}`}
                                     >
                                         {product.tag}
                                     </span>
 
-                                    {/* Prominent Red Sold Out Banner */}
-                                    {isSoldOut && (
+                                    {/* Prominent Sold Out / Reserved Banner */}
+                                    {isUnavailable && (
                                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15">
-                                            <span className="px-4 py-1.5 rounded-xl bg-red-600/95 text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] border border-white/30 shadow-lg -rotate-6">
-                                                Зарагдсан
+                                            <span
+                                                className={`px-4 py-1.5 rounded-xl text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] border border-white/30 shadow-lg -rotate-6 ${
+                                                    isSoldOut ? 'bg-red-600/95' : 'bg-amber-500/95'
+                                                }`}
+                                            >
+                                                {isSoldOut ? 'Зарагдсан' : 'Захиалгатай'}
                                             </span>
                                         </div>
                                     )}
@@ -1022,11 +1125,15 @@ export function IpodStorePage() {
                                     <div className="pt-3 border-t border-[#f0f0f3]">
                                         <div className="flex items-baseline justify-between mb-3">
                                             <span className="text-[11px] text-[#6e6e73]">
-                                                {isSoldOut ? 'Төлөв' : 'Үнэ'}
+                                                {isUnavailable ? 'Төлөв' : 'Үнэ'}
                                             </span>
                                             {isSoldOut ? (
                                                 <span className="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide font-mono">
                                                     Зарагдсан
+                                                </span>
+                                            ) : isReserved ? (
+                                                <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold uppercase tracking-wide font-mono">
+                                                    Захиалгатай
                                                 </span>
                                             ) : (
                                                 <span className="text-xl font-extrabold text-[#1d1d1f] font-mono tracking-tight">
@@ -1054,6 +1161,14 @@ export function IpodStorePage() {
                                                     className="px-3 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 border border-red-200 cursor-not-allowed"
                                                 >
                                                     Sold Out
+                                                </button>
+                                            ) : isReserved ? (
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-not-allowed"
+                                                >
+                                                    Захиалгатай
                                                 </button>
                                             ) : (
                                                 <button
@@ -1247,7 +1362,7 @@ export function IpodStorePage() {
                                         <p className="text-sm text-[#6e6e73] mt-2 leading-relaxed">
                                             Дараах данс руу гүйлгээ хийж байж таны захиалга баталгаажна.
                                             Гүйлгээний утга дээр нэр болон утасны дугаараа (
-                                            <strong className="text-[#1d1d1f]">{phone}</strong>) бичнэ үү.
+                                            <strong className="text-[#1d1d1f]">{orderSnapshot?.phone || phone}</strong>) бичнэ үү.
                                         </p>
                                     </div>
 
@@ -1256,19 +1371,19 @@ export function IpodStorePage() {
                                             Захиалгын хураангуй
                                         </div>
                                         <p>
-                                            <strong>Захиалагч:</strong> {name} ({phone})
+                                            <strong>Захиалагч:</strong> {orderSnapshot?.name || name} ({orderSnapshot?.phone || phone})
                                         </p>
                                         <p>
                                             <strong>Хүлээн авах:</strong>{' '}
-                                            {deliveryType === 'pickup'
+                                            {(orderSnapshot?.deliveryType || deliveryType) === 'pickup'
                                                 ? 'Өөрөө ирж авна (0 ₮)'
                                                 : `Хүргэлтээр авна (+${DELIVERY_FEE.toLocaleString()} ₮)`}
                                         </p>
                                         <div className="pt-2 border-t border-[#e5e5ea] whitespace-pre-line text-[#424245] leading-relaxed">
-                                            {buildOrderSummaryText()}
+                                            {orderSnapshot?.summaryText || buildOrderSummaryText()}
                                         </div>
                                         <p className="pt-2 border-t border-[#e5e5ea] text-sm font-bold text-[#1d1d1f]">
-                                            Шилжүүлэх нийт дүн: {grandTotal.toLocaleString()} ₮
+                                            Шилжүүлэх нийт дүн: {(orderSnapshot?.grandTotal ?? grandTotal).toLocaleString()} ₮
                                         </p>
                                     </div>
 
@@ -1384,7 +1499,7 @@ export function IpodStorePage() {
                                                         дарж сонгоно уу.
                                                     </p>
                                                     <div className="flex flex-wrap justify-center gap-2">
-                                                        {IPOD_PRODUCTS.filter((p) => !p.soldOut).map((p) => (
+                                                        {products.filter((p) => p.stockStatus === 'available').map((p) => (
                                                             <button
                                                                 key={p.id}
                                                                 type="button"
@@ -1691,7 +1806,7 @@ export function IpodStorePage() {
 
                                             {status === 'error' && (
                                                 <p className="text-xs text-rose-600 font-medium text-center">
-                                                    Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.
+                                                    {errorMessage || 'Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.'}
                                                 </p>
                                             )}
                                         </div>
@@ -1951,12 +2066,16 @@ export function IpodStorePage() {
                                 </div>
 
                                 <div className="pt-4 border-t border-[#e5e5ea] space-y-3">
-                                    {activeProduct.soldOut ? (
+                                    {activeProduct.soldOut || activeProduct.reserved ? (
                                         <>
                                             <div className="flex items-baseline justify-between">
                                                 <span className="text-xs font-medium text-[#6e6e73]">Төлөв</span>
-                                                <span className="px-3 py-1 rounded-full bg-red-600 text-white text-sm font-extrabold font-mono uppercase tracking-wide">
-                                                    Зарагдсан (Sold Out)
+                                                <span
+                                                    className={`px-3 py-1 rounded-full text-white text-sm font-extrabold font-mono uppercase tracking-wide ${
+                                                        activeProduct.soldOut ? 'bg-red-600' : 'bg-amber-500'
+                                                    }`}
+                                                >
+                                                    {activeProduct.soldOut ? 'Зарагдсан (Sold Out)' : 'Захиалгатай (Reserved)'}
                                                 </span>
                                             </div>
                                             <Link
