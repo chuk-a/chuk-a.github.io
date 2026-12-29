@@ -314,6 +314,25 @@ function doPost(e) {
       body: emailBody,
     });
 
+    const tgMessage = [
+      '🛒 Шинэ iPod захиалга!',
+      '',
+      '📅 ' + dateTimeStr + ' (УБ)',
+      '👤 ' + body.name + ' · ' + body.phone,
+      '🚚 ' + (body.delivery || ''),
+      '💰 Нийт: ' + (body.total || ''),
+      serialsStr ? '🔢 Сериал: ' + serialsStr : '',
+      '',
+      '📦 Бараа:',
+      body.summary || productIds.join(', '),
+      body.notes && body.notes !== 'Байхгүй' ? '\n📝 ' + body.notes : '',
+      '',
+      'Төлөв: ' + AUTO_ORDER_STATUS.toUpperCase(),
+      sheetUrl,
+    ].filter((line) => line !== '').join('\n');
+
+    sendTelegramNotification_(tgMessage);
+
     return jsonOutput_({
       ok: true,
       appliedStatus: AUTO_ORDER_STATUS,
@@ -324,5 +343,46 @@ function doPost(e) {
     return jsonOutput_({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
+  }
+}
+
+/**
+ * Telegram Bot мэдэгдэл илгээнэ (token, chat_id-г Project Settings → Script Properties-д хадгална).
+ * Түлхүүр тохируулаагүй бол алдаа өгөхгүйгээр алгасна.
+ */
+function sendTelegramNotification_(text) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const token = String(props.getProperty('TELEGRAM_BOT_TOKEN') || '').trim();
+    const chatId = String(props.getProperty('TELEGRAM_CHAT_ID') || '').trim();
+    if (!token || !chatId) return false;
+
+    const res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({
+        chat_id: chatId,
+        text: text,
+        disable_web_page_preview: true,
+      }),
+      muteHttpExceptions: true,
+    });
+    return res.getResponseCode() === 200;
+  } catch (err) {
+    console.error('Telegram notification error:', err);
+    return false;
+  }
+}
+
+/**
+ * Script Properties-д TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID хийсний дараа
+ * энэ функцийг 1 удаа Run хийж Telegram руу туршилтын мэдэгдэл илгээн шалгана.
+ */
+function testTelegramNotification() {
+  const ok = sendTelegramNotification_(
+    '✅ iPod Mongolia Telegram мэдэгдэл амжилттай холбогдлоо!\n' + formatDateTime_(new Date())
+  );
+  if (!ok) {
+    throw new Error('Telegram илгээж чадсангүй. Script Properties дээрх TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID болон бот руу /start дарсан эсэхээ шалгана уу.');
   }
 }
