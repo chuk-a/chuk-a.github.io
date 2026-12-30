@@ -139,21 +139,34 @@ if (isCloudflareBuild) {
         'utf8'
     );
 
-    const ipodRoutes = ['ipod', 'mod'].map((route) => ({
-        route,
-        title: 'iPod Mongolia — iPod Classic Custom Modding',
-        description: MOD_DESC,
-        url: `${ORIGIN}/${route}`,
-        canonical: `${ORIGIN}/ipod`,
-        image: OG_IMAGE,
-        jsonLd: buildModdingJsonLd(`${ORIGIN}/`, `${ORIGIN}/ipod`, OG_IMAGE),
-    }));
+    const ipodRoutes = [
+        ...['ipod', 'mod'].map((route) => ({
+            route,
+            title: 'iPod Mongolia — iPod Classic Custom Modding',
+            description: MOD_DESC,
+            url: `${ORIGIN}/${route}`,
+            canonical: `${ORIGIN}/ipod`,
+            image: OG_IMAGE,
+            jsonLd: buildModdingJsonLd(`${ORIGIN}/`, `${ORIGIN}/ipod`, OG_IMAGE),
+        })),
+        {
+            route: 'demo',
+            title: 'iPod Mongolia — Интерактив iPod Симулятор',
+            description:
+                'iPod Classic, 4th Gen, 3rd Gen болон iPod Mini загваруудыг Click Wheel болон цэсээр нь бодитоор удирдан туршиж үзэх интерактив симулятор.',
+            url: `${ORIGIN}/demo`,
+            canonical: `${ORIGIN}/demo`,
+            image: OG_IMAGE,
+            jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/demo`, OG_IMAGE),
+        },
+    ];
     writeRouteHtmlFiles(ipodRoutes);
     writeSeoFiles({
         origin: ORIGIN,
         entries: [
             { loc: `${ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
             { loc: `${ORIGIN}/ipod`, changefreq: 'weekly', priority: '0.8' },
+            { loc: `${ORIGIN}/demo`, changefreq: 'weekly', priority: '0.7' },
         ],
     });
 
@@ -207,6 +220,16 @@ if (isCloudflareBuild) {
             jsonLd: buildModdingJsonLd(`${ORIGIN}/ipod-mongolia`, `${ORIGIN}/ipod`, OG_IMAGE),
         },
         {
+            route: 'demo',
+            title: 'iPod Mongolia — Интерактив iPod Симулятор',
+            description:
+                'iPod Classic, 4th Gen, 3rd Gen болон iPod Mini загваруудыг Click Wheel болон цэсээр нь бодитоор удирдан туршиж үзэх интерактив симулятор.',
+            url: `${ORIGIN}/demo`,
+            canonical: `${ORIGIN}/demo`,
+            image: OG_IMAGE,
+            jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/demo`, OG_IMAGE),
+        },
+        {
             route: 'blackhole',
             title: 'Gargantua 3D — Chuka',
             description: 'Interactive real-time WebGL Gargantua black hole shader experience.',
@@ -230,6 +253,7 @@ if (isCloudflareBuild) {
             { loc: `${ORIGIN}/`, changefreq: 'monthly', priority: '0.8' },
             { loc: `${ORIGIN}/ipod-mongolia`, changefreq: 'daily', priority: '1.0' },
             { loc: `${ORIGIN}/ipod`, changefreq: 'weekly', priority: '0.8' },
+            { loc: `${ORIGIN}/demo`, changefreq: 'weekly', priority: '0.7' },
             { loc: `${ORIGIN}/blackhole`, changefreq: 'monthly', priority: '0.5' },
             { loc: `${ORIGIN}/radiant`, changefreq: 'monthly', priority: '0.5' },
         ],

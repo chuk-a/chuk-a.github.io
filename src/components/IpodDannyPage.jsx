@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
+import { InteractiveIpodDevice } from './InteractiveIpodDevice';
+import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
 
 const RECEIVER_EMAIL = "chuluunbaatar@gmail.com";
 
@@ -69,12 +71,6 @@ const CUSTOM_BUILDS = [
     }
 ];
 
-const PREVIEW_TRACKS = [
-    { title: 'Wolf Totem', artist: 'The HU', album: 'The Gereg', index: '1 of 9', time: '1:42', left: '-3:56', progress: '42%', badge: 'HU', accent: 'from-amber-700 via-stone-800 to-neutral-950' },
-    { title: 'Dayga', artist: 'ThunderZ', album: 'Tengri', index: '3 of 12', time: '2:04', left: '-1:35', progress: '58%', badge: 'TZ', accent: 'from-rose-700 via-red-900 to-neutral-950' },
-    { title: 'Долоон тэрбум', artist: 'Хурд', album: 'Цэргийн бодол', index: '5 of 14', time: '1:15', left: '-2:40', progress: '34%', badge: 'ХР', accent: 'from-sky-700 via-slate-800 to-neutral-950' },
-];
-
 export function IpodDannyPage() {
     // Selection state
     const [selectedParts, setSelectedParts] = useState({
@@ -107,9 +103,10 @@ export function IpodDannyPage() {
     const [agreeWarranty, setAgreeWarranty] = useState(false);
     const [showWarrantyModal, setShowWarrantyModal] = useState(false);
 
-    const [previewTrackIdx, setPreviewTrackIdx] = useState(0);
-    const [previewPlaying, setPreviewPlaying] = useState(true);
+    const [previewModel, setPreviewModel] = useState('classic');
+    const [previewMiniColor, setPreviewMiniColor] = useState('blue');
     const [previewFlat, setPreviewFlat] = useState(false);
+    const [previewClicker, setPreviewClicker] = useState(true);
 
     // Lightbox Modal States
     const [activePhoto, setActivePhoto] = useState(null);
@@ -178,6 +175,9 @@ export function IpodDannyPage() {
     const handlePartToggle = (id) => {
         if (id === 'adapter' && storageOption !== 'none') return;
         if (id === 'bypass' && (storageOption === 'sd_256' || storageOption === 'sd_512')) return;
+        if (['lcd', 'faceplate', 'center', 'clickwheel'].includes(id)) {
+            setPreviewModel('classic');
+        }
         setSelectedParts(prev => ({
             ...prev,
             [id]: !prev[id]
@@ -193,6 +193,7 @@ export function IpodDannyPage() {
         }));
         setFaceplateColor(preset.faceplateColor);
         setClickwheelColor(preset.clickwheelColor);
+        setPreviewModel('classic');
         document.getElementById('customizer-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
@@ -275,40 +276,12 @@ export function IpodDannyPage() {
         }
     };
 
-    const getFaceplateGradient = () => {
-        if (faceplateColor === 'gold') return 'linear-gradient(175deg, #f3dc93 0%, #d8b24c 52%, #b58a24 100%)';
-        if (faceplateColor === 'silver') return 'linear-gradient(175deg, #ebebed 0%, #d4d4d8 52%, #b8b8be 100%)';
-        if (faceplateColor === 'blue') return 'linear-gradient(175deg, #5b9cf7 0%, #2563eb 55%, #1a3f9e 100%)';
-        if (faceplateColor === 'green') return 'linear-gradient(175deg, #52df85 0%, #16a34a 55%, #12582c 100%)';
-        if (faceplateColor === 'red') return 'linear-gradient(175deg, #f16767 0%, #dc2626 55%, #891a1a 100%)';
-        if (faceplateColor === 'purple') return 'linear-gradient(175deg, #c388fc 0%, #9333ea 55%, #5b1d91 100%)';
-        if (faceplateColor === 'yellow') return 'linear-gradient(175deg, #fef08a 0%, #eab308 55%, #a16207 100%)';
-        return 'linear-gradient(175deg, #323236 0%, #1d1d20 55%, #121214 100%)';
-    };
-
-    const getEdgeGradient = () => {
-        if (faceplateColor === 'silver') return 'linear-gradient(90deg, #8d8e91 0%, #e9eaec 30%, #b8b9bc 70%, #7c7d80 100%)';
-        if (faceplateColor === 'gold') return 'linear-gradient(90deg, #8a6c1c 0%, #ebd284 30%, #b68f2c 70%, #755913 100%)';
-        return 'linear-gradient(90deg, #4a4b50 0%, #8b8d94 28%, #5e6066 68%, #2e2f33 100%)';
-    };
-
-    const getCenterGradient = () => {
-        if (centerColor === 'gold') return 'linear-gradient(180deg, #ebd284 0%, #c89f36 100%)';
-        if (centerColor === 'silver') return 'linear-gradient(180deg, #c4c4c8 0%, #e6e6ea 100%)';
-        if (centerColor === 'red') return 'linear-gradient(180deg, #b91c1c 0%, #ef4444 100%)';
-        if (centerColor === 'blue') return 'linear-gradient(180deg, #1d4ed8 0%, #3b82f6 100%)';
-        if (centerColor === 'green') return 'linear-gradient(180deg, #15803d 0%, #22c55e 100%)';
-        if (centerColor === 'purple') return 'linear-gradient(180deg, #7e22ce 0%, #a855f7 100%)';
-        if (centerColor === 'yellow') return 'linear-gradient(180deg, #ca8a04 0%, #facc15 100%)';
-        return 'linear-gradient(180deg, #161618 0%, #2b2b2f 100%)';
-    };
-
-    const activeTrack = PREVIEW_TRACKS[previewTrackIdx];
-
     const getBackplateName = () => {
         const selected = BACKPLATE_OPTIONS.find(b => b.id === backplateOption);
         return selected ? selected.name : 'Үндсэн арын гэр';
     };
+
+    const previewModelMeta = IPOD_MODELS.find((m) => m.id === previewModel) || IPOD_MODELS[0];
 
     return (
         <div 
@@ -415,293 +388,100 @@ export function IpodDannyPage() {
                     <div className="lg:col-span-5 flex flex-col items-center justify-center lg:sticky lg:top-12">
                         <div className="w-full max-w-sm bg-neutral-900/80 md:bg-neutral-900/40 md:backdrop-blur-xl border border-white/5 rounded-3xl px-6 pt-12 pb-7 flex flex-col items-center shadow-2xl relative">
                             <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2 select-none">
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewFlat((prev) => !prev)}
-                                    className="bg-white/5 hover:bg-white/10 text-[9px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
-                                    title="Харах өнцөг солих"
-                                >
-                                    {previewFlat ? '3D харах' : 'Эгц харах'}
-                                </button>
+                                <div className="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPreviewFlat((prev) => !prev)}
+                                        className="bg-white/5 hover:bg-white/10 text-[9px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
+                                        title="Харах өнцөг солих"
+                                    >
+                                        {previewFlat ? '3D харах' : 'Эгц харах'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPreviewClicker((c) => !c)}
+                                        className={`text-[9px] font-mono px-2 py-1 rounded-full border transition-colors cursor-pointer ${
+                                            previewClicker
+                                                ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+                                                : 'bg-white/5 border-white/10 text-neutral-500'
+                                        }`}
+                                        title="Тик-тик дуу асаах/унтраах"
+                                    >
+                                        {previewClicker ? 'Дуу: On' : 'Дуу: Off'}
+                                    </button>
+                                </div>
                                 <span className="bg-white/5 text-[9px] font-mono px-2.5 py-1 rounded-full border border-white/5 text-neutral-400">
                                     LIVE PREVIEW
                                 </span>
                             </div>
 
-                            {/* Authentic RepriseOS-Proportioned 3D iPod Classic 6G/7G Stage */}
-                            <div
-                                className="relative my-3 flex items-center justify-center select-none"
-                                style={{ perspective: '1200px' }}
-                            >
-                                <div
-                                    className="relative w-[252px] sm:w-[272px] transition-transform duration-500 ease-out"
-                                    style={{
-                                        aspectRatio: '443.198 / 728.931',
-                                        transformStyle: 'preserve-3d',
-                                        transform: previewFlat
-                                            ? 'rotateY(0deg) rotateX(0deg) rotate(0deg)'
-                                            : 'rotateY(-15deg) rotateX(6deg) rotate(0.6deg)',
-                                    }}
-                                >
-                                    {/* Extruded Machined Aluminum Sidewall */}
-                                    <div
-                                        aria-hidden="true"
-                                        className="absolute inset-0 pointer-events-none"
-                                        style={{
-                                            borderRadius: '8.62% / 5.24%',
-                                            background: getEdgeGradient(),
-                                            transform: 'translateZ(-12px) translateX(3px) translateY(1px)',
-                                            boxShadow:
-                                                '0 36px 46px -14px rgba(0, 0, 0, 0.72), 0 14px 20px -8px rgba(0, 0, 0, 0.5)',
-                                        }}
-                                    />
-
-                                    {/* Anodized Aluminum Front Face */}
-                                    <div
-                                        className="relative w-full h-full transition-colors duration-300"
-                                        style={{
-                                            borderRadius: '8.62% / 5.24%',
-                                            background: getFaceplateGradient(),
-                                            transformStyle: 'preserve-3d',
-                                            transform: 'translateZ(2px)',
-                                            boxShadow:
-                                                faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
-                                                    ? 'inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.22)'
-                                                    : 'inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1)',
-                                        }}
+                            {/* Model Generation Switcher */}
+                            <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2">
+                                {IPOD_MODELS.map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        onClick={() => setPreviewModel(m.id)}
+                                        className={`px-2.5 py-1 rounded-full text-[10px] font-mono border transition-all cursor-pointer ${
+                                            previewModel === m.id
+                                                ? 'bg-indigo-500/25 border-indigo-400/60 text-white font-bold'
+                                                : 'bg-white/5 border-white/10 text-neutral-400 hover:text-white'
+                                        }`}
                                     >
-                                        {/* Perimeter Chamfer Soft Rim Glow */}
-                                        <div
-                                            aria-hidden="true"
-                                            className="absolute inset-0 pointer-events-none"
-                                            style={{
-                                                borderRadius: '8.62% / 5.24%',
-                                                background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 38%, rgba(0,0,0,0.18) 100%)',
-                                            }}
-                                        />
-
-                                        {/* Recessed Dark Display Bezel Framing (~84.6% x 39%) */}
-                                        <div
-                                            className="absolute rounded-[8px] bg-[#2a2a2d] border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.85)]"
-                                            style={{
-                                                top: '4.55%',
-                                                left: '7.65%',
-                                                width: '84.7%',
-                                                height: '39.0%',
-                                            }}
-                                        />
-
-                                        {/* Crisp 4:3 Screen Layer (~81.13% x 37% at top 5.545%) */}
-                                        <div
-                                            className="absolute overflow-hidden rounded-[5px] bg-[#f8f9fb] text-[#111113] flex flex-col justify-between shadow-[inset_0_1px_3px_rgba(0,0,0,0.35)]"
-                                            style={{
-                                                top: '5.55%',
-                                                left: '9.39%',
-                                                width: '81.13%',
-                                                height: '37.0%',
-                                                fontFamily: '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif',
-                                            }}
-                                        >
-                                            {/* iPod Classic 6G Top Chrome Status Bar */}
-                                            <div className="h-[18px] px-2 flex items-center justify-between bg-gradient-to-b from-[#fcfcfd] via-[#eceeef] to-[#d9dcdf] border-b border-[#b9bdc2] text-[8.5px] font-semibold text-[#1d1d1f] shrink-0">
-                                                <div className="flex items-center gap-1">
-                                                    <span className="text-[7px] text-[#0066cc]">
-                                                        {previewPlaying ? '▶' : '❚❚'}
-                                                    </span>
-                                                    <span>Now Playing</span>
-                                                </div>
-                                                <div className="flex items-center gap-1.5">
-                                                    {selectedParts.lcd && (
-                                                        <span className="px-1 py-[0.5px] rounded-[2px] bg-indigo-600 text-white text-[6.5px] font-mono uppercase leading-none">
-                                                            New LCD
-                                                        </span>
-                                                    )}
-                                                    {/* Iconic Green Battery Indicator */}
-                                                    <div className="flex items-center">
-                                                        <div className="w-[15px] h-[8px] border border-[#52565c] rounded-[1.5px] bg-white p-[1px] flex">
-                                                            <div className="h-full w-[85%] rounded-[0.5px] bg-gradient-to-b from-[#7fe362] via-[#3bc427] to-[#289618]" />
-                                                        </div>
-                                                        <div className="w-[1.5px] h-[4px] bg-[#52565c] rounded-r-[1px]" />
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Split Screen Cover Art + Track Info */}
-                                            <div className="flex-1 px-2.5 py-2 flex items-center gap-2.5 bg-gradient-to-b from-white to-[#f2f4f7]">
-                                                {/* Angled / Reflective Mini Album Art */}
-                                                <div
-                                                    className={`w-[62px] h-[62px] rounded-[3px] bg-gradient-to-br ${activeTrack.accent} border border-black/15 shadow-[0_3px_8px_rgba(0,0,0,0.22)] flex flex-col items-center justify-center text-white shrink-0 relative overflow-hidden`}
-                                                >
-                                                    <span className="text-[13px] font-extrabold tracking-tight leading-none">
-                                                        {activeTrack.badge}
-                                                    </span>
-                                                    <span className="text-[6px] font-mono uppercase opacity-75 mt-0.5 tracking-wider">
-                                                        iPod
-                                                    </span>
-                                                    <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none" />
-                                                </div>
-
-                                                <div className="min-w-0 flex-1 flex flex-col justify-center">
-                                                    <div className="text-[10px] font-bold text-[#111113] leading-tight truncate">
-                                                        {activeTrack.title}
-                                                    </div>
-                                                    <div className="text-[8.5px] font-medium text-[#52525b] leading-tight truncate mt-0.5">
-                                                        {activeTrack.artist}
-                                                    </div>
-                                                    <div className="text-[7.5px] text-[#71717a] leading-tight truncate mt-0.5">
-                                                        {activeTrack.album}
-                                                    </div>
-                                                    <div className="text-[7px] text-[#71717a] mt-1 font-medium">
-                                                        {activeTrack.index}
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Glossy Blue Scrubber Footer */}
-                                            <div className="px-2.5 pb-2 pt-1 bg-[#f2f4f7]">
-                                                <div className="w-full h-[6px] rounded-full bg-gradient-to-b from-[#cfd4da] to-[#e7eaee] border border-[#b9bfc7] overflow-hidden p-[0.5px]">
-                                                    <div
-                                                        className="h-full rounded-full bg-gradient-to-b from-[#6ab8ff] via-[#2084eb] to-[#1164c4] transition-all duration-300"
-                                                        style={{ width: activeTrack.progress }}
-                                                    />
-                                                </div>
-                                                <div className="flex justify-between text-[7px] font-semibold text-[#52525b] mt-1 font-mono">
-                                                    <span>{activeTrack.time}</span>
-                                                    <span>{activeTrack.left}</span>
-                                                </div>
-                                            </div>
-
-                                            {/* Diagonal 118deg Glass Specular Reflection */}
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute inset-0 pointer-events-none"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 34%, rgba(255,255,255,0) 35%)',
-                                                }}
-                                            />
-                                        </div>
-
-                                        {/* Authentic Click Wheel (60.3% width, centered at top 72.86%) */}
-                                        <div
-                                            className="absolute rounded-full flex items-center justify-center transition-colors duration-300"
-                                            style={{
-                                                width: '60.3%',
-                                                aspectRatio: '1 / 1',
-                                                top: '72.86%',
-                                                left: '50%',
-                                                transformStyle: 'preserve-3d',
-                                                transform: 'translate(-50%, -50%) translateZ(3px)',
-                                                backgroundColor:
-                                                    clickwheelColor === 'silver'
-                                                        ? '#f3f3f4'
-                                                        : clickwheelColor === 'red'
-                                                            ? '#cc1f1f'
-                                                            : '#222225',
-                                                boxShadow:
-                                                    clickwheelColor === 'silver'
-                                                        ? 'inset 0 1px 3px rgba(255,255,255,0.9), inset 0 -2px 5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.12)'
-                                                        : 'inset 0 1px 2px rgba(255,255,255,0.12), inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45)',
-                                            }}
-                                        >
-                                            {/* MENU Top Control */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setPreviewTrackIdx((i) => (i + 1) % PREVIEW_TRACKS.length)}
-                                                className={`absolute top-[6.5%] left-1/2 -translate-x-1/2 px-2 py-1 text-[8px] font-bold tracking-[0.08em] transition-opacity hover:opacity-100 cursor-pointer ${
-                                                    clickwheelColor === 'silver'
-                                                        ? 'text-black/45'
-                                                        : 'text-white/70'
-                                                }`}
-                                                title="Дараагийн дуу үзэх"
-                                            >
-                                                MENU
-                                            </button>
-
-                                            {/* Previous Bottom-Left Control */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setPreviewTrackIdx((i) => (i - 1 + PREVIEW_TRACKS.length) % PREVIEW_TRACKS.length)}
-                                                className={`absolute left-[6%] top-1/2 -translate-y-1/2 p-1.5 transition-opacity hover:opacity-100 cursor-pointer ${
-                                                    clickwheelColor === 'silver'
-                                                        ? 'text-black/45'
-                                                        : 'text-white/70'
-                                                }`}
-                                                aria-label="Өмнөх дуу"
-                                            >
-                                                <svg width="11" height="8" viewBox="0 0 14 10" fill="currentColor">
-                                                    <rect x="0" y="1" width="1.8" height="8" rx="0.4" />
-                                                    <polygon points="8,1 8,9 2,5" />
-                                                    <polygon points="14,1 14,9 8,5" />
-                                                </svg>
-                                            </button>
-
-                                            {/* Next Right Control */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setPreviewTrackIdx((i) => (i + 1) % PREVIEW_TRACKS.length)}
-                                                className={`absolute right-[6%] top-1/2 -translate-y-1/2 p-1.5 transition-opacity hover:opacity-100 cursor-pointer ${
-                                                    clickwheelColor === 'silver'
-                                                        ? 'text-black/45'
-                                                        : 'text-white/70'
-                                                }`}
-                                                aria-label="Дараагийн дуу"
-                                            >
-                                                <svg width="11" height="8" viewBox="0 0 14 10" fill="currentColor">
-                                                    <polygon points="0,1 0,9 6,5" />
-                                                    <polygon points="6,1 6,9 12,5" />
-                                                    <rect x="12.2" y="1" width="1.8" height="8" rx="0.4" />
-                                                </svg>
-                                            </button>
-
-                                            {/* Play / Pause Bottom Control */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setPreviewPlaying((p) => !p)}
-                                                className={`absolute bottom-[6.5%] left-1/2 -translate-x-1/2 p-1 transition-opacity hover:opacity-100 cursor-pointer ${
-                                                    clickwheelColor === 'silver'
-                                                        ? 'text-black/45'
-                                                        : 'text-white/70'
-                                                }`}
-                                                aria-label="Тоглуулах эсвэл зогсоох"
-                                            >
-                                                <svg width="12" height="8" viewBox="0 0 15 10" fill="currentColor">
-                                                    <polygon points="0,1 0,9 6.5,5" />
-                                                    <rect x="8.5" y="1.2" width="2" height="7.6" rx="0.4" />
-                                                    <rect x="12" y="1.2" width="2" height="7.6" rx="0.4" />
-                                                </svg>
-                                            </button>
-
-                                            {/* Concave Shaded Center Button (36.74% of wheel) */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setPreviewTrackIdx((i) => (i + 1) % PREVIEW_TRACKS.length)}
-                                                aria-label="Дуу солих"
-                                                className="rounded-full transition-all duration-300 active:scale-95 cursor-pointer"
-                                                style={{
-                                                    width: '36.74%',
-                                                    aspectRatio: '1 / 1',
-                                                    background: getCenterGradient(),
-                                                    boxShadow:
-                                                        centerColor === 'silver' || centerColor === 'gold' || centerColor === 'yellow'
-                                                            ? '0 0 0 1px rgba(0,0,0,0.12), inset 0 2px 5px rgba(0,0,0,0.16), inset 0 -1px 2px rgba(255,255,255,0.45)'
-                                                            : '0 0 0 1px rgba(0,0,0,0.45), inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.12)',
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
+                                        {m.shortName}
+                                    </button>
+                                ))}
                             </div>
 
-                            {/* Backplate Indicator */}
-                            <div className="mt-4 text-center">
+                            <InteractiveIpodDevice
+                                model={previewModel}
+                                miniColor={previewMiniColor}
+                                faceplateColor={faceplateColor}
+                                clickwheelColor={clickwheelColor}
+                                storageOption={storageOption}
+                                batteryOption={batteryOption}
+                                backplateName={backplateOption !== 'none' ? getBackplateName() : null}
+                                lcdReplaced={selectedParts.lcd}
+                                flat={previewFlat}
+                                initialScreen="nowPlaying"
+                                clickerEnabled={previewClicker}
+                                onToggleClicker={() => setPreviewClicker((c) => !c)}
+                            />
+
+                            {previewModel === 'mini' && (
+                                <div className="mt-3 flex items-center justify-center gap-2">
+                                    {MINI_COLORS.map((c) => (
+                                        <button
+                                            key={c.id}
+                                            type="button"
+                                            onClick={() => setPreviewMiniColor(c.id)}
+                                            aria-label={`Mini ${c.label}`}
+                                            className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                                                previewMiniColor === c.id
+                                                    ? 'ring-2 ring-white scale-110 border-transparent'
+                                                    : 'border-white/25'
+                                            }`}
+                                            style={{ backgroundColor: c.hex }}
+                                            title={c.label}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Status & Controls Hint */}
+                            <div className="mt-4 text-center space-y-1">
                                 <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-widest leading-relaxed block">
-                                    {getBackplateName()}
+                                    {previewModel === 'classic' ? getBackplateName() : previewModelMeta.tagline}
                                 </span>
-                                <span className="text-[9px] text-neutral-500 mt-0.5 block">
-                                    Дугуй товч дээр дарж дуу солих боломжтой
+                                <span className="text-[10px] text-neutral-500 block">
+                                    MENU / Select товч эсвэл цагиргийг тойруулан удирдана уу
                                 </span>
+                                <Link
+                                    to="/demo"
+                                    className="inline-flex items-center gap-1 text-[10px] font-mono text-indigo-400 hover:text-indigo-300 pt-1"
+                                >
+                                    Бүтэн симулятор руу орох (/demo) ↗
+                                </Link>
                             </div>
 
                             {/* Selected Backplate Image Preview */}
@@ -850,6 +630,7 @@ export function IpodDannyPage() {
                                                                                         key={color}
                                                                                         type="button"
                                                                                         onClick={() => {
+                                                                                            setPreviewModel('classic');
                                                                                             if (part.id === 'faceplate') setFaceplateColor(color);
                                                                                             if (part.id === 'clickwheel') setClickwheelColor(color);
                                                                                         }}
@@ -885,7 +666,10 @@ export function IpodDannyPage() {
                                                     {STORAGE_OPTIONS.map((opt) => (
                                                         <div
                                                             key={opt.id}
-                                                            onClick={() => setStorageOption(opt.id)}
+                                                            onClick={() => {
+                                                                setPreviewModel('classic');
+                                                                setStorageOption(opt.id);
+                                                            }}
                                                             className={`p-4 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between ${
                                                                 storageOption === opt.id
                                                                     ? 'bg-indigo-950/20 border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.05)]'
@@ -981,6 +765,7 @@ export function IpodDannyPage() {
                                                                         alert('Үндсэн хатуу дискийг (Stock HDD) солихгүйгээр 2000mAh өндөр багтаамжтай батарей суулгах зайгүй тул боломжгүй. Та эхлээд хатуу дискийг SD карт болгож солих сонголтыг хийнэ үү.');
                                                                         return;
                                                                     }
+                                                                    setPreviewModel('classic');
                                                                     setBatteryOption(opt.id);
                                                                 }}
                                                                 className={`p-4 rounded-xl border transition-all select-none flex flex-col justify-between ${
@@ -1034,7 +819,10 @@ export function IpodDannyPage() {
                                                     {BACKPLATE_OPTIONS.map((opt) => (
                                                         <div
                                                             key={opt.id}
-                                                            onClick={() => setBackplateOption(opt.id)}
+                                                            onClick={() => {
+                                                                setPreviewModel('classic');
+                                                                setBackplateOption(opt.id);
+                                                            }}
                                                             className={`p-4 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between ${
                                                                 backplateOption === opt.id
                                                                     ? 'bg-indigo-950/20 border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.05)]'

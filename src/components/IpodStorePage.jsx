@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
+import { InteractiveIpodDevice } from './InteractiveIpodDevice';
+import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
 
 const SHEETS_API_URL =
     'https://script.google.com/macros/s/AKfycbwI9VwqeAx5um5edW3Nau_0pZD7K97f8j4t8hU9mXpg5-O20-Huh5wUbYFikeNwQ0Sm/exec';
@@ -610,6 +612,8 @@ export function IpodStorePage() {
     }, [refreshStatuses]);
 
     const [openCareItems, setOpenCareItems] = useState({});
+    const [workshopSimModel, setWorkshopSimModel] = useState('classic');
+    const [workshopMiniColor, setWorkshopMiniColor] = useState('blue');
 
     const toggleCareItem = (id) => {
         setOpenCareItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -1842,8 +1846,16 @@ export function IpodStorePage() {
                                                                 </button>
                                                             ))}
                                                         </div>
-                                                        <div className="text-xs font-mono font-bold text-[#1d1d1f]">
-                                                            Тооцоолсон: +{musicSubtotal.toLocaleString()} ₮
+                                                        <div className="text-right space-y-1">
+                                                            <div className="text-xs font-mono font-bold text-[#1d1d1f]">
+                                                                Тооцоолсон: +{musicSubtotal.toLocaleString()} ₮
+                                                            </div>
+                                                            <Link
+                                                                to="/demo"
+                                                                className="inline-block text-[11px] font-semibold text-[#0066cc] hover:underline"
+                                                            >
+                                                                Жишээ тоглуулагч дээр дуу харах →
+                                                            </Link>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -2068,26 +2080,89 @@ export function IpodStorePage() {
                     </div>
                 </section>
 
-                {/* Cross-Link Promo Card to Custom Workshop */}
-                <section className="rounded-3xl bg-gradient-to-br from-[#1d1d1f] via-[#2b2b30] to-[#121215] text-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
-                    <div className="space-y-2 max-w-xl">
-                        <span className="text-[11px] font-mono uppercase tracking-widest text-indigo-300">
-                            iPod Mongolia Custom Workshop
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                            Танд хуучин эсвэл батарей муудсан iPod Classic байгаа юу?
-                        </h3>
-                        <p className="text-sm text-neutral-300 leading-relaxed">
-                            Өөрийн iPod-д 128GB–512GB SD карт, 2000mAh батарей, өнгө өнгийн металл урд болон U2 арын гэр,
-                            дэлгэц захиалан суулгуулаарай.
-                        </p>
+                {/* Cross-Link Promo Card to Custom Workshop & Interactive Simulator */}
+                <section className="rounded-3xl bg-gradient-to-br from-[#1d1d1f] via-[#2b2b30] to-[#121215] text-white p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 shadow-xl">
+                    <div className="lg:col-span-7 space-y-4">
+                        <div className="space-y-2 max-w-xl">
+                            <span className="text-[11px] font-mono uppercase tracking-widest text-indigo-300">
+                                iPod Mongolia Custom Workshop
+                            </span>
+                            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                                Танд хуучин эсвэл батарей муудсан iPod Classic байгаа юу?
+                            </h3>
+                            <p className="text-sm text-neutral-300 leading-relaxed">
+                                Өөрийн iPod-д 128GB–512GB SD карт, 2000mAh батарей, өнгө өнгийн металл урд болон U2 арын гэр,
+                                дэлгэц захиалан суулгуулаарай. Хажуу талын загваруудаас сонгоод шууд дарж туршиж үзэх боломжтой:
+                            </p>
+                        </div>
+
+                        {/* Interactive Model Switcher */}
+                        <div className="space-y-2.5 pt-1">
+                            <div className="flex flex-wrap gap-1.5">
+                                {IPOD_MODELS.map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        onClick={() => setWorkshopSimModel(m.id)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-mono border transition-all cursor-pointer ${
+                                            workshopSimModel === m.id
+                                                ? 'bg-indigo-500/25 border-indigo-400 text-white font-bold'
+                                                : 'bg-white/5 border-white/15 text-neutral-300 hover:bg-white/10 hover:text-white'
+                                        }`}
+                                    >
+                                        {m.shortName}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {workshopSimModel === 'mini' && (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[11px] font-mono text-neutral-400">Mini өнгө:</span>
+                                    {MINI_COLORS.map((c) => (
+                                        <button
+                                            key={c.id}
+                                            type="button"
+                                            onClick={() => setWorkshopMiniColor(c.id)}
+                                            aria-label={`Mini ${c.label}`}
+                                            className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                                                workshopMiniColor === c.id
+                                                    ? 'ring-2 ring-white scale-110 border-transparent'
+                                                    : 'border-white/30'
+                                            }`}
+                                            style={{ backgroundColor: c.hex }}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                            <Link
+                                to="/ipod"
+                                className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-100 text-[#1d1d1f] font-bold text-sm transition-all shrink-0 shadow-lg"
+                            >
+                                Custom Modding хийлгэх →
+                            </Link>
+                            <Link
+                                to="/demo"
+                                className="px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition-all shrink-0"
+                            >
+                                Бүтэн симулятор (/demo)
+                            </Link>
+                        </div>
                     </div>
-                    <Link
-                        to="/ipod"
-                        className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-100 text-[#1d1d1f] font-bold text-sm transition-all shrink-0 shadow-lg"
-                    >
-                        Custom Modding хийлгэх →
-                    </Link>
+
+                    <div className="lg:col-span-5 flex flex-col items-center">
+                        <InteractiveIpodDevice
+                            model={workshopSimModel}
+                            miniColor={workshopMiniColor}
+                            size="compact"
+                            initialScreen="menu"
+                        />
+                        <span className="mt-2.5 text-[10px] font-mono text-neutral-400 text-center">
+                            MENU / Select эсвэл цагиргийг тойруулан дарж туршина уу
+                        </span>
+                    </div>
                 </section>
 
                 {/* Collapsible Care Guide & FAQ Section */}
@@ -2106,16 +2181,16 @@ export function IpodStorePage() {
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        const allOpen = ['01', '02', '03', '04', '05'].every((id) => openCareItems[id]);
+                                        const allOpen = ['01', '02', '03', '04', '05', '06'].every((id) => openCareItems[id]);
                                         setOpenCareItems(
                                             allOpen
                                                 ? {}
-                                                : { '01': true, '02': true, '03': true, '04': true, '05': true }
+                                                : { '01': true, '02': true, '03': true, '04': true, '05': true, '06': true }
                                         );
                                     }}
                                     className="px-3.5 py-2 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] text-xs font-semibold transition-colors cursor-pointer"
                                 >
-                                    {['01', '02', '03', '04', '05'].every((id) => openCareItems[id])
+                                    {['01', '02', '03', '04', '05', '06'].every((id) => openCareItems[id])
                                         ? 'Бүгдийг хураах'
                                         : 'Бүгдийг нээх'}
                                 </button>
@@ -2230,6 +2305,24 @@ export function IpodStorePage() {
                                         <p className="text-[#424245] leading-relaxed">
                                             <strong className="text-[#1d1d1f]">15–20 жилийн настай хуучин төхөөрөмж</strong> тул шинэ утас шиг олон хоног 100% алдаагүй ажиллах баталгаа байхгүй. Худалдан авахдаа дэлгэц, товчлуур, 3.5mm оролт болон цэнэглэлтээ сайтар шалгаад авна уу. <strong className="text-[#1d1d1f]">Чихэвч дагалдахгүй.</strong>
                                         </p>
+                                    ),
+                                },
+                                {
+                                    id: '06',
+                                    title: 'Загвар бүрийн удирдлагын ялгаа (Classic, 4G, 3G, Mini)',
+                                    content: (
+                                        <div className="space-y-3 text-[#424245] leading-relaxed">
+                                            <p>
+                                                <strong className="text-[#1d1d1f]">MENU</strong> дарж буцах, голын товчоор сонгох, <strong className="text-[#1d1d1f]">Hold</strong> унтраалгаар халаасанд санамсаргүй дарагдахаас түгжинэ. Харин <strong className="text-[#1d1d1f]">iPod 3rd Gen (2003)</strong> нь дэлгэцийн доор улбар шар гэрэлтдэг 4 мэдрэгч товчлууртай байдгаараа онцлог.
+                                            </p>
+                                            <Link
+                                                to="/demo"
+                                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1d1d1f] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors"
+                                            >
+                                                <span>Interactive Симулятор дээр туршиж үзэх</span>
+                                                <span aria-hidden="true">→</span>
+                                            </Link>
+                                        </div>
                                     ),
                                 },
                             ].map((item) => {

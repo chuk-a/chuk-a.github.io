@@ -15,12 +15,17 @@ const IpodDannyPage = lazy(() =>
 const IpodStorePage = lazy(() =>
     import('./components/IpodStorePage').then((m) => ({ default: m.IpodStorePage }))
 );
+const IpodDemoPage = lazy(() =>
+    import('./components/IpodDemoPage').then((m) => ({ default: m.IpodDemoPage }))
+);
 
 const ROUTE_TITLES = {
     '/': 'Endurance — Chuka',
     '/blackhole': 'Gargantua 3D — Chuka',
     '/radiant': 'Radiant Shader — Chuka',
     '/ipod': 'iPod Mongolia — iPod Classic Custom Modding',
+    '/demo': 'iPod Mongolia — Интерактив iPod Симулятор',
+    '/simulator': 'iPod Mongolia — Интерактив iPod Симулятор',
     '/ipod-mongolia': 'iPod Mongolia',
     '/ipodmongolia': 'iPod Mongolia',
 };
@@ -32,10 +37,14 @@ function RouteEffects() {
     useEffect(() => {
         const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
         if (ipodOnly) {
-            document.title =
-                normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
-                    ? 'iPod Mongolia — iPod Classic Custom Modding'
-                    : 'iPod Mongolia';
+            if (normalized === '/demo' || normalized === '/simulator') {
+                document.title = 'iPod Mongolia — Интерактив iPod Симулятор';
+            } else {
+                document.title =
+                    normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
+                        ? 'iPod Mongolia — iPod Classic Custom Modding'
+                        : 'iPod Mongolia';
+            }
         } else {
             document.title = ROUTE_TITLES[normalized] || 'Chuka — iPod Mongolia & Endurance';
         }
@@ -43,10 +52,14 @@ function RouteEffects() {
         const origin = window.location.origin;
         let canonicalPath = normalized;
         if (ipodOnly) {
-            canonicalPath =
-                normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
-                    ? '/ipod'
-                    : '/';
+            if (normalized === '/demo' || normalized === '/simulator') {
+                canonicalPath = '/demo';
+            } else {
+                canonicalPath =
+                    normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
+                        ? '/ipod'
+                        : '/';
+            }
         } else if (
             normalized === '/ipodmongolia' ||
             normalized === '/ipod-shop' ||
@@ -56,6 +69,8 @@ function RouteEffects() {
             canonicalPath = '/ipod-mongolia';
         } else if (normalized === '/mod' || normalized === '/modding') {
             canonicalPath = '/ipod';
+        } else if (normalized === '/simulator') {
+            canonicalPath = '/demo';
         }
         const canonicalEl = document.querySelector('link[rel="canonical"]');
         if (canonicalEl) {
@@ -321,6 +336,9 @@ function FallbackRoute() {
     if (normalized === '/ipod') {
         return <Navigate to="/ipod" replace />;
     }
+    if (normalized === '/demo' || normalized === '/simulator') {
+        return <Navigate to="/demo" replace />;
+    }
     if (normalized === '/blackhole') {
         return <Navigate to="/blackhole" replace />;
     }
@@ -358,6 +376,9 @@ function IpodSiteFallback() {
 
     if (normalized === '/ipod' || normalized === '/mod' || normalized === '/modding') {
         return <Navigate to="/ipod" replace />;
+    }
+    if (normalized === '/demo' || normalized === '/simulator') {
+        return <Navigate to="/demo" replace />;
     }
     if (normalized === '/ipod-mongolia' || normalized === '/ipodmongolia') {
         return <Navigate to="/" replace />;
@@ -413,6 +434,8 @@ function App() {
                         <Route path="/ipod" element={<IpodDannyPage />} />
                         <Route path="/mod" element={<IpodDannyPage />} />
                         <Route path="/modding" element={<IpodDannyPage />} />
+                        <Route path="/demo" element={<IpodDemoPage />} />
+                        <Route path="/simulator" element={<Navigate to="/demo" replace />} />
                         <Route path="/ipod-mongolia" element={<Navigate to="/" replace />} />
                         <Route path="/ipodmongolia" element={<Navigate to="/" replace />} />
                         <Route path="/ipodMongolia" element={<Navigate to="/" replace />} />
@@ -428,6 +451,8 @@ function App() {
                         <Route path="/blackhole" element={<GargantuaPage />} />
                         <Route path="/radiant" element={<RadiantPage />} />
                         <Route path="/ipod" element={<IpodDannyPage />} />
+                        <Route path="/demo" element={<IpodDemoPage />} />
+                        <Route path="/simulator" element={<Navigate to="/demo" replace />} />
                         <Route path="/ipod-mongolia" element={<IpodStorePage />} />
                         <Route path="/ipodmongolia" element={<IpodStorePage />} />
                         <Route path="/ipodMongolia" element={<IpodStorePage />} />
