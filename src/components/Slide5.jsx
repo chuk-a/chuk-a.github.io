@@ -52,7 +52,7 @@ export function Slide5({ isActive, activationCount }) {
                             <BlurReveal delay={0.75}>
                                 <div className="mt-8 flex gap-8 text-white font-sans" style={{ fontSize: 'clamp(14px, 1.3vw, 28px)' }}>
                                     <a href="https://x.com/chuka" target="_blank" rel="noreferrer" className="hover:text-[#80838e] transition-colors underline underline-offset-4 decoration-white/20">x.com/chuka</a>
-                                    <a href="tel:99029760" className="hover:text-[#80838e] transition-colors underline underline-offset-4 decoration-white/20">tel: 990 29760</a>
+                                    <a href="tel:60421111" className="hover:text-[#80838e] transition-colors underline underline-offset-4 decoration-white/20">tel: 6042 1111</a>
                                 </div>
                             </BlurReveal>
                         </div>
