@@ -14,7 +14,7 @@
 const SHEET_STATUS = 'StoreStatus';
 const SHEET_ORDERS = 'Orders';
 const OWNER_EMAIL = 'chuluunbaatar@gmail.com';
-const ORDER_CC_EMAIL = 'order@ipodmongolia.store';
+const ORDER_CC_EMAIL = 'info@ipodmongolia.store';
 const TIMEZONE = 'Asia/Ulaanbaatar';
 
 // Захиалга орж ирмэгц автоматаар тавих төлөв:

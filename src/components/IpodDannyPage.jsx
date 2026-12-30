@@ -234,7 +234,7 @@ export function IpodDannyPage() {
 
         const payload = {
             _subject: `Шинэ iPod Захиалга - ${name}`,
-            _cc: 'order@ipodmongolia.store',
+            _cc: 'info@ipodmongolia.store',
             Нэр: name,
             Утас: phone,
             Хүргэлт: 'Шууд авна (Хүргэлтгүй)',
@@ -1096,19 +1096,10 @@ export function IpodDannyPage() {
                                                     </span>
                                                 </a>
                                                 <a
-                                                    href="mailto:order@ipodmongolia.store"
-                                                    className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
-                                                >
-                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Захиалгын имэйл</span>
-                                                    <span className="text-sm lg:text-[15px] font-bold text-white mt-1 break-all group-hover:text-indigo-300 transition-colors">
-                                                        order@ipodmongolia.store
-                                                    </span>
-                                                </a>
-                                                <a
                                                     href="mailto:info@ipodmongolia.store"
-                                                    className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
+                                                    className="sm:col-span-2 p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
                                                 >
-                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Мэдээлэл / Лавлах</span>
+                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Имэйл хаяг</span>
                                                     <span className="text-sm lg:text-[15px] font-bold text-white mt-1 break-all group-hover:text-indigo-300 transition-colors">
                                                         info@ipodmongolia.store
                                                     </span>
