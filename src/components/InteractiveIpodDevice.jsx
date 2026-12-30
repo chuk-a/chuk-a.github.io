@@ -56,6 +56,60 @@ function getCenterGradient(color) {
     return 'linear-gradient(180deg, #161618 0%, #2b2b2f 100%)';
 }
 
+const ALUMINUM_NOISE_BG =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+
+// 1-bit pixel SVG icons matching real iPod OS sprites
+function PixelBattery({ ink }) {
+    return (
+        <svg width="17" height="9" viewBox="0 0 17 9" fill={ink} shapeRendering="crispEdges">
+            <rect x="0" y="0" width="15" height="1" />
+            <rect x="0" y="8" width="15" height="1" />
+            <rect x="0" y="1" width="1" height="7" />
+            <rect x="14" y="1" width="1" height="7" />
+            <rect x="15" y="2" width="2" height="5" />
+            <rect x="2" y="2" width="3" height="5" />
+            <rect x="6" y="2" width="3" height="5" />
+            <rect x="10" y="2" width="3" height="5" />
+        </svg>
+    );
+}
+
+function PixelPlayState({ playing, ink }) {
+    if (!playing) {
+        return (
+            <svg width="6" height="7" viewBox="0 0 6 7" fill={ink} shapeRendering="crispEdges">
+                <rect x="0" y="0" width="2" height="7" />
+                <rect x="4" y="0" width="2" height="7" />
+            </svg>
+        );
+    }
+    return (
+        <svg width="6" height="7" viewBox="0 0 6 7" fill={ink} shapeRendering="crispEdges">
+            <rect x="0" y="0" width="1" height="7" />
+            <rect x="1" y="1" width="1" height="5" />
+            <rect x="2" y="1" width="1" height="5" />
+            <rect x="3" y="2" width="1" height="3" />
+            <rect x="4" y="2" width="1" height="3" />
+            <rect x="5" y="3" width="1" height="1" />
+        </svg>
+    );
+}
+
+function PixelChevron({ ink }) {
+    return (
+        <svg width="5" height="8" viewBox="0 0 5 8" fill={ink} shapeRendering="crispEdges">
+            <rect x="0" y="0" width="1" height="2" />
+            <rect x="1" y="1" width="1" height="2" />
+            <rect x="2" y="2" width="1" height="2" />
+            <rect x="3" y="3" width="1" height="2" />
+            <rect x="2" y="4" width="1" height="2" />
+            <rect x="1" y="5" width="1" height="2" />
+            <rect x="0" y="6" width="1" height="2" />
+        </svg>
+    );
+}
+
 export function InteractiveIpodDevice({
     model = 'classic',
     miniColor = 'blue',
@@ -67,7 +121,12 @@ export function InteractiveIpodDevice({
     lcdReplaced = false,
     flat = false,
     size = 'default',
+    theme = 'dark',
+    initialBacklight = true,
+    backlight: backlightProp,
+    onToggleBacklight,
     initialScreen = 'menu',
+    readOnly = false,
     clickerEnabled: clickerProp,
     onToggleClicker,
     onChassisClick,
@@ -75,6 +134,10 @@ export function InteractiveIpodDevice({
     const [internalClicker, setInternalClicker] = useState(true);
     const clickerEnabled = clickerProp ?? internalClicker;
     const toggleClicker = onToggleClicker ?? (() => setInternalClicker((v) => !v));
+
+    const [internalBacklight, setInternalBacklight] = useState(initialBacklight);
+    const backlightOn = backlightProp ?? internalBacklight;
+    const toggleBacklight = onToggleBacklight ?? (() => setInternalBacklight((b) => !b));
 
     const [navStack, setNavStack] = useState(() =>
         initialScreen === 'nowPlaying'
@@ -87,7 +150,6 @@ export function InteractiveIpodDevice({
     const [trackIdx, setTrackIdx] = useState(0);
     const [elapsedSec, setElapsedSec] = useState(SIM_TRACKS[0].initialSec);
     const [playing, setPlaying] = useState(true);
-    const [backlightOn, setBacklightOn] = useState(true);
     const [shuffleOn, setShuffleOn] = useState(false);
 
     const audioCtxRef = useRef(null);
@@ -148,7 +210,7 @@ export function InteractiveIpodDevice({
 
     // Advance playback clock smoothly every second while playing
     useEffect(() => {
-        if (!playing) return;
+        if (!playing || readOnly) return;
         const timer = window.setInterval(() => {
             setElapsedSec((prev) => {
                 if (prev + 1 >= activeTrack.durationSec) {
@@ -162,7 +224,7 @@ export function InteractiveIpodDevice({
             });
         }, 1000);
         return () => window.clearInterval(timer);
-    }, [playing, trackIdx, activeTrack.durationSec, shuffleOn]);
+    }, [playing, readOnly, trackIdx, activeTrack.durationSec, shuffleOn]);
 
     const customCap = getStorageLabel(storageOption);
     const customBat = getBatteryLabel(batteryOption);
@@ -173,18 +235,28 @@ export function InteractiveIpodDevice({
             case 'menu':
                 return {
                     title: homeTitle,
-                    items: [
-                        { label: 'Music', arrow: true, action: () => pushScreen('music') },
-                        { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
-                        { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                        { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
-                        { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
-                        { label: 'About', arrow: true, action: () => pushScreen('about') },
-                    ],
+                    splitPreview: true,
+                    items: isMini
+                        ? [
+                            { label: 'Music', arrow: true, action: () => pushScreen('music') },
+                            { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                            { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                            { label: 'About', arrow: true, action: () => pushScreen('about') },
+                            { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
+                        ]
+                        : [
+                            { label: 'Music', arrow: true, action: () => pushScreen('music') },
+                            { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                            { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
+                            { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                            { label: 'About', arrow: true, action: () => pushScreen('about') },
+                            { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
+                        ],
                 };
             case 'music':
                 return {
                     title: 'Music',
+                    splitPreview: true,
                     items: [
                         { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
                         { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
@@ -195,6 +267,7 @@ export function InteractiveIpodDevice({
             case 'playlists':
                 return {
                     title: 'Playlists',
+                    splitPreview: true,
                     items: [
                         { label: 'Mongolian Rock', arrow: true, action: () => playTrackAt(0) },
                         { label: 'UB Chill Mix', arrow: true, action: () => playTrackAt(1) },
@@ -204,6 +277,7 @@ export function InteractiveIpodDevice({
             case 'artists':
                 return {
                     title: 'Artists',
+                    splitPreview: true,
                     items: [
                         { label: 'The HU', arrow: true, action: () => playTrackAt(0) },
                         { label: 'ThunderZ', arrow: true, action: () => playTrackAt(1) },
@@ -213,6 +287,7 @@ export function InteractiveIpodDevice({
             case 'songs':
                 return {
                     title: 'Songs',
+                    splitPreview: false,
                     items: SIM_TRACKS.map((t, idx) => ({
                         label: t.title,
                         arrow: false,
@@ -222,11 +297,12 @@ export function InteractiveIpodDevice({
             case 'settings':
                 return {
                     title: 'Settings',
+                    splitPreview: false,
                     items: [
                         {
                             label: 'Backlight',
                             value: backlightOn ? 'On' : 'Off',
-                            action: () => setBacklightOn((b) => !b),
+                            action: () => toggleBacklight(),
                         },
                         {
                             label: 'Clicker',
@@ -244,8 +320,9 @@ export function InteractiveIpodDevice({
             case 'about':
                 return {
                     title: 'About',
+                    splitPreview: false,
                     items: [
-                        { label: 'iPod Mongolia', value: activeModelMeta.shortName },
+                        { label: 'Model', value: activeModelMeta.shortName },
                         {
                             label: 'Capacity',
                             value: isClassicColor && customCap ? customCap : activeModelMeta.stockCapacity,
@@ -254,7 +331,7 @@ export function InteractiveIpodDevice({
                             label: 'Battery',
                             value: isClassicColor && customBat ? customBat : activeModelMeta.stockBattery,
                         },
-                        { label: 'Audio DAC', value: activeModelMeta.dac },
+                        { label: 'DAC', value: activeModelMeta.dac.split(' ')[0] },
                         {
                             label: 'Songs',
                             value:
@@ -263,12 +340,12 @@ export function InteractiveIpodDevice({
                                     : '1,420',
                         },
                         ...(isClassicColor && backplateName
-                            ? [{ label: 'Backplate', value: backplateName.split('(')[0].trim() }]
+                            ? [{ label: 'Back', value: backplateName.split('(')[0].trim() }]
                             : []),
                     ],
                 };
             default:
-                return { title: homeTitle, items: [] };
+                return { title: homeTitle, splitPreview: false, items: [] };
         }
     };
 
@@ -293,7 +370,7 @@ export function InteractiveIpodDevice({
 
     const stepList = useCallback((delta) => {
         const listLengths = {
-            menu: 6,
+            menu: isMini ? 5 : 6,
             music: 4,
             playlists: 3,
             artists: 3,
@@ -309,7 +386,7 @@ export function InteractiveIpodDevice({
             if (nextIdx === top.selectedIdx) return prev;
             return [...prev.slice(0, -1), { ...top, selectedIdx: nextIdx }];
         });
-    }, []);
+    }, [isMini]);
 
     const handleSelectPress = () => {
         triggerClick('press');
@@ -424,7 +501,7 @@ export function InteractiveIpodDevice({
     };
 
     const handleShellClick = (e) => {
-        if (!onChassisClick) return;
+        if (!onChassisClick || readOnly) return;
         if (e.target.closest('button') || e.target.closest('[data-ipod-interactive="true"]')) {
             return;
         }
@@ -433,100 +510,97 @@ export function InteractiveIpodDevice({
     };
 
     const screenConfig = getScreenConfig(currentView.screen);
+    const activeListIdx = Math.min(
+        currentView.selectedIdx,
+        Math.max(0, screenConfig.items.length - 1)
+    );
     const maxVisibleRows = isMini ? 5 : 6;
     const windowStart = Math.max(
         0,
         Math.min(
             Math.max(0, screenConfig.items.length - maxVisibleRows),
-            currentView.selectedIdx - Math.floor(maxVisibleRows / 2)
+            activeListIdx - Math.floor(maxVisibleRows / 2)
         )
     );
     const visibleItems = screenConfig.items.slice(windowStart, windowStart + maxVisibleRows);
-    const progressPct = `${Math.min(100, Math.max(2, (elapsedSec / activeTrack.durationSec) * 100)).toFixed(1)}%`;
+    const progressPct = Math.min(100, Math.max(2, (elapsedSec / activeTrack.durationSec) * 100));
 
-    // Authentic per-model geometry matching real hardware & Sprout proportions
-    const chassisAspect = isMini
-        ? '51.6 / 91.4'
-        : isClassicColor
-            ? '443.198 / 728.931'
-            : '369 / 621';
+    // Canonical base sizes scaled smoothly so typography & sprites stay sharp at every size
+    const baseW = isMini ? 216 : isClassicColor ? 268 : 262;
+    const baseH = isMini ? 383 : 441;
+    const scaleFactor = size === 'shelf' ? 0.56 : size === 'compact' ? 0.8 : 1;
+    const outerW = Math.round(baseW * scaleFactor);
+    const outerH = Math.round(baseH * scaleFactor);
 
-    const chassisWidthClass =
-        size === 'compact'
-            ? isMini
-                ? 'w-[170px] sm:w-[186px]'
-                : 'w-[196px] sm:w-[214px]'
-            : isMini
-                ? 'w-[208px] sm:w-[222px]'
-                : 'w-[244px] sm:w-[264px]';
-
-    // Crisp square corners on Mini, Sprout 34px/369px radius on 3G/4G, anodized Classic chamfer on 6G/7G
     const chassisRadius = isMini
-        ? '2px'
+        ? '1.5px'
         : isClassicColor
             ? '8.62% / 5.24%'
             : '9.21% / 5.48%';
 
     const use3DTilt = !flat && isClassicColor;
+    const isLightBg = theme === 'light';
+    const outerShadow = isLightBg
+        ? '0 22px 44px -14px rgba(0,0,0,0.18), 0 6px 14px -4px rgba(0,0,0,0.08)'
+        : '0 24px 48px -12px rgba(0,0,0,0.48)';
 
     let frontBackground = getFaceplateGradient(faceplateColor);
     let frontBoxShadow =
         faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
-            ? 'inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.22)'
-            : 'inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1)';
+            ? `inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px ${isLightBg ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.22)'}, ${outerShadow}`
+            : `inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1), ${outerShadow}`;
 
     if (is4G || is3G) {
-        frontBackground = 'linear-gradient(195deg, #fbfbfa 0%, #f3f2ef 100%)';
+        frontBackground = 'linear-gradient(199deg, #fbfbfa 0%, #f3f2ef 100%)';
         frontBoxShadow =
-            'inset 0 0 0 1.5px rgba(255,255,255,0.92), inset 10px 0 16px rgba(0,0,0,0.05), inset -10px 0 16px rgba(0,0,0,0.05), inset 0 -12px 18px rgba(0,0,0,0.065), inset 0 6px 12px rgba(255,255,255,0.9), 0 24px 48px -12px rgba(0,0,0,0.45)';
+            `inset 0 0 0 2px rgba(255,255,255,0.95), inset 10px 0 16px rgba(0,0,0,0.045), inset -10px 0 16px rgba(0,0,0,0.045), inset 0 -12px 18px rgba(0,0,0,0.06), inset 0 6px 12px rgba(255,255,255,0.9), 0 0 0 1px rgba(0,0,0,0.07), ${outerShadow}`;
     } else if (isMini) {
-        frontBackground = `linear-gradient(90deg, ${miniColorObj.ring} 0%, ${miniColorObj.hex} 18%, ${miniColorObj.hex} 82%, ${miniColorObj.ring} 100%)`;
+        frontBackground = `linear-gradient(90deg, ${miniColorObj.ring} 0%, ${miniColorObj.hex} 16%, ${miniColorObj.hex} 84%, ${miniColorObj.ring} 100%)`;
         frontBoxShadow =
-            'inset 0 1.5px 1px rgba(255,255,255,0.65), inset 0 -1.5px 2px rgba(0,0,0,0.22), inset 16px 0 22px rgba(0,0,0,0.12), inset -16px 0 22px rgba(0,0,0,0.12), 0 22px 42px -12px rgba(0,0,0,0.5)';
+            `inset 0 1.5px 1px rgba(255,255,255,0.7), inset 0 -1.5px 2px rgba(0,0,0,0.2), inset 14px 0 20px rgba(0,0,0,0.12), inset -14px 0 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.08), ${outerShadow}`;
     }
 
-    // Authentic screen bounding windows matching Sprout percentages
     const screenWindowStyle = isMini
         ? { top: '7.03%', left: '15.91%', width: '68.18%', height: '31.12%', borderRadius: '4px' }
         : is3G || is4G
             ? { top: '6.33%', left: '16.26%', width: '67.75%', height: '32.59%', borderRadius: '6px' }
             : { top: '5.55%', left: '9.39%', width: '81.13%', height: '37.0%', borderRadius: '5px' };
 
+    const monoInk = backlightOn ? '#1e2738' : '#232820';
     const monoLcdBg = !backlightOn
-        ? '#ced2c5'
+        ? 'linear-gradient(180deg, #e1e3d6 0%, #d5d8ca 100%)'
         : is3G
-            ? 'linear-gradient(180deg, #dceafc 0%, #cddff6 100%)'
-            : 'linear-gradient(180deg, #e4eef9 0%, #d4e2f3 100%)';
+            ? 'linear-gradient(180deg, #d7e6f8 0%, #c6dbf4 100%)'
+            : 'linear-gradient(180deg, #e1ecfa 0%, #d0dff3 100%)';
 
-    // Monochrome scrollbar thumb calculation
-    const totalRows = screenConfig.items.length;
-    const hasScroll = !isClassicColor && totalRows > maxVisibleRows && currentView.screen !== 'nowPlaying';
-    const scrollRatio = totalRows > maxVisibleRows ? currentView.selectedIdx / Math.max(1, totalRows - 1) : 0;
+    const monoInverseInk = !backlightOn ? '#dfe1d3' : '#d8e7f9';
+    const scrollRatio = screenConfig.items.length > 1
+        ? activeListIdx / Math.max(1, screenConfig.items.length - 1)
+        : 0;
 
-    // Authentic Wheel geometries
     const wheelStyle = isMini
         ? {
             width: '75.58%',
             top: '67.3%',
-            backgroundColor: '#ebeded',
+            background: 'radial-gradient(circle at 35% 30%, #f5f6f7 0%, #ebeded 58%, #dfe2e3 100%)',
             boxShadow:
-                'inset 0 1px 2px rgba(255,255,255,0.9), inset 0 -1.5px 3px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.16)',
+                'inset 0 1.5px 2px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.16), 0 1px 0 rgba(255,255,255,0.35)',
         }
         : is3G
             ? {
                 width: '64.77%',
                 top: '75.1%',
-                backgroundColor: '#f5f5f3',
+                background: 'radial-gradient(circle at 32% 28%, #fafaf8 0%, #f3f3f0 62%, #eaeae6 100%)',
                 boxShadow:
-                    'inset 0 1.5px 4px rgba(0,0,0,0.09), inset 0 -1px 2px rgba(255,255,255,0.9), 0 0 0 1px rgba(0,0,0,0.07)',
+                    'inset 0 2px 5px rgba(0,0,0,0.095), inset 0 -1.5px 3px rgba(255,255,255,0.95), 0 0 0 1px rgba(0,0,0,0.065), 0 1px 0 rgba(255,255,255,0.9)',
             }
             : is4G
                 ? {
                     width: '69.37%',
                     top: '68.76%',
-                    backgroundColor: '#e6e8e9',
+                    background: 'radial-gradient(circle at 35% 30%, #f0f1f2 0%, #e6e8e9 60%, #dcdfe1 100%)',
                     boxShadow:
-                        'inset 0 1px 2px rgba(255,255,255,0.85), inset 0 -1.5px 3px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.09)',
+                        'inset 0 1.5px 2px rgba(255,255,255,0.9), inset 0 -2px 4px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.085), 0 1px 0 rgba(255,255,255,0.85)',
                 }
                 : {
                     width: '60.3%',
@@ -543,26 +617,37 @@ export function InteractiveIpodDevice({
                             : 'inset 0 1px 2px rgba(255,255,255,0.12), inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45)',
                 };
 
+    // Classic 6G split-screen right showcase data
+    const selectedMenuLabel =
+        screenConfig.items[activeListIdx]?.label || 'Music';
+
     return (
         <div
-            className="relative my-2 flex items-center justify-center select-none"
-            style={{ perspective: '1200px' }}
+            className={`relative ${size === 'shelf' ? 'my-0' : 'my-1'} flex items-center justify-center select-none ${
+                readOnly ? 'pointer-events-none' : ''
+            }`}
+            style={{ width: outerW, height: outerH, perspective: '1200px' }}
         >
             <div
                 onClick={handleShellClick}
-                className={`relative ${chassisWidthClass} transition-all duration-500 ease-out ${
-                    onChassisClick ? 'cursor-pointer' : ''
+                className={`relative transition-transform duration-500 ease-out ${
+                    onChassisClick && !readOnly ? 'cursor-pointer' : ''
                 }`}
                 style={{
-                    aspectRatio: chassisAspect,
-                    transformStyle: 'preserve-3d',
+                    width: baseW,
+                    height: baseH,
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    transformOrigin: 'top left',
+                    transformStyle: use3DTilt ? 'preserve-3d' : undefined,
                     transform: use3DTilt
-                        ? 'rotateY(-15deg) rotateX(6deg) rotate(0.6deg)'
+                        ? `scale(${scaleFactor}) rotateY(-15deg) rotateX(6deg) rotate(0.6deg)`
                         : flat
-                            ? 'rotate(0deg)'
-                            : 'rotate(-1deg)',
+                            ? `scale(${scaleFactor})`
+                            : `scale(${scaleFactor}) rotate(-1deg)`,
                 }}
-                title={onChassisClick ? 'Их бие дээр дарж дараагийн загварыг үзнэ үү' : undefined}
+                title={onChassisClick && !readOnly ? 'Их бие дээр дарж дараагийн загварыг үзнэ үү' : undefined}
             >
                 {/* Extruded Machined Aluminum Sidewall ONLY when Classic 3D tilt is active */}
                 {use3DTilt && (
@@ -590,17 +675,27 @@ export function InteractiveIpodDevice({
                         boxShadow: frontBoxShadow,
                     }}
                 >
-                    {/* Mini Anodized Specular Vertical Band */}
+                    {/* Mini Anodized Specular Band + Aluminum Grain */}
                     {isMini && (
-                        <div
-                            aria-hidden="true"
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                                borderRadius: chassisRadius,
-                                background:
-                                    'linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(255,255,255,0.22) 14%, rgba(255,255,255,0.03) 34%, transparent 65%, rgba(255,255,255,0.09) 86%, rgba(0,0,0,0.2) 100%)',
-                            }}
-                        />
+                        <>
+                            <div
+                                aria-hidden="true"
+                                className="absolute inset-0 pointer-events-none"
+                                style={{
+                                    borderRadius: chassisRadius,
+                                    background:
+                                        'linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(255,255,255,0.22) 14%, rgba(255,255,255,0.03) 34%, transparent 65%, rgba(255,255,255,0.09) 86%, rgba(0,0,0,0.2) 100%)',
+                                }}
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="absolute inset-0 pointer-events-none opacity-[0.06] mix-blend-overlay"
+                                style={{
+                                    borderRadius: chassisRadius,
+                                    backgroundImage: ALUMINUM_NOISE_BG,
+                                }}
+                            />
+                        </>
                     )}
 
                     {/* Recessed Dark Display Bezel for Classic 6G/7G */}
@@ -622,251 +717,325 @@ export function InteractiveIpodDevice({
                         className="absolute overflow-hidden flex flex-col justify-between transition-all duration-300"
                         style={{
                             ...screenWindowStyle,
-                            padding: isClassicColor ? '0' : '3px',
+                            padding: isClassicColor ? '0' : '2px',
                             background: isClassicColor
                                 ? backlightOn
-                                    ? '#f8f9fb'
-                                    : '#4a4d54'
+                                    ? '#ffffff'
+                                    : '#43464c'
                                 : monoLcdBg,
-                            color: isClassicColor ? '#111113' : '#252d44',
+                            color: isClassicColor ? '#111113' : monoInk,
                             boxShadow: isClassicColor
                                 ? 'inset 0 1px 3px rgba(0,0,0,0.35)'
-                                : '0 0 0 1.5px rgba(24,26,32,0.45), inset 0 2px 5px rgba(0,0,0,0.22)',
+                                : '0 0 0 1.5px rgba(20,22,28,0.55), inset 0 2px 5px rgba(0,0,0,0.22)',
                             fontFamily: isClassicColor
                                 ? '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif'
-                                : '"SF Mono", ui-monospace, "Helvetica Neue", monospace',
+                                : '"Pixelify Sans", "JetBrains Mono", monospace',
+                            WebkitFontSmoothing: isClassicColor ? undefined : 'none',
                         }}
                     >
-                        {/* Inner Monochrome Recessed Border Frame */}
-                        <div
-                            className={`flex-1 flex flex-col justify-between overflow-hidden ${
-                                isClassicColor ? '' : 'border border-[#252d44]/40 rounded-[2px]'
-                            }`}
-                        >
-                            {/* Top Status Chrome */}
-                            <div
-                                className={`relative px-1.5 flex items-center justify-between shrink-0 ${
-                                    isMini
-                                        ? 'h-[14px] text-[7.5px]'
-                                        : isClassicColor
-                                            ? 'h-[18px] text-[8.5px]'
-                                            : 'h-[16px] text-[8px]'
-                                } ${
-                                    isClassicColor
-                                        ? 'bg-gradient-to-b from-[#fcfcfd] via-[#eceeef] to-[#d9dcdf] border-b border-[#b9bdc2] font-semibold text-[#1d1d1f]'
-                                        : 'border-b border-[#252d44]/55 font-bold text-[#252d44]'
-                                }`}
-                            >
-                                <span
-                                    className={`text-[6.5px] z-10 ${
-                                        isClassicColor ? 'text-[#0066cc]' : 'text-[#252d44]'
-                                    }`}
-                                >
-                                    {playing ? '▶' : '❚❚'}
-                                </span>
-
-                                <span
-                                    className={`${
-                                        isClassicColor
-                                            ? 'flex-1 pl-1 truncate'
-                                            : 'absolute inset-x-0 text-center truncate px-5 pointer-events-none'
-                                    }`}
-                                >
-                                    {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
-                                </span>
-
-                                <div className="flex items-center gap-1 shrink-0 z-10">
-                                    {isClassicColor && lcdReplaced && (
-                                        <span className="px-1 py-[0.5px] rounded-[2px] bg-indigo-600 text-white text-[6px] font-mono uppercase leading-none">
-                                            New LCD
+                        {isClassicColor ? (
+                            /* =================================================
+                               AUTHENTIC iPOD CLASSIC 6G/7G COLOR SPLIT SCREEN
+                               ================================================= */
+                            <div className="flex-1 flex flex-col overflow-hidden">
+                                {/* Top Aqua Chrome Bar */}
+                                <div className="h-[19px] px-2 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[9px] font-bold text-[#1d1d1f] shrink-0">
+                                    <div className="flex items-center gap-1 min-w-0">
+                                        <span className="truncate">
+                                            {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
                                         </span>
-                                    )}
-                                    <div className="flex items-center">
-                                        <div
-                                            className={`w-[13px] h-[7px] border rounded-[1px] p-[1px] flex ${
-                                                isClassicColor
-                                                    ? 'border-[#52565c] bg-white'
-                                                    : 'border-[#252d44] bg-transparent'
-                                            }`}
-                                        >
-                                            <div
-                                                className={`h-full w-[85%] rounded-[0.5px] ${
-                                                    isClassicColor
-                                                        ? 'bg-gradient-to-b from-[#7fe362] via-[#3bc427] to-[#289618]'
-                                                        : 'bg-[#252d44]'
-                                                }`}
-                                            />
+                                        {lcdReplaced && (
+                                            <span className="px-1 py-[0.5px] rounded-[2px] bg-[#0071e3] text-white text-[6px] font-mono uppercase leading-none">
+                                                LCD
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                        <span className="text-[7px] text-[#0066cc]">
+                                            {playing ? '▶' : '❚❚'}
+                                        </span>
+                                        <div className="flex items-center">
+                                            <div className="w-[15px] h-[8px] border border-[#52565c] rounded-[1.5px] bg-white p-[1px] flex">
+                                                <div className="h-full w-[85%] rounded-[0.5px] bg-gradient-to-b from-[#82e663] via-[#3bc427] to-[#268f15]" />
+                                            </div>
+                                            <div className="w-[1.5px] h-[3.5px] bg-[#52565c] rounded-r-[1px]" />
                                         </div>
-                                        <div
-                                            className={`w-[1.5px] h-[3px] rounded-r-[1px] ${
-                                                isClassicColor ? 'bg-[#52565c]' : 'bg-[#252d44]'
-                                            }`}
-                                        />
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Screen Body */}
-                            {currentView.screen === 'nowPlaying' ? (
-                                isClassicColor ? (
-                                    <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-[#f2f4f7]">
-                                        <div className="flex-1 px-2.5 py-2 flex items-center gap-2.5">
-                                            <div
-                                                className={`w-[58px] h-[58px] rounded-[3px] bg-gradient-to-br ${activeTrack.accent} border border-black/15 shadow-[0_3px_8px_rgba(0,0,0,0.22)] flex flex-col items-center justify-center text-white shrink-0 relative overflow-hidden`}
-                                            >
-                                                <span className="text-[12px] font-extrabold tracking-tight leading-none">
-                                                    {activeTrack.badge}
-                                                </span>
-                                                <span className="text-[6px] font-mono uppercase opacity-75 mt-0.5 tracking-wider">
-                                                    iPod
-                                                </span>
-                                                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none" />
+                                {currentView.screen === 'nowPlaying' ? (
+                                    <div className="flex-1 flex flex-col justify-between bg-white">
+                                        <div className="flex-1 px-2.5 pt-2 pb-1 flex items-center gap-2.5">
+                                            {/* Tilted Perspective Album Cover + Reflection */}
+                                            <div className="flex flex-col items-center shrink-0" style={{ perspective: '220px' }}>
+                                                <div
+                                                    className={`w-[58px] h-[58px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} border border-black/20 shadow-[2px_4px_10px_rgba(0,0,0,0.28)] flex flex-col items-center justify-center text-white relative overflow-hidden`}
+                                                    style={{ transform: 'rotateY(16deg)' }}
+                                                >
+                                                    <span className="text-[13px] font-extrabold tracking-tight leading-none">
+                                                        {activeTrack.badge}
+                                                    </span>
+                                                    <span className="text-[6px] font-mono uppercase opacity-75 mt-0.5 tracking-wider">
+                                                        {activeTrack.artist}
+                                                    </span>
+                                                    <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none" />
+                                                </div>
+                                                <div
+                                                    aria-hidden="true"
+                                                    className={`w-[58px] h-[12px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} opacity-20 mt-0.5 pointer-events-none`}
+                                                    style={{
+                                                        transform: 'rotateY(16deg) scaleY(-1)',
+                                                        maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
+                                                        WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
+                                                    }}
+                                                />
                                             </div>
 
-                                            <div className="min-w-0 flex-1 flex flex-col justify-center">
-                                                <div className="text-[10px] font-bold text-[#111113] leading-tight truncate">
+                                            <div className="min-w-0 flex-1 flex flex-col justify-center pb-2">
+                                                <div className="text-[7.5px] text-[#71717a] font-semibold">
+                                                    {trackIdx + 1} of {SIM_TRACKS.length}
+                                                </div>
+                                                <div className="text-[11px] font-bold text-[#111113] leading-tight truncate mt-0.5">
                                                     {activeTrack.title}
                                                 </div>
-                                                <div className="text-[8.5px] font-medium text-[#52525b] leading-tight truncate mt-0.5">
+                                                <div className="text-[9px] font-semibold text-[#52525b] leading-tight truncate mt-0.5">
                                                     {activeTrack.artist}
                                                 </div>
-                                                <div className="text-[7.5px] text-[#71717a] leading-tight truncate mt-0.5">
+                                                <div className="text-[8px] text-[#71717a] leading-tight truncate mt-0.5">
                                                     {activeTrack.album}
-                                                </div>
-                                                <div className="text-[7px] text-[#71717a] mt-1 font-medium">
-                                                    {trackIdx + 1} of {SIM_TRACKS.length}
                                                 </div>
                                             </div>
                                         </div>
 
+                                        {/* Aqua Scrubber Bar with Diamond Marker */}
                                         <div className="px-2.5 pb-2 pt-0.5">
-                                            <div className="w-full h-[6px] rounded-full bg-gradient-to-b from-[#cfd4da] to-[#e7eaee] border border-[#b9bfc7] overflow-hidden p-[0.5px]">
+                                            <div className="relative w-full h-[6px] rounded-full bg-gradient-to-b from-[#d1d5db] to-[#eef0f3] border border-[#b6bcc5] p-[0.5px]">
                                                 <div
                                                     className="h-full rounded-full bg-gradient-to-b from-[#6ab8ff] via-[#2084eb] to-[#1164c4] transition-all duration-300"
-                                                    style={{ width: progressPct }}
+                                                    style={{ width: `${progressPct}%` }}
+                                                />
+                                                <div
+                                                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[7px] h-[7px] rotate-45 bg-gradient-to-b from-white to-[#b8d8ff] border border-[#145eb8] shadow-xs"
+                                                    style={{ left: `${progressPct}%` }}
                                                 />
                                             </div>
-                                            <div className="flex justify-between text-[7px] font-semibold text-[#52525b] mt-1 font-mono">
+                                            <div className="flex justify-between text-[7.5px] font-bold text-[#52525b] mt-1 font-mono">
                                                 <span>{formatTime(elapsedSec)}</span>
                                                 <span>-{formatTime(activeTrack.durationSec - elapsedSec)}</span>
                                             </div>
                                         </div>
                                     </div>
                                 ) : (
-                                    /* Crisp Monochrome Classic Now Playing */
-                                    <div className={`flex-1 flex flex-col justify-between ${isMini ? 'px-1.5 py-1' : 'px-2 py-1.5'}`}>
-                                        <div className="flex justify-between text-[6.5px] font-bold opacity-80">
-                                            <span>
-                                                {trackIdx + 1} of {SIM_TRACKS.length}
-                                            </span>
-                                            <span>{shuffleOn ? 'SHF' : ''}</span>
+                                    /* Classic Split or Full Menu List */
+                                    <div className="flex-1 flex overflow-hidden bg-white">
+                                        <div className={`${screenConfig.splitPreview ? 'w-1/2 border-r border-[#d1d5db]' : 'w-full'} flex flex-col py-0.5`}>
+                                            {visibleItems.map((item, idx) => {
+                                                const actualIdx = windowStart + idx;
+                                                const isSelected = actualIdx === activeListIdx && currentView.screen !== 'about';
+                                                return (
+                                                    <button
+                                                        key={`${currentView.screen}-${item.label}`}
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setNavStack((prev) => [
+                                                                ...prev.slice(0, -1),
+                                                                { ...prev[prev.length - 1], selectedIdx: actualIdx },
+                                                            ]);
+                                                            if (item.action) {
+                                                                triggerClick('press');
+                                                                item.action();
+                                                            }
+                                                        }}
+                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer ${
+                                                            isSelected
+                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white font-semibold border-y border-[#1050a8]/60'
+                                                                : 'text-[#1d1d1f] font-medium hover:bg-[#f2f4f8]'
+                                                        }`}
+                                                    >
+                                                        <span className="truncate pr-1">{item.label}</span>
+                                                        <span className="shrink-0 flex items-center gap-1 text-[8.5px]">
+                                                            {item.value && (
+                                                                <span className={isSelected ? 'text-white/95' : 'text-[#6e6e73] font-mono text-[8px]'}>
+                                                                    {item.value}
+                                                                </span>
+                                                            )}
+                                                            {item.arrow && <span className={isSelected ? 'text-white' : 'text-[#8e8e93]'}>›</span>}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
 
-                                        <div className="text-center my-auto space-y-0.5">
-                                            <div className={`${isMini ? 'text-[8.5px]' : 'text-[9.5px]'} font-bold truncate`}>
+                                        {/* Right Half Split-Screen Showcase */}
+                                        {screenConfig.splitPreview && (
+                                            <div className="w-1/2 bg-gradient-to-b from-[#23252a] via-[#131418] to-[#08080a] p-2 flex flex-col items-center justify-center relative overflow-hidden">
+                                                <div
+                                                    className={`w-[60px] h-[60px] rounded-[3px] bg-gradient-to-br ${
+                                                        selectedMenuLabel === 'Now Playing'
+                                                            ? activeTrack.accent
+                                                            : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].accent
+                                                    } border border-white/20 shadow-[0_8px_16px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center text-white relative`}
+                                                    style={{ transform: 'perspective(180px) rotateY(-12deg)' }}
+                                                >
+                                                    <span className="text-[12px] font-extrabold leading-none">
+                                                        {selectedMenuLabel === 'Settings'
+                                                            ? '⚙'
+                                                            : selectedMenuLabel === 'About'
+                                                                ? 'iPod'
+                                                                : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].badge}
+                                                    </span>
+                                                    <span className="text-[5.5px] font-mono uppercase opacity-75 mt-1 truncate max-w-[50px]">
+                                                        {selectedMenuLabel}
+                                                    </span>
+                                                </div>
+                                                <div className="mt-1.5 text-[7px] font-medium text-white/75 truncate max-w-full px-1">
+                                                    {selectedMenuLabel === 'About' && customCap ? customCap : selectedMenuLabel}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            /* =================================================
+                               AUTHENTIC MONOCHROME iPOD 4G / 3G / MINI BITMAP OS
+                               ================================================= */
+                            <div className="flex-1 flex flex-col overflow-hidden px-[2px] pt-[1px] pb-[2px]">
+                                {/* Top Bitmap Status Bar */}
+                                <div
+                                    className="px-1 flex items-center justify-between border-b-[1.5px] shrink-0"
+                                    style={{
+                                        height: isMini ? '17px' : '20px',
+                                        borderColor: monoInk,
+                                    }}
+                                >
+                                    <div className="w-[14px] flex items-center justify-start">
+                                        <PixelPlayState playing={playing} ink={monoInk} />
+                                    </div>
+
+                                    <span
+                                        className="font-bold tracking-[0.02em] leading-none truncate"
+                                        style={{ fontSize: isMini ? '10.5px' : '11.5px' }}
+                                    >
+                                        {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
+                                    </span>
+
+                                    <div className="w-[18px] flex items-center justify-end">
+                                        <PixelBattery ink={monoInk} />
+                                    </div>
+                                </div>
+
+                                {currentView.screen === 'nowPlaying' ? (
+                                    <div className="flex-1 flex flex-col justify-between px-1.5 py-1.5">
+                                        <div className="flex justify-between items-center leading-none" style={{ fontSize: isMini ? '8.5px' : '9px' }}>
+                                            <span className="font-bold">
+                                                {trackIdx + 1} of {SIM_TRACKS.length}
+                                            </span>
+                                            {shuffleOn && <span className="font-bold">SHF</span>}
+                                        </div>
+
+                                        <div className="text-center my-auto space-y-0.5 leading-tight">
+                                            <div className="font-bold truncate" style={{ fontSize: isMini ? '10.5px' : '12px' }}>
                                                 {activeTrack.title}
                                             </div>
-                                            <div className={`${isMini ? 'text-[7px]' : 'text-[8px]'} opacity-90 truncate`}>
+                                            <div className="font-medium truncate opacity-90" style={{ fontSize: isMini ? '9px' : '10px' }}>
                                                 {activeTrack.artist}
                                             </div>
                                             {!isMini && (
-                                                <div className="text-[7px] opacity-75 truncate">{activeTrack.album}</div>
+                                                <div className="truncate opacity-80" style={{ fontSize: '9px' }}>
+                                                    {activeTrack.album}
+                                                </div>
                                             )}
                                         </div>
 
-                                        <div>
-                                            <div className="w-full h-[4.5px] border border-[#252d44] p-[0.5px]">
+                                        <div className="space-y-1">
+                                            <div className="w-full h-[7px] border-[1.5px] p-[1px]" style={{ borderColor: monoInk }}>
                                                 <div
-                                                    className="h-full bg-[#252d44] transition-all duration-300"
-                                                    style={{ width: progressPct }}
+                                                    className="h-full transition-all duration-300"
+                                                    style={{ width: `${progressPct}%`, backgroundColor: monoInk }}
                                                 />
                                             </div>
-                                            <div className="flex justify-between text-[6.5px] font-bold mt-0.5">
+                                            <div className="flex justify-between font-bold leading-none" style={{ fontSize: isMini ? '8.5px' : '9px' }}>
                                                 <span>{formatTime(elapsedSec)}</span>
                                                 <span>-{formatTime(activeTrack.durationSec - elapsedSec)}</span>
                                             </div>
                                         </div>
                                     </div>
-                                )
-                            ) : (
-                                /* Navigable Classic Color or Crisp Monochrome Menu List + Classic Scrollbar */
-                                <div className="flex-1 flex overflow-hidden">
-                                    <div className="flex-1 flex flex-col py-0.5 overflow-hidden">
-                                        {visibleItems.map((item, idx) => {
-                                            const actualIdx = windowStart + idx;
-                                            const isSelected =
-                                                actualIdx === currentView.selectedIdx && currentView.screen !== 'about';
-                                            return (
-                                                <button
-                                                    key={`${currentView.screen}-${item.label}`}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setNavStack((prev) => [
-                                                            ...prev.slice(0, -1),
-                                                            { ...prev[prev.length - 1], selectedIdx: actualIdx },
-                                                        ]);
-                                                        if (item.action) {
-                                                            triggerClick('press');
-                                                            item.action();
-                                                        }
-                                                    }}
-                                                    className={`w-full px-1.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                                        isMini
-                                                            ? 'py-[1.5px] text-[7.5px] leading-[1.2]'
-                                                            : isClassicColor
-                                                                ? 'py-[2.5px] text-[9px]'
-                                                                : 'py-[1.5px] text-[8px] leading-[1.22]'
-                                                    } ${
-                                                        isSelected
-                                                            ? isClassicColor
-                                                                ? 'bg-gradient-to-b from-[#499ef8] to-[#1a73e8] text-white font-semibold'
-                                                                : 'bg-[#252d44] text-[#e4eef8] font-bold'
-                                                            : 'font-semibold'
-                                                    }`}
-                                                >
-                                                    <span className="truncate pr-1">{item.label}</span>
-                                                    <span className="shrink-0 flex items-center gap-1 text-[7.5px]">
-                                                        {item.value && (
-                                                            <span
-                                                                className={
-                                                                    isSelected ? 'opacity-95' : 'opacity-75 font-mono text-[7px]'
-                                                                }
-                                                            >
-                                                                {item.value}
-                                                            </span>
-                                                        )}
-                                                        {item.arrow && <span className="opacity-80">&gt;</span>}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
+                                ) : (
+                                    /* Full-Height Pixel List + Real Monochrome Scrollbar */
+                                    <div className="flex-1 flex overflow-hidden pt-[2px]">
+                                        <div className="flex-1 flex flex-col justify-between overflow-hidden pr-[2px]">
+                                            {visibleItems.map((item, idx) => {
+                                                const actualIdx = windowStart + idx;
+                                                const isSelected =
+                                                    actualIdx === activeListIdx && currentView.screen !== 'about';
+                                                return (
+                                                    <button
+                                                        key={`${currentView.screen}-${item.label}`}
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setNavStack((prev) => [
+                                                                ...prev.slice(0, -1),
+                                                                { ...prev[prev.length - 1], selectedIdx: actualIdx },
+                                                            ]);
+                                                            if (item.action) {
+                                                                triggerClick('press');
+                                                                item.action();
+                                                            }
+                                                        }}
+                                                        className="w-full flex-1 px-1 flex items-center justify-between text-left cursor-pointer leading-none"
+                                                        style={{
+                                                            fontSize: isMini ? '10px' : '11px',
+                                                            backgroundColor: isSelected ? monoInk : 'transparent',
+                                                            color: isSelected ? monoInverseInk : monoInk,
+                                                            fontWeight: isSelected ? 700 : 600,
+                                                        }}
+                                                    >
+                                                        <span className="truncate pr-1">{item.label}</span>
+                                                        <span className="shrink-0 flex items-center gap-1">
+                                                            {item.value && (
+                                                                <span style={{ fontSize: isMini ? '8.5px' : '9px' }}>
+                                                                    {item.value}
+                                                                </span>
+                                                            )}
+                                                            {item.arrow && (
+                                                                <PixelChevron ink={isSelected ? monoInverseInk : monoInk} />
+                                                            )}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
 
-                                    {/* Authentic Monochrome Vertical Scrollbar Track */}
-                                    {hasScroll && (
-                                        <div className="w-[5px] border-l border-[#252d44]/40 p-[1px] flex flex-col justify-start shrink-0">
+                                        {/* Crisp Monochrome Scrollbar Rail */}
+                                        <div
+                                            className="relative w-[7px] border-[1.5px] shrink-0 ml-[1px]"
+                                            style={{ borderColor: monoInk }}
+                                        >
                                             <div
-                                                className="w-full bg-[#252d44] rounded-[0.5px] transition-all duration-150"
+                                                className="absolute inset-x-[1px] transition-all duration-150"
                                                 style={{
-                                                    height: '45%',
-                                                    marginTop: `${Math.round(scrollRatio * 55)}%`,
+                                                    height: '42%',
+                                                    top: `${Math.round(3 + scrollRatio * 52)}%`,
+                                                    backgroundColor: monoInk,
                                                 }}
                                             />
                                         </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
-                        {/* Ultra-Subtle Monochrome LCD Micro-Grid */}
+                        {/* Subtle Monochrome LCD Micro-Grid */}
                         {!isClassicColor && (
                             <div
                                 aria-hidden="true"
-                                className="absolute inset-0 pointer-events-none opacity-[0.06]"
+                                className="absolute inset-0 pointer-events-none opacity-[0.045]"
                                 style={{
                                     backgroundImage:
-                                        'repeating-linear-gradient(0deg, rgba(0,0,0,0.4) 0px, rgba(0,0,0,0.4) 1px, transparent 1px, transparent 2px), repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 1px, transparent 1px, transparent 2px)',
+                                        'repeating-linear-gradient(0deg, rgba(0,0,0,0.45) 0px, rgba(0,0,0,0.45) 1px, transparent 1px, transparent 2px), repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 1px, transparent 1px, transparent 2px)',
                                 }}
                             />
                         )}
@@ -877,7 +1046,7 @@ export function InteractiveIpodDevice({
                             className="absolute inset-0 pointer-events-none"
                             style={{
                                 background:
-                                    'linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 34%, rgba(255,255,255,0) 35%)',
+                                    'linear-gradient(118deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 34%, rgba(255,255,255,0) 35%)',
                             }}
                         />
                     </div>
@@ -947,12 +1116,12 @@ export function InteractiveIpodDevice({
                                     aria-label={btn.label}
                                     className="w-[22.4%] aspect-square rounded-full flex items-center justify-center transition-transform active:scale-95 hover:scale-105 cursor-pointer"
                                     style={{
-                                        background: 'linear-gradient(160deg, #fafafa 0%, #eeeeec 100%)',
+                                        background: 'radial-gradient(circle at 30% 26%, #ffffff 0%, #f2f2ef 56%, #e7e7e2 100%)',
                                         color: backlightOn ? '#f12700' : '#8d8d88',
                                         textShadow: backlightOn ? '0 0 5px rgba(241, 39, 0, 0.72)' : 'none',
                                         filter: backlightOn ? 'drop-shadow(0 0 3.5px rgba(241, 39, 0, 0.65))' : 'none',
                                         boxShadow:
-                                            '0 0 0 1px rgba(0,0,0,0.06), inset 0 1.5px 3px rgba(0,0,0,0.08), inset 0 -1.5px 2px rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.05)',
+                                            '0 0 0 1px rgba(0,0,0,0.06), inset 0 2px 3.5px rgba(0,0,0,0.085), inset 0 -1.5px 2.5px rgba(255,255,255,0.95), 0 1px 0 rgba(255,255,255,0.9)',
                                     }}
                                 >
                                     {btn.content}
