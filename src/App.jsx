@@ -21,8 +21,8 @@ const ROUTE_TITLES = {
     '/blackhole': 'Gargantua 3D — Chuka',
     '/radiant': 'Radiant Shader — Chuka',
     '/ipod': 'iPod Mongolia — iPod Classic Custom Modding',
-    '/ipod-mongolia': 'iPod Mongolia — Бэлэн iPod Худалдаа',
-    '/ipodmongolia': 'iPod Mongolia — Бэлэн iPod Худалдаа',
+    '/ipod-mongolia': 'iPod Mongolia',
+    '/ipodmongolia': 'iPod Mongolia',
 };
 
 function RouteEffects() {
@@ -35,7 +35,7 @@ function RouteEffects() {
             document.title =
                 normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
                     ? 'iPod Mongolia — iPod Classic Custom Modding'
-                    : 'iPod Mongolia — Бэлэн iPod Худалдаа';
+                    : 'iPod Mongolia';
         } else {
             document.title = ROUTE_TITLES[normalized] || 'Chuka — iPod Mongolia & Endurance';
         }
@@ -365,7 +365,7 @@ function IpodSiteFallback() {
                     to="/"
                     className="px-6 py-3 rounded-full text-xs font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shadow-sm transition-all"
                 >
-                    Бэлэн iPod дэлгүүр →
+                    iPod Mongolia →
                 </Link>
                 <Link
                     to="/ipod"

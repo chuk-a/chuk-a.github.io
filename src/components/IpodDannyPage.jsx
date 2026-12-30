@@ -360,14 +360,14 @@ export function IpodDannyPage() {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        {isIpodDedicatedSite() ? 'Бэлэн iPod дэлгүүр' : 'Буцах'}
+                        {isIpodDedicatedSite() ? 'iPod Mongolia' : 'Буцах'}
                     </Link>
 
                     <Link
                         to={isIpodDedicatedSite() ? '/' : '/ipod-mongolia'}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all"
                     >
-                        <span>Бэлэн худалдаалагдаж буй iPod-ууд үзэх</span>
+                        <span>iPod-ууд үзэх</span>
                         <span aria-hidden="true">→</span>
                     </Link>
                 </div>

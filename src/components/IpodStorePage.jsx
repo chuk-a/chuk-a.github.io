@@ -589,7 +589,7 @@ export function IpodStorePage() {
 
     useEffect(() => {
         const prevTitle = document.title;
-        document.title = 'iPod Mongolia — Бэлэн iPod Худалдаа';
+        document.title = 'iPod Mongolia';
         return () => {
             document.title = prevTitle;
         };
@@ -890,9 +890,6 @@ export function IpodStorePage() {
                                 alt="iPod Mongolia"
                                 className="h-9 sm:h-10 w-auto mix-blend-multiply"
                             />
-                            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f5f5f7] text-[#6e6e73] border border-[#d2d2d7]">
-                                Store · Бэлэн худалдаа
-                            </span>
                         </div>
                     </div>
 
@@ -942,7 +939,7 @@ export function IpodStorePage() {
                         className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.12]"
                         style={{ fontFamily: '"Space Grotesk", "Plus Jakarta Sans", sans-serif' }}
                     >
-                        Бэлэн iPod худалдаа
+                        iPod Mongolia
                     </h1>
                     <p className="mt-2.5 text-sm sm:text-base text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
                         Шалгагдсан{' '}

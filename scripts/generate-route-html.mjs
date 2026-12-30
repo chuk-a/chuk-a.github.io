@@ -63,7 +63,7 @@ if (isCloudflareBuild) {
     fs.writeFileSync(
         baseHtmlPath,
         renderRouteHtml({
-            title: 'iPod Mongolia — Бэлэн iPod Худалдаа',
+            title: 'iPod Mongolia',
             description:
                 'Шалгагдсан iPod Classic, Video 5th Gen, Mini болон Nano загварууд. Бодит зураг, үнэ, дуу хуулах үйлчилгээ, захиалга болон Custom Modding.',
             url: `${ORIGIN}/`,
@@ -97,7 +97,7 @@ if (isCloudflareBuild) {
     const routes = [
         ...['ipod-mongolia', 'ipodmongolia', 'ipodMongolia', 'iPodMongolia'].map((route) => ({
             route,
-            title: 'iPod Mongolia — Бэлэн iPod Худалдаа',
+            title: 'iPod Mongolia',
             description:
                 'Шалгагдсан iPod Classic, Video 5th Gen, Mini болон Nano загварууд. Бодит зураг, үнэ, дуу хуулах үйлчилгээ, захиалга.',
             url: `https://chuka.qzz.io/${route}`,
