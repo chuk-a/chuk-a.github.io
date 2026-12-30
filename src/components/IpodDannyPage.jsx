@@ -458,10 +458,12 @@ export function IpodDannyPage() {
 
                                     {/* Anodized Aluminum Front Face */}
                                     <div
-                                        className="relative w-full h-full overflow-hidden transition-colors duration-300"
+                                        className="relative w-full h-full transition-colors duration-300"
                                         style={{
                                             borderRadius: '8.62% / 5.24%',
                                             background: getFaceplateGradient(),
+                                            transformStyle: 'preserve-3d',
+                                            transform: 'translateZ(2px)',
                                             boxShadow:
                                                 faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
                                                     ? 'inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.22)'
@@ -589,7 +591,8 @@ export function IpodDannyPage() {
                                                 aspectRatio: '1 / 1',
                                                 top: '72.86%',
                                                 left: '50%',
-                                                transform: 'translate(-50%, -50%)',
+                                                transformStyle: 'preserve-3d',
+                                                transform: 'translate(-50%, -50%) translateZ(3px)',
                                                 backgroundColor:
                                                     clickwheelColor === 'silver'
                                                         ? '#f3f3f4'
