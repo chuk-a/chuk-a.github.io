@@ -912,7 +912,7 @@ export function IpodStorePage() {
     return (
         <div
             className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white pb-24"
-            style={{ fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
+            style={{ fontFamily: '"Manrope", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
         >
             {/* Classic Apple Frosted Silver Header */}
             <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[#d2d2d7]/80">
@@ -1015,7 +1015,7 @@ export function IpodStorePage() {
 
                         <h1
                             className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.04]"
-                            style={{ fontFamily: '"Space Grotesk", "Plus Jakarta Sans", -apple-system, sans-serif' }}
+                            style={{ fontFamily: '"Space Grotesk", "Manrope", "Plus Jakarta Sans", -apple-system, sans-serif' }}
                         >
                             iPod Mongolia
                         </h1>
