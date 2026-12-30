@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
@@ -546,6 +546,22 @@ export function IpodStorePage() {
     const [selectedIds, setSelectedIds] = useState([]);
     const [activeProduct, setActiveProduct] = useState(null);
     const [modalSide, setModalSide] = useState('front');
+    const modalTouchRef = useRef({ x: 0, y: 0 });
+
+    const stepModalSide = useCallback(
+        (delta) => {
+            if (!activeProduct) return;
+            const sides = ['front'];
+            if (activeProduct.backImg) sides.push('back');
+            if (activeProduct.extraImg) sides.push('extra');
+            if (sides.length <= 1) return;
+            setModalSide((cur) => {
+                const idx = Math.max(0, sides.indexOf(cur));
+                return sides[(idx + delta + sides.length) % sides.length];
+            });
+        },
+        [activeProduct]
+    );
 
     // Music & FireWire add-on state
     const [musicTier, setMusicTier] = useState('none');
@@ -1649,24 +1665,21 @@ export function IpodStorePage() {
                                             </h3>
 
                                             {selectedProducts.length === 0 ? (
-                                                <div className="p-5 rounded-2xl bg-[#f5f5f7] border border-dashed border-[#c7c7cc] text-center space-y-3">
-                                                    <p className="text-xs text-[#6e6e73]">
-                                                        Одоогоор ямар нэг iPod сонгогдоогүй байна. Дээрх жагсаалтаас{' '}
-                                                        <strong className="text-[#1d1d1f]">Сонгох</strong> товч дээр
-                                                        дарж сонгоно уу.
+                                                <div className="p-6 rounded-2xl bg-[#f5f5f7] border border-dashed border-[#c7c7cc] text-center space-y-3.5">
+                                                    <p className="text-xs text-[#6e6e73] max-w-sm mx-auto leading-relaxed">
+                                                        Одоогоор iPod сонгогдоогүй байна. Дээрх каталогоос хүссэн загвараа сонгоод захиалгаа үргэлжлүүлээрэй.
                                                     </p>
-                                                    <div className="flex flex-wrap justify-center gap-2">
-                                                        {products.filter((p) => p.stockStatus === 'available').map((p) => (
-                                                            <button
-                                                                key={p.id}
-                                                                type="button"
-                                                                onClick={() => toggleSelectProduct(p.id)}
-                                                                className="px-3 py-1.5 rounded-full bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[11px] font-medium text-[#1d1d1f] transition-colors cursor-pointer"
-                                                            >
-                                                                + {p.name} ({p.capacity}) · {p.price.toLocaleString()} ₮
-                                                            </button>
-                                                        ))}
-                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const el = document.getElementById('catalog-section');
+                                                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                                        }}
+                                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1d1d1f] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+                                                    >
+                                                        <span>Каталогоос iPod сонгох</span>
+                                                        <span aria-hidden="true">↑</span>
+                                                    </button>
                                                 </div>
                                             ) : (
                                                 <div className="space-y-2.5">
@@ -2365,7 +2378,24 @@ export function IpodStorePage() {
 
                             {/* Gallery Side */}
                             <div className="md:col-span-6 bg-[#f5f5f7] p-4 sm:p-6 flex flex-col items-center justify-center gap-4">
-                                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-[#e5e5ea]">
+                                <div
+                                    className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-[#e5e5ea] touch-pan-y select-none"
+                                    onTouchStart={(e) => {
+                                        const touch = e.touches[0];
+                                        if (touch) {
+                                            modalTouchRef.current = { x: touch.clientX, y: touch.clientY };
+                                        }
+                                    }}
+                                    onTouchEnd={(e) => {
+                                        const touch = e.changedTouches[0];
+                                        if (!touch) return;
+                                        const dx = touch.clientX - modalTouchRef.current.x;
+                                        const dy = touch.clientY - modalTouchRef.current.y;
+                                        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                                            stepModalSide(dx < 0 ? 1 : -1);
+                                        }
+                                    }}
+                                >
                                     <img
                                         src={
                                             modalSide === 'extra' && activeProduct.extraImg
@@ -2375,10 +2405,31 @@ export function IpodStorePage() {
                                                     : activeProduct.frontImg
                                         }
                                         alt={activeProduct.name}
+                                        draggable={false}
                                         className={`w-full h-full object-cover ${
                                             activeProduct.soldOut ? 'grayscale-[25%] opacity-90' : ''
                                         }`}
                                     />
+                                    {activeProduct.backImg && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() => stepModalSide(-1)}
+                                                aria-label="Өмнөх зураг"
+                                                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                            >
+                                                ‹
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => stepModalSide(1)}
+                                                aria-label="Дараагийн зураг"
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                            >
+                                                ›
+                                            </button>
+                                        </>
+                                    )}
                                 </div>
                                 {activeProduct.backImg && (
                                     <div
