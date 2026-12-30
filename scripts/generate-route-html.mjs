@@ -4,9 +4,10 @@ import path from 'node:path';
 const distDir = path.resolve('dist');
 const baseHtmlPath = path.join(distDir, 'index.html');
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
-
-// Preserve SPA fallback for unknown routes
-fs.copyFileSync(baseHtmlPath, path.join(distDir, '404.html'));
+const isCloudflareBuild =
+    process.env.CF_PAGES === '1' ||
+    process.env.WORKERS_CI === '1' ||
+    process.env.SITE_MODE === 'ipod';
 
 function renderRouteHtml({ title, description, url, image }) {
     let html = baseHtml;
@@ -46,31 +47,86 @@ function renderRouteHtml({ title, description, url, image }) {
     return html;
 }
 
-const OG_IMAGE = 'https://chuka.qzz.io/ipods/ipod-mongolia-og.png';
+function writeRouteHtmlFiles(routes) {
+    for (const cfg of routes) {
+        const dir = path.join(distDir, cfg.route);
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'index.html'), renderRouteHtml(cfg), 'utf8');
+    }
+}
 
-const routes = [
-    ...['ipod-mongolia', 'ipodmongolia', 'ipodMongolia', 'iPodMongolia'].map((route) => ({
+if (isCloudflareBuild) {
+    const ORIGIN = 'https://ipodmongolia.store';
+    const OG_IMAGE = `${ORIGIN}/ipods/ipod-mongolia-og.png`;
+
+    // Update root index.html metadata for ipodmongolia.store
+    fs.writeFileSync(
+        baseHtmlPath,
+        renderRouteHtml({
+            title: 'iPod Mongolia — Бэлэн iPod Худалдаа',
+            description:
+                'Шалгагдсан iPod Classic, Video 5th Gen, Mini болон Nano загварууд. Бодит зураг, үнэ, дуу хуулах үйлчилгээ, захиалга болон Custom Modding.',
+            url: `${ORIGIN}/`,
+            image: OG_IMAGE,
+        }),
+        'utf8'
+    );
+
+    const ipodRoutes = ['ipod', 'mod'].map((route) => ({
         route,
-        title: 'iPod Mongolia — Бэлэн iPod Худалдаа',
-        description:
-            'Шалгагдсан iPod Classic, Video 5th Gen, Mini болон Nano загварууд. Бодит зураг, үнэ, дуу хуулах үйлчилгээ, захиалга.',
-        url: `https://chuka.qzz.io/${route}`,
-        image: OG_IMAGE,
-    })),
-    {
-        route: 'ipod',
         title: 'iPod Mongolia — iPod Classic Custom Modding',
         description:
             'SD карт (Flash Mod), батарей, өнгөт металл гэр болон эд анги солих, захиалгаар угсрах үйлчилгээ.',
-        url: 'https://chuka.qzz.io/ipod',
+        url: `${ORIGIN}/${route}`,
         image: OG_IMAGE,
-    },
-];
+    }));
+    writeRouteHtmlFiles(ipodRoutes);
 
-for (const cfg of routes) {
-    const dir = path.join(distDir, cfg.route);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), renderRouteHtml(cfg), 'utf8');
+    // Do NOT emit dist/404.html on Cloudflare Pages (ensures native SPA 200 fallback)
+    // and trim unrelated Endurance/portfolio media from the build output only.
+    for (const rel of ['404.html', 'CNAME', 'portfolio', 'capture-8.webm', 'gargantua.webm', 'gargantua_hq.mp4', 'gargantua-poster.jpg']) {
+        fs.rmSync(path.join(distDir, rel), { recursive: true, force: true });
+    }
+
+    console.log(`Generated Cloudflare Pages iPod-only build for ${ORIGIN} (${ipodRoutes.length} route HTML files)`);
+} else {
+    // Preserve SPA fallback for GitHub Pages unknown routes
+    fs.copyFileSync(baseHtmlPath, path.join(distDir, '404.html'));
+
+    const OG_IMAGE = 'https://chuka.qzz.io/ipods/ipod-mongolia-og.png';
+    const routes = [
+        ...['ipod-mongolia', 'ipodmongolia', 'ipodMongolia', 'iPodMongolia'].map((route) => ({
+            route,
+            title: 'iPod Mongolia — Бэлэн iPod Худалдаа',
+            description:
+                'Шалгагдсан iPod Classic, Video 5th Gen, Mini болон Nano загварууд. Бодит зураг, үнэ, дуу хуулах үйлчилгээ, захиалга.',
+            url: `https://chuka.qzz.io/${route}`,
+            image: OG_IMAGE,
+        })),
+        {
+            route: 'ipod',
+            title: 'iPod Mongolia — iPod Classic Custom Modding',
+            description:
+                'SD карт (Flash Mod), батарей, өнгөт металл гэр болон эд анги солих, захиалгаар угсрах үйлчилгээ.',
+            url: 'https://chuka.qzz.io/ipod',
+            image: OG_IMAGE,
+        },
+        {
+            route: 'blackhole',
+            title: 'Gargantua 3D — Chuka',
+            description: 'Interactive real-time WebGL Gargantua black hole shader experience.',
+            url: 'https://chuka.qzz.io/blackhole',
+            image: OG_IMAGE,
+        },
+        {
+            route: 'radiant',
+            title: 'Radiant Shader — Chuka',
+            description: 'Interactive WebGL relativistic accretion disk shader experience.',
+            url: 'https://chuka.qzz.io/radiant',
+            image: OG_IMAGE,
+        },
+    ];
+    writeRouteHtmlFiles(routes);
+
+    console.log(`Generated ${routes.length} route HTML files with Open Graph tags + 404.html`);
 }
-
-console.log(`Generated ${routes.length} route HTML files with Open Graph tags + 404.html`);

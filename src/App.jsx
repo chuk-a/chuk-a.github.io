@@ -1,10 +1,77 @@
 import './index.css';
-import { useEffect, useRef, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { GargantuaPage } from './components/GargantuaPage';
-import { RadiantPage } from './components/RadiantPage';
-import { IpodDannyPage } from './components/IpodDannyPage';
-import { IpodStorePage } from './components/IpodStorePage';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
+import { isIpodDedicatedSite } from './utils/siteDomain';
+
+const GargantuaPage = lazy(() =>
+    import('./components/GargantuaPage').then((m) => ({ default: m.GargantuaPage }))
+);
+const RadiantPage = lazy(() =>
+    import('./components/RadiantPage').then((m) => ({ default: m.RadiantPage }))
+);
+const IpodDannyPage = lazy(() =>
+    import('./components/IpodDannyPage').then((m) => ({ default: m.IpodDannyPage }))
+);
+const IpodStorePage = lazy(() =>
+    import('./components/IpodStorePage').then((m) => ({ default: m.IpodStorePage }))
+);
+
+const ROUTE_TITLES = {
+    '/': 'Endurance — Chuka',
+    '/blackhole': 'Gargantua 3D — Chuka',
+    '/radiant': 'Radiant Shader — Chuka',
+    '/ipod': 'iPod Mongolia — iPod Classic Custom Modding',
+    '/ipod-mongolia': 'iPod Mongolia — Бэлэн iPod Худалдаа',
+    '/ipodmongolia': 'iPod Mongolia — Бэлэн iPod Худалдаа',
+};
+
+function RouteEffects() {
+    const { pathname, hash } = useLocation();
+    const ipodOnly = isIpodDedicatedSite();
+
+    useEffect(() => {
+        const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+        if (ipodOnly) {
+            document.title =
+                normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
+                    ? 'iPod Mongolia — iPod Classic Custom Modding'
+                    : 'iPod Mongolia — Бэлэн iPod Худалдаа';
+        } else {
+            document.title = ROUTE_TITLES[normalized] || 'Chuka — iPod Mongolia & Endurance';
+        }
+
+        if (hash) {
+            const target = document.getElementById(hash.slice(1));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        } else {
+            window.scrollTo(0, 0);
+        }
+    }, [pathname, hash, ipodOnly]);
+
+    return null;
+}
+
+function RouteLoadingFallback() {
+    return (
+        <div
+            className="min-h-screen w-full bg-[#030305] text-white/70 flex items-center justify-center font-mono text-xs tracking-[0.2em] uppercase"
+            role="status"
+            aria-live="polite"
+        >
+            Ачаалж байна...
+        </div>
+    );
+}
+
+function scrollToSection(e, id) {
+    const element = document.getElementById(id);
+    if (element) {
+        e.preventDefault();
+        element.scrollIntoView({ behavior: 'smooth' });
+    }
+}
 
 export function VideoBackground() {
     const videoRef = useRef(null);
@@ -37,6 +104,8 @@ export function VideoBackground() {
                 loop
                 muted
                 playsInline
+                preload="metadata"
+                poster="/gargantua-poster.jpg"
                 className="video-background"
             >
                 <source src="/gargantua.webm" type="video/webm" />
@@ -52,25 +121,27 @@ function NavBar() {
 
     return (
         <nav className="nav-header">
-            <div className="logo">Endurance .</div>
+            <Link to="/" className="logo" style={{ color: 'white', textDecoration: 'none' }}>Endurance .</Link>
             
             {/* Desktop Links */}
             <div className="nav-links">
-                <a href="/#hero" className="nav-link">Horizon</a>
+                <a href="/#hero" className="nav-link" onClick={(e) => scrollToSection(e, 'hero')}>Horizon</a>
                 <Link to="/radiant" className="nav-link">Radiant</Link>
                 <Link to="/ipod-mongolia" className="nav-link">iPod Shop</Link>
                 <Link to="/ipod" className="nav-link">iPod Modding</Link>
-                <a href="/portfolio" className="nav-link">Mission Log</a>
-                <a href="/#vessel" className="nav-link">Vessel Specs</a>
-                <a href="/weather" className="nav-link">Atmospheric Data</a>
-                <a href="/#contact" className="nav-link">Contact Earth</a>
+                <a href="/portfolio/" className="nav-link">Mission Log</a>
+                <a href="/#vessel" className="nav-link" onClick={(e) => scrollToSection(e, 'vessel')}>Vessel Specs</a>
+                <a href="/weather/" className="nav-link">Atmospheric Data</a>
+                <a href="/#contact" className="nav-link" onClick={(e) => scrollToSection(e, 'contact')}>Contact Earth</a>
             </div>
 
             {/* Mobile Menu Button */}
             <button 
+                type="button"
                 className="mobile-menu-btn"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 aria-label="Toggle menu"
+                aria-expanded={isMenuOpen}
             >
                 <div className={`hamburger ${isMenuOpen ? 'open' : ''}`}>
                     <span></span>
@@ -82,14 +153,14 @@ function NavBar() {
             {/* Mobile Menu Overlay */}
             <div className={`mobile-menu-overlay ${isMenuOpen ? 'open' : ''}`}>
                 <div className="mobile-nav-links">
-                    <a href="/#hero" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Horizon</a>
+                    <a href="/#hero" className="mobile-nav-link" onClick={(e) => { setIsMenuOpen(false); scrollToSection(e, 'hero'); }}>Horizon</a>
                     <Link to="/radiant" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Radiant</Link>
                     <Link to="/ipod-mongolia" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>iPod Shop</Link>
                     <Link to="/ipod" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>iPod Modding</Link>
-                    <a href="/portfolio" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Mission Log</a>
-                    <a href="/#vessel" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Vessel Specs</a>
-                    <a href="/weather" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Atmospheric Data</a>
-                    <a href="/#contact" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Contact Earth</a>
+                    <a href="/portfolio/" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Mission Log</a>
+                    <a href="/#vessel" className="mobile-nav-link" onClick={(e) => { setIsMenuOpen(false); scrollToSection(e, 'vessel'); }}>Vessel Specs</a>
+                    <a href="/weather/" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Atmospheric Data</a>
+                    <a href="/#contact" className="mobile-nav-link" onClick={(e) => { setIsMenuOpen(false); scrollToSection(e, 'contact'); }}>Contact Earth</a>
                 </div>
             </div>
         </nav>
@@ -129,10 +200,12 @@ function Footer() {
                 <div className="footer-logo">Endurance .</div>
                 <div className="footer-text">© 2167 interstellar exploration corp. all rights reserved.</div>
                 <div className="footer-links">
-                    <a href="/weather">Weather Feed</a>
-                    <a href="#">Privacy Protocol</a>
-                    <a href="#">Security Clearing</a>
-                    <a href="#">Signal Support</a>
+                    <Link to="/ipod-mongolia">iPod Shop</Link>
+                    <Link to="/ipod">iPod Modding</Link>
+                    <Link to="/blackhole">Gargantua</Link>
+                    <Link to="/radiant">Radiant</Link>
+                    <a href="/portfolio/">Mission Log</a>
+                    <a href="/weather/">Weather Feed</a>
                 </div>
             </div>
         </footer>
@@ -140,23 +213,6 @@ function Footer() {
 }
 
 function LandingPage() {
-    useEffect(() => {
-        // Smooth scroll behavior fallback for older browsers
-        document.querySelectorAll('a[href^="/#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-                const id = href.substring(1);
-                const element = document.querySelector(id);
-                if (element) {
-                    e.preventDefault();
-                    element.scrollIntoView({
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    }, []);
-
     return (
         <div className="app-container">
             <NavBar />
@@ -168,9 +224,21 @@ function LandingPage() {
                 <div className="hero-content">
                     <h1 className="hero-title">GARGANTUA</h1>
                     <p className="hero-subtitle">Explore the Singularity</p>
-                    <button className="cta-button" onClick={() => document.getElementById('mission').scrollIntoView({ behavior: 'smooth' })}>
-                        Initiate Launch
-                    </button>
+                    <div className="hero-actions">
+                        <button
+                            type="button"
+                            className="cta-button"
+                            onClick={() => {
+                                const el = document.getElementById('mission');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                        >
+                            Initiate Launch
+                        </button>
+                        <Link to="/ipod-mongolia" className="cta-button cta-button-primary">
+                            iPod Mongolia →
+                        </Link>
+                    </div>
                 </div>
             </section>
 
@@ -221,19 +289,136 @@ function LandingPage() {
     );
 }
 
+function FallbackRoute() {
+    const { pathname } = useLocation();
+    const normalized = pathname.toLowerCase().replace(/\/+$/, '');
+
+    if (normalized === '/ipod-mongolia' || normalized === '/ipodmongolia') {
+        return <Navigate to="/ipod-mongolia" replace />;
+    }
+    if (normalized === '/ipod') {
+        return <Navigate to="/ipod" replace />;
+    }
+    if (normalized === '/blackhole') {
+        return <Navigate to="/blackhole" replace />;
+    }
+    if (normalized === '/radiant') {
+        return <Navigate to="/radiant" replace />;
+    }
+
+    return (
+        <div className="min-h-screen w-full bg-[#030305] text-white flex flex-col items-center justify-center px-6 text-center">
+            <div className="font-mono text-xs uppercase tracking-[0.3em] text-white/50 mb-3">404 · Not Found</div>
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+                Хуудас олдсонгүй
+            </h1>
+            <p className="text-sm text-white/60 max-w-md mb-8">
+                Хайсан хаяг (<code className="font-mono text-white/80">{pathname}</code>) буруу эсвэл шилжсэн байна. Доорх хэсгүүдээс сонгон орно уу.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+                <Link to="/ipod-mongolia" className="cta-button cta-button-primary">
+                    iPod Shop →
+                </Link>
+                <Link to="/ipod" className="cta-button">
+                    iPod Modding
+                </Link>
+                <Link to="/" className="cta-button">
+                    Нүүр хуудас
+                </Link>
+            </div>
+        </div>
+    );
+}
+
+function IpodSiteFallback() {
+    const { pathname } = useLocation();
+    const normalized = pathname.toLowerCase().replace(/\/+$/, '');
+
+    if (normalized === '/ipod' || normalized === '/mod' || normalized === '/modding') {
+        return <Navigate to="/ipod" replace />;
+    }
+    if (normalized === '/ipod-mongolia' || normalized === '/ipodmongolia') {
+        return <Navigate to="/" replace />;
+    }
+
+    return (
+        <div
+            className="min-h-screen w-full bg-[#f5f5f7] text-[#1d1d1f] flex flex-col items-center justify-center px-6 text-center"
+            style={{ fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
+        >
+            <img
+                src="/ipods/ipod-mongolia-logo-clean.png"
+                alt="iPod Mongolia"
+                className="h-12 w-auto mix-blend-multiply mb-4"
+            />
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-[#6e6e73] mb-2">
+                404 · Хуудас олдсонгүй
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                Таны хайсан хуудас олдсонгүй
+            </h1>
+            <p className="text-sm text-[#6e6e73] max-w-md mb-8">
+                Доорх товч дээр дарж бэлэн iPod дэлгүүр эсвэл Custom Modding хэсэг рүү орно уу.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+                <Link
+                    to="/"
+                    className="px-6 py-3 rounded-full text-xs font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shadow-sm transition-all"
+                >
+                    Бэлэн iPod дэлгүүр →
+                </Link>
+                <Link
+                    to="/ipod"
+                    className="px-6 py-3 rounded-full text-xs font-semibold text-[#1d1d1f] bg-white hover:bg-[#e8e8ed] border border-[#c7c7cc] transition-all"
+                >
+                    iPod Custom Modding
+                </Link>
+            </div>
+        </div>
+    );
+}
+
 function App() {
+    const ipodOnly = isIpodDedicatedSite();
+
     return (
         <Router>
-            <Routes>
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/blackhole" element={<GargantuaPage />} />
-                <Route path="/radiant" element={<RadiantPage />} />
-                <Route path="/ipod" element={<IpodDannyPage />} />
-                <Route path="/ipod-mongolia" element={<IpodStorePage />} />
-                <Route path="/ipodmongolia" element={<IpodStorePage />} />
-                <Route path="/ipodMongolia" element={<IpodStorePage />} />
-                <Route path="/iPodMongolia" element={<IpodStorePage />} />
-            </Routes>
+            <RouteEffects />
+            <Suspense fallback={<RouteLoadingFallback />}>
+                {ipodOnly ? (
+                    <Routes>
+                        <Route path="/" element={<IpodStorePage />} />
+                        <Route path="/ipod" element={<IpodDannyPage />} />
+                        <Route path="/mod" element={<IpodDannyPage />} />
+                        <Route path="/modding" element={<IpodDannyPage />} />
+                        <Route path="/ipod-mongolia" element={<Navigate to="/" replace />} />
+                        <Route path="/ipodmongolia" element={<Navigate to="/" replace />} />
+                        <Route path="/ipodMongolia" element={<Navigate to="/" replace />} />
+                        <Route path="/iPodMongolia" element={<Navigate to="/" replace />} />
+                        <Route path="/ipod-shop" element={<Navigate to="/" replace />} />
+                        <Route path="/shop" element={<Navigate to="/" replace />} />
+                        <Route path="/store" element={<Navigate to="/" replace />} />
+                        <Route path="*" element={<IpodSiteFallback />} />
+                    </Routes>
+                ) : (
+                    <Routes>
+                        <Route path="/" element={<LandingPage />} />
+                        <Route path="/blackhole" element={<GargantuaPage />} />
+                        <Route path="/radiant" element={<RadiantPage />} />
+                        <Route path="/ipod" element={<IpodDannyPage />} />
+                        <Route path="/ipod-mongolia" element={<IpodStorePage />} />
+                        <Route path="/ipodmongolia" element={<IpodStorePage />} />
+                        <Route path="/ipodMongolia" element={<IpodStorePage />} />
+                        <Route path="/iPodMongolia" element={<IpodStorePage />} />
+                        <Route path="/ipod-shop" element={<Navigate to="/ipod-mongolia" replace />} />
+                        <Route path="/shop" element={<Navigate to="/ipod-mongolia" replace />} />
+                        <Route path="/store" element={<Navigate to="/ipod-mongolia" replace />} />
+                        <Route path="/mod" element={<Navigate to="/ipod" replace />} />
+                        <Route path="/modding" element={<Navigate to="/ipod" replace />} />
+                        <Route path="*" element={<FallbackRoute />} />
+                    </Routes>
+                )}
+            </Suspense>
         </Router>
     );
 }

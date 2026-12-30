@@ -42,6 +42,7 @@ const INITIAL_PRODUCTS = [
   ['classic-4-mono-40gb-a', 'iPod 4th Gen (Click Wheel)', '40GB · Цагаан (A1059 Mono)', 350000, 'available', 'JQ429KMGPQ7'],
   ['classic-4-mono-40gb-b', 'iPod 4th Gen (Click Wheel #2)', '40GB · Цагаан (A1059 Mono)', 230000, 'sold', ''],
   ['nano-4-orange-8gb', 'iPod Nano 4th Gen', '8GB · Улбар шар (Orange)', 200000, 'available', '5K9430DF3QW'],
+  ['nano-4-blue-8gb-b', 'iPod Nano 4th Gen', '8GB · Цэнхэр (SN: ...Z3QS)', 200000, 'available', '6U842AMZ3QS'],
   ['nano-4-blue-8gb', 'iPod Nano 4th Gen', '8GB · Цэнхэр (Electric Blue)', 180000, 'sold', '5U847EF03QU'],
   ['nano-4-pink-4gb', 'iPod Nano 4th Gen', '4GB · Ягаан (Magenta Pink)', 170000, 'sold', 'YM83540W37H'],
   ['mini-1-blue-4gb', 'iPod Mini (1st Gen)', '4GB · Мөсөн Цэнхэр (Ice Blue)', 160000, 'available', ''],

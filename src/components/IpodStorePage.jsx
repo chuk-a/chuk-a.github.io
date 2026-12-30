@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { isIpodDedicatedSite } from '../utils/siteDomain';
 
 const SHEETS_API_URL =
     'https://script.google.com/macros/s/AKfycbwI9VwqeAx5um5edW3Nau_0pZD7K97f8j4t8hU9mXpg5-O20-Huh5wUbYFikeNwQ0Sm/exec';
@@ -273,6 +274,26 @@ const IPOD_PRODUCTS = [
         badgeTone: 'amber',
     },
     {
+        id: 'nano-4-blue-8gb-b',
+        name: 'iPod Nano 4th Gen',
+        subtitle: '8GB · Цэнхэр (SN: ...Z3QS)',
+        category: 'nano',
+        capacity: '8GB',
+        color: 'Цэнхэр (Electric Blue)',
+        colorHex: '#2542b8',
+        price: 200000,
+        year: '2008',
+        dac: 'Cirrus Logic CS42L58',
+        tag: 'Шинээр ирсэн · 8GB',
+        includesCable: true,
+        condition: 'Хэвийн ажиллагаатай · Дэлгэц тод',
+        description:
+            'Гүн цэнхэр өнгийн аноджуулсан хөнгөн цагаан их биетэй 8GB iPod Nano 4 (A1285, SN: 6U842AMZ3QS). Дэлгэц тод, ажиллагаа хэвийн (бодит төлөвийг зураг дээрээс үзнэ үү). 30-pin USB кабель дагалдана.',
+        frontImg: '/ipods/nano-4-blue-8gb-b-front.webp',
+        backImg: '/ipods/nano-4-blue-8gb-b-back.webp',
+        badgeTone: 'blue',
+    },
+    {
         id: 'nano-4-blue-8gb',
         name: 'iPod Nano 4th Gen',
         subtitle: '8GB · Цэнхэр (Electric Blue)',
@@ -461,11 +482,11 @@ const IPOD_PRODUCTS = [
     },
 ];
 
-const CATEGORIES = [
-    { id: 'all', label: 'Бүгд', count: IPOD_PRODUCTS.length },
-    { id: 'classic', label: 'iPod Classic', count: IPOD_PRODUCTS.filter((p) => p.category === 'classic').length },
-    { id: 'nano', label: 'iPod Nano', count: IPOD_PRODUCTS.filter((p) => p.category === 'nano').length },
-    { id: 'mini', label: 'iPod Mini', count: IPOD_PRODUCTS.filter((p) => p.category === 'mini').length },
+const CATEGORY_DEFS = [
+    { id: 'all', label: 'Бүгд' },
+    { id: 'classic', label: 'iPod Classic' },
+    { id: 'nano', label: 'iPod Nano' },
+    { id: 'mini', label: 'iPod Mini' },
 ];
 
 const MUSIC_TIERS = [
@@ -518,6 +539,8 @@ const getCableLabel = (includesCable, compact = false) => {
 
 export function IpodStorePage() {
     const [activeCategory, setActiveCategory] = useState('all');
+    const [onlyAvailable, setOnlyAvailable] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const [sortOrder, setSortOrder] = useState('default');
     const [cardSide, setCardSide] = useState({}); // { [id]: 'front' | 'back' }
     const [selectedIds, setSelectedIds] = useState([]);
@@ -535,7 +558,7 @@ export function IpodStorePage() {
     const [deliveryType, setDeliveryType] = useState('pickup'); // pickup | delivery
     const [notes, setNotes] = useState('');
     const [status, setStatus] = useState('idle'); // idle | loading | success | error
-    const [copiedBankId, setCopiedBankId] = useState(null);
+    const [copiedKey, setCopiedKey] = useState(null);
 
     // Live Google Sheets inventory status override
     const [liveStatuses, setLiveStatuses] = useState({});
@@ -613,30 +636,89 @@ export function IpodStorePage() {
         [liveStatuses]
     );
 
+    useEffect(() => {
+        if (!activeProduct) return undefined;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const sides = ['front'];
+        if (activeProduct.backImg) sides.push('back');
+        if (activeProduct.extraImg) sides.push('extra');
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setActiveProduct(null);
+            } else if (sides.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+                e.preventDefault();
+                setModalSide((cur) => {
+                    const idx = Math.max(0, sides.indexOf(cur));
+                    const nextIdx = e.key === 'ArrowRight'
+                        ? (idx + 1) % sides.length
+                        : (idx - 1 + sides.length) % sides.length;
+                    return sides[nextIdx];
+                });
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [activeProduct]);
+
     const availableCount = useMemo(
         () => products.filter((p) => p.stockStatus === 'available').length,
         [products]
     );
 
-    const filteredProducts = useMemo(() => {
-        const list = activeCategory === 'all'
-            ? [...products]
-            : products.filter((p) => p.category === activeCategory);
+    const categories = useMemo(() => {
+        const pool = onlyAvailable
+            ? products.filter((p) => p.stockStatus === 'available')
+            : products;
+        return CATEGORY_DEFS.map((cat) => ({
+            ...cat,
+            count:
+                cat.id === 'all'
+                    ? pool.length
+                    : pool.filter((p) => p.category === cat.id).length,
+        }));
+    }, [products, onlyAvailable]);
 
-        if (sortOrder === 'price-asc' || sortOrder === 'price-desc') {
-            list.sort((a, b) => {
-                const aUnavailable = a.stockStatus !== 'available';
-                const bUnavailable = b.stockStatus !== 'available';
-                if (aUnavailable !== bUnavailable) {
-                    return aUnavailable ? 1 : -1;
-                }
-                const priceA = a.price ?? 0;
-                const priceB = b.price ?? 0;
-                return sortOrder === 'price-asc' ? priceA - priceB : priceB - priceA;
-            });
-        }
+    const filteredProducts = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const list = products.filter((p) => {
+            if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+            if (onlyAvailable && p.stockStatus !== 'available') return false;
+            if (!q) return true;
+            const searchable = [
+                p.name,
+                p.subtitle,
+                p.color,
+                p.capacity,
+                p.dac,
+                p.condition,
+                p.tag,
+                p.description,
+                p.year,
+            ]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+            return searchable.includes(q);
+        });
+
+        const rankOf = (st) => (st === 'available' ? 0 : st === 'reserved' ? 1 : 2);
+        list.sort((a, b) => {
+            const rankDiff = rankOf(a.stockStatus) - rankOf(b.stockStatus);
+            if (rankDiff !== 0) return rankDiff;
+            if (sortOrder === 'price-asc') return (a.price ?? 0) - (b.price ?? 0);
+            if (sortOrder === 'price-desc') return (b.price ?? 0) - (a.price ?? 0);
+            return 0;
+        });
+
         return list;
-    }, [products, activeCategory, sortOrder]);
+    }, [products, activeCategory, onlyAvailable, searchQuery, sortOrder]);
 
     const selectedProducts = useMemo(
         () => products.filter((p) => selectedIds.includes(p.id) && p.stockStatus === 'available'),
@@ -679,11 +761,11 @@ export function IpodStorePage() {
         setCardSide((prev) => ({ ...prev, [id]: side }));
     };
 
-    const handleCopyBank = async (bank) => {
+    const handleCopyText = async (key, text) => {
         try {
-            await navigator.clipboard.writeText(bank.number);
-            setCopiedBankId(bank.id);
-            setTimeout(() => setCopiedBankId(null), 1800);
+            await navigator.clipboard.writeText(String(text));
+            setCopiedKey(key);
+            setTimeout(() => setCopiedKey(null), 1800);
         } catch {
             // Ignore clipboard errors on restricted browsers
         }
@@ -791,15 +873,17 @@ export function IpodStorePage() {
             <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[#d2d2d7]/80">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <Link
-                            to="/"
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] transition-colors"
-                            title="Нүүр хуудас руу буцах"
-                        >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M19 12H5M5 12L12 19M5 12L12 5" />
-                            </svg>
-                        </Link>
+                        {!isIpodDedicatedSite() && (
+                            <Link
+                                to="/"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] transition-colors"
+                                title="Нүүр хуудас руу буцах"
+                            >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M19 12H5M5 12L12 19M5 12L12 5" />
+                                </svg>
+                            </Link>
+                        )}
                         <div className="flex items-center gap-2.5">
                             <img
                                 src="/ipods/ipod-mongolia-logo-clean.png"
@@ -909,54 +993,132 @@ export function IpodStorePage() {
             </section>
 
             {/* Main Catalog Section */}
-            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-8">
-                {/* Filter & Sort Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        {CATEGORIES.map((cat) => {
-                            const active = activeCategory === cat.id;
-                            return (
-                                <button
-                                    key={cat.id}
-                                    type="button"
-                                    onClick={() => setActiveCategory(cat.id)}
-                                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                                        active
-                                            ? 'bg-[#1d1d1f] text-white shadow-sm'
-                                            : 'bg-white text-[#424245] border border-[#d2d2d7] hover:border-[#86868b] hover:text-[#1d1d1f]'
-                                    }`}
-                                >
-                                    <span>{cat.label}</span>
-                                    <span
-                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                                            active ? 'bg-white/20 text-white' : 'bg-[#f5f5f7] text-[#6e6e73]'
+            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-6">
+                {/* Filter, Search & Sort Bar */}
+                <div className="space-y-3">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {categories.map((cat) => {
+                                const active = activeCategory === cat.id;
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={() => setActiveCategory(cat.id)}
+                                        className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                            active
+                                                ? 'bg-[#1d1d1f] text-white shadow-sm'
+                                                : 'bg-white text-[#424245] border border-[#d2d2d7] hover:border-[#86868b] hover:text-[#1d1d1f]'
                                         }`}
                                     >
-                                        {cat.count}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                                        <span>{cat.label}</span>
+                                        <span
+                                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                                                active ? 'bg-white/20 text-white' : 'bg-[#f5f5f7] text-[#6e6e73]'
+                                            }`}
+                                        >
+                                            {cat.count}
+                                        </span>
+                                    </button>
+                                );
+                            })}
 
-                    <div className="flex items-center gap-2 self-end sm:self-auto">
-                        <label htmlFor="sort-select" className="text-xs font-medium text-[#6e6e73]">
-                            Эрэмбэ:
-                        </label>
-                        <select
-                            id="sort-select"
-                            value={sortOrder}
-                            onChange={(e) => setSortOrder(e.target.value)}
-                            className="bg-white border border-[#d2d2d7] rounded-full px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] cursor-pointer"
-                        >
-                            <option value="default">Анхдагч дараалал</option>
-                            <option value="price-asc">Үнэ: Багаас их рүү</option>
-                            <option value="price-desc">Үнэ: Ихээс бага руу</option>
-                        </select>
+                            <button
+                                type="button"
+                                onClick={() => setOnlyAvailable((prev) => !prev)}
+                                aria-pressed={onlyAvailable}
+                                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                                    onlyAvailable
+                                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                                        : 'bg-white text-[#1d1d1f] border-[#d2d2d7] hover:border-emerald-500'
+                                }`}
+                            >
+                                <span
+                                    className={`w-2 h-2 rounded-full ${
+                                        onlyAvailable ? 'bg-white' : 'bg-emerald-500'
+                                    }`}
+                                />
+                                <span>Зөвхөн бэлэн</span>
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                            <div className="relative flex-1 sm:w-64">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86868b] pointer-events-none"
+                                >
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                                <input
+                                    type="search"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Хайх (Wolfson, 60GB, Nano...)"
+                                    aria-label="iPod хайх"
+                                    className="w-full bg-white border border-[#d2d2d7] focus:border-[#0071e3] focus:outline-none rounded-full pl-9 pr-8 py-1.5 text-xs text-[#1d1d1f] placeholder:text-[#86868b] transition-colors"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery('')}
+                                        aria-label="Хайлт цэвэрлэх"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5ea] text-[#6e6e73] hover:text-[#1d1d1f] text-[10px] flex items-center justify-center cursor-pointer"
+                                    >
+                                        ✕
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                                <label htmlFor="sort-select" className="text-xs font-medium text-[#6e6e73]">
+                                    Эрэмбэ:
+                                </label>
+                                <select
+                                    id="sort-select"
+                                    value={sortOrder}
+                                    onChange={(e) => setSortOrder(e.target.value)}
+                                    className="bg-white border border-[#d2d2d7] rounded-full px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] cursor-pointer"
+                                >
+                                    <option value="default">Анхдагч (Бэлэн эхэнд)</option>
+                                    <option value="price-asc">Үнэ: Багаас их рүү</option>
+                                    <option value="price-desc">Үнэ: Ихээс бага руу</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {/* Product Grid */}
+                {filteredProducts.length === 0 ? (
+                    <div className="bg-white rounded-3xl border border-dashed border-[#c7c7cc] p-10 text-center space-y-3">
+                        <div className="text-sm font-bold text-[#1d1d1f]">
+                            Таны хайлтад тохирох iPod олдсонгүй
+                        </div>
+                        <p className="text-xs text-[#6e6e73]">
+                            Хайлтын үг эсвэл ангилал, «Зөвхөн бэлэн» шүүлтүүрийг өөрчлөөд үзээрэй.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setActiveCategory('all');
+                                setOnlyAvailable(false);
+                                setSearchQuery('');
+                            }}
+                            className="px-4 py-2 rounded-full bg-[#1d1d1f] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            Бүх шүүлтүүр цэвэрлэх
+                        </button>
+                    </div>
+                ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {filteredProducts.map((product) => {
                         const hasBack = Boolean(product.backImg);
@@ -1198,6 +1360,7 @@ export function IpodStorePage() {
                         );
                     })}
                 </div>
+                )}
 
                 {/* Quick Start Care Guide Section */}
                 <section id="care-guide-section" className="pt-8 scroll-mt-20">
@@ -1390,9 +1553,40 @@ export function IpodStorePage() {
                                         <div className="pt-2 border-t border-[#e5e5ea] whitespace-pre-line text-[#424245] leading-relaxed">
                                             {orderSnapshot?.summaryText || buildOrderSummaryText()}
                                         </div>
-                                        <p className="pt-2 border-t border-[#e5e5ea] text-sm font-bold text-[#1d1d1f]">
-                                            Шилжүүлэх нийт дүн: {(orderSnapshot?.grandTotal ?? grandTotal).toLocaleString()} ₮
-                                        </p>
+                                        <div className="pt-2 border-t border-[#e5e5ea] flex items-center justify-between gap-2">
+                                            <div className="text-sm font-bold text-[#1d1d1f]">
+                                                Шилжүүлэх дүн: {(orderSnapshot?.grandTotal ?? grandTotal).toLocaleString()} ₮
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleCopyText('amount', orderSnapshot?.grandTotal ?? grandTotal)
+                                                }
+                                                className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[10px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
+                                            >
+                                                {copiedKey === 'amount' ? 'Хууллаа ✓' : 'Дүн хуулах'}
+                                            </button>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#424245]">
+                                            <span className="truncate">
+                                                Гүйлгээний утга:{' '}
+                                                <strong className="font-mono text-[#1d1d1f]">
+                                                    {(orderSnapshot?.name || name).trim()} {(orderSnapshot?.phone || phone).trim()}
+                                                </strong>
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleCopyText(
+                                                        'memo',
+                                                        `${(orderSnapshot?.name || name).trim()} ${(orderSnapshot?.phone || phone).trim()}`
+                                                    )
+                                                }
+                                                className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[10px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
+                                            >
+                                                {copiedKey === 'memo' ? 'Хууллаа ✓' : 'Утга хуулах'}
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="bg-white border border-[#d2d2d7] rounded-2xl p-5 text-left space-y-3 shadow-xs">
@@ -1420,10 +1614,12 @@ export function IpodStorePage() {
                                                     </div>
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleCopyBank(acc)}
+                                                        onClick={() =>
+                                                            handleCopyText(acc.id, acc.number.replace(/\s+/g, ''))
+                                                        }
                                                         className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[11px] font-semibold text-[#1d1d1f] transition-colors cursor-pointer shrink-0"
                                                     >
-                                                        {copiedBankId === acc.id ? 'Хууллаа ✓' : 'Хуулах'}
+                                                        {copiedKey === acc.id ? 'Хууллаа ✓' : 'Хуулах'}
                                                     </button>
                                                 </div>
                                             ))}
@@ -1931,7 +2127,31 @@ export function IpodStorePage() {
             {/* Footer */}
             <footer className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 text-center text-xs text-[#6e6e73] space-y-2">
                 <p className="font-medium text-[#424245]">iPod Mongolia · Улаанбаатар</p>
-                <p>Ажиллагаа шалгагдсан оригинал Apple iPod цуглуулга · Утас: 99029760</p>
+                <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <span>Ажиллагаа шалгагдсан оригинал Apple iPod цуглуулга</span>
+                    <span>·</span>
+                    <a href="tel:99029760" className="font-mono font-semibold text-[#1d1d1f] hover:underline">
+                        99029760
+                    </a>
+                    <span>·</span>
+                    <a
+                        href="https://facebook.com/iPodMongolia"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#0066cc] hover:underline"
+                    >
+                        Facebook
+                    </a>
+                    <span>·</span>
+                    <a
+                        href="/ipods/ipod-mongolia-care-guide.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#1d1d1f] hover:underline"
+                    >
+                        Санамж PDF
+                    </a>
+                </p>
             </footer>
 
             {/* Floating Quick Bar when items are selected */}
