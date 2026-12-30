@@ -854,12 +854,12 @@ export function IpodStorePage() {
                 setStatus('error');
             } else {
                 console.error('Sheets API rejected submission:', result);
-                setErrorMessage('Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.');
+                setErrorMessage('Алдаа гарлаа. Та утас (99029760), order@ipodmongolia.store эсвэл Facebook хуудсаар шууд холбогдоно уу.');
                 setStatus('error');
             }
         } catch (error) {
             console.error('Error submitting store order:', error);
-            setErrorMessage('Холболтын алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.');
+            setErrorMessage('Холболтын алдаа гарлаа. Та утас (99029760), order@ipodmongolia.store эсвэл Facebook хуудсаар шууд холбогдоно уу.');
             setStatus('error');
         }
     };
@@ -1629,7 +1629,11 @@ export function IpodStorePage() {
                                             <a href="tel:99029760" className="font-semibold text-[#1d1d1f] underline">
                                                 99029760
                                             </a>{' '}
-                                            дугаар эсвэл{' '}
+                                            дугаар,{' '}
+                                            <a href="mailto:order@ipodmongolia.store" className="font-semibold text-[#0066cc] underline">
+                                                order@ipodmongolia.store
+                                            </a>{' '}
+                                            эсвэл{' '}
                                             <a
                                                 href="https://facebook.com/iPodMongolia"
                                                 target="_blank"
@@ -2054,7 +2058,7 @@ export function IpodStorePage() {
 
                                             {status === 'error' && (
                                                 <p className="text-xs text-rose-600 font-medium text-center">
-                                                    {errorMessage || 'Алдаа гарлаа. Та утас (99029760) эсвэл Facebook хуудсаар шууд холбогдоно уу.'}
+                                                    {errorMessage || 'Алдаа гарлаа. Та утас (99029760), order@ipodmongolia.store эсвэл Facebook хуудсаар шууд холбогдоно уу.'}
                                                 </p>
                                             )}
                                         </div>
@@ -2071,7 +2075,7 @@ export function IpodStorePage() {
                                                 </p>
                                             </div>
 
-                                            <div className="pt-3 border-t border-[#e5e5ea] grid grid-cols-2 gap-2 text-xs">
+                                            <div className="pt-3 border-t border-[#e5e5ea] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                                 <a
                                                     href="tel:99029760"
                                                     className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
@@ -2090,6 +2094,24 @@ export function IpodStorePage() {
                                                     <div className="text-[10px] text-[#6e6e73]">Facebook</div>
                                                     <div className="font-bold text-[#0066cc] mt-0.5 truncate">
                                                         /iPodMongolia ↗
+                                                    </div>
+                                                </a>
+                                                <a
+                                                    href="mailto:order@ipodmongolia.store"
+                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                >
+                                                    <div className="text-[10px] text-[#6e6e73]">Захиалга</div>
+                                                    <div className="font-semibold text-[#1d1d1f] mt-0.5 truncate">
+                                                        order@ipodmongolia.store
+                                                    </div>
+                                                </a>
+                                                <a
+                                                    href="mailto:info@ipodmongolia.store"
+                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                >
+                                                    <div className="text-[10px] text-[#6e6e73]">Лавлах</div>
+                                                    <div className="font-semibold text-[#1d1d1f] mt-0.5 truncate">
+                                                        info@ipodmongolia.store
                                                     </div>
                                                 </a>
                                             </div>
@@ -2132,6 +2154,14 @@ export function IpodStorePage() {
                     <span>·</span>
                     <a href="tel:99029760" className="font-mono font-semibold text-[#1d1d1f] hover:underline">
                         99029760
+                    </a>
+                    <span>·</span>
+                    <a href="mailto:info@ipodmongolia.store" className="font-medium text-[#1d1d1f] hover:underline">
+                        info@ipodmongolia.store
+                    </a>
+                    <span>·</span>
+                    <a href="mailto:order@ipodmongolia.store" className="font-medium text-[#1d1d1f] hover:underline">
+                        order@ipodmongolia.store
                     </a>
                     <span>·</span>
                     <a

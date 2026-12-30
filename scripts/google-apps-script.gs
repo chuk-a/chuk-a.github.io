@@ -14,6 +14,7 @@
 const SHEET_STATUS = 'StoreStatus';
 const SHEET_ORDERS = 'Orders';
 const OWNER_EMAIL = 'chuluunbaatar@gmail.com';
+const ORDER_CC_EMAIL = 'order@ipodmongolia.store';
 const TIMEZONE = 'Asia/Ulaanbaatar';
 
 // Захиалга орж ирмэгц автоматаар тавих төлөв:
@@ -311,6 +312,8 @@ function doPost(e) {
 
     MailApp.sendEmail({
       to: OWNER_EMAIL,
+      cc: ORDER_CC_EMAIL,
+      replyTo: ORDER_CC_EMAIL,
       subject: 'Шинэ iPod захиалга — ' + body.name + ' (' + (body.total || '') + ') [' + dateStr + ']',
       body: emailBody,
     });

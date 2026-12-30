@@ -234,6 +234,7 @@ export function IpodDannyPage() {
 
         const payload = {
             _subject: `Шинэ iPod Захиалга - ${name}`,
+            _cc: 'order@ipodmongolia.store',
             Нэр: name,
             Утас: phone,
             Хүргэлт: 'Шууд авна (Хүргэлтгүй)',
@@ -1074,11 +1075,14 @@ export function IpodDannyPage() {
 
                                         <div className="pt-2">
                                             <h4 className="text-xs font-mono uppercase text-indigo-400 mb-2">Холбоо барих мэдээлэл:</h4>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <div className="p-4 bg-neutral-950/40 rounded-2xl border border-white/5 flex flex-col justify-between">
-                                                    <span className="text-[10px] font-mono text-neutral-500">Утасны дугаар</span>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <a
+                                                    href="tel:99029760"
+                                                    className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
+                                                >
+                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Утасны дугаар</span>
                                                     <span className="text-base font-bold text-white mt-1">99029760</span>
-                                                </div>
+                                                </a>
                                                 <a 
                                                     href="https://facebook.com/iPodMongolia" 
                                                     target="_blank" 
@@ -1089,6 +1093,24 @@ export function IpodDannyPage() {
                                                     <span className="text-base font-bold text-white mt-1 flex items-center gap-1 group-hover:text-indigo-300 transition-colors">
                                                         facebook.com/iPodMongolia
                                                         <span className="text-xs text-neutral-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
+                                                    </span>
+                                                </a>
+                                                <a
+                                                    href="mailto:order@ipodmongolia.store"
+                                                    className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
+                                                >
+                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Захиалгын имэйл</span>
+                                                    <span className="text-sm sm:text-base font-bold text-white mt-1 truncate group-hover:text-indigo-300 transition-colors">
+                                                        order@ipodmongolia.store
+                                                    </span>
+                                                </a>
+                                                <a
+                                                    href="mailto:info@ipodmongolia.store"
+                                                    className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
+                                                >
+                                                    <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Мэдээлэл / Лавлах</span>
+                                                    <span className="text-sm sm:text-base font-bold text-white mt-1 truncate group-hover:text-indigo-300 transition-colors">
+                                                        info@ipodmongolia.store
                                                     </span>
                                                 </a>
                                             </div>
