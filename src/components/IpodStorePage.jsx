@@ -579,6 +579,7 @@ export function IpodStorePage() {
     // Live Google Sheets inventory status & price override
     const [liveStatuses, setLiveStatuses] = useState({});
     const [livePrices, setLivePrices] = useState({});
+    const [statusesLoaded, setStatusesLoaded] = useState(false);
     const [orderSnapshot, setOrderSnapshot] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -602,6 +603,8 @@ export function IpodStorePage() {
             }
         } catch (err) {
             console.warn('Could not load live Sheet statuses/prices, using defaults:', err);
+        } finally {
+            setStatusesLoaded(true);
         }
     }, []);
 
@@ -964,12 +967,20 @@ export function IpodStorePage() {
 
             {/* Unified Seamless Apple-Style Hero */}
             <section className="bg-white border-b border-[#e5e5ea] overflow-hidden">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-6 sm:pt-10 sm:pb-8">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-7 sm:pb-5">
                     {/* Centered Header Block */}
-                    <div className="relative z-10 text-center max-w-2xl mx-auto space-y-3.5">
+                    <div className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-xs font-medium text-[#424245]">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <span>{availableCount} ширхэг бэлэн · Улаанбаатар</span>
+                            <span
+                                className={`w-2 h-2 rounded-full ${
+                                    statusesLoaded ? 'bg-emerald-500' : 'bg-emerald-400 animate-pulse'
+                                }`}
+                            />
+                            <span>
+                                {statusesLoaded
+                                    ? `${availableCount} ширхэг бэлэн · Улаанбаатар`
+                                    : 'Шалгагдсан оригинал · Улаанбаатар'}
+                            </span>
                         </div>
 
                         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.05]">
@@ -990,7 +1001,7 @@ export function IpodStorePage() {
                                     const el = document.getElementById('catalog-section');
                                     if (el) el.scrollIntoView({ behavior: 'smooth' });
                                 }}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1d1d1f] hover:bg-neutral-800 transition-all shadow-sm cursor-pointer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1d1d1f] hover:bg-neutral-800 border border-[#1d1d1f] transition-all shadow-sm cursor-pointer"
                             >
                                 <span>Бэлэн загварууд</span>
                                 <span aria-hidden="true">↓</span>
@@ -1006,16 +1017,16 @@ export function IpodStorePage() {
                     </div>
 
                     {/* Seamless Pure-White 6-iPod Family Visual */}
-                    <div className="relative max-w-4xl mx-auto -mt-1 sm:-mt-3">
+                    <div className="relative max-w-[820px] mx-auto -mt-2 sm:-mt-4 pointer-events-none">
                         <img
                             src="/ipods/ipod-mongolia-hero.webp"
                             alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
-                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none"
+                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none pointer-events-none"
                         />
                     </div>
 
                     {/* Compact Slim Icon Trust Strip */}
-                    <div className="mt-2 pt-4 border-t border-[#ececf0] flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2.5 text-xs text-[#424245]">
+                    <div className="mt-1 pt-3 border-t border-[#ececf0] flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2.5 text-xs text-[#424245]">
                         <div className="inline-flex items-center gap-2">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-[#1d1d1f] shrink-0">
                                 <path d="M12 22v-5" />
@@ -1055,7 +1066,7 @@ export function IpodStorePage() {
             </section>
 
             {/* Main Catalog Section */}
-            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-6">
+            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-7 space-y-6">
                 {/* Filter, Search & Sort Bar */}
                 <div className="space-y-3">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
