@@ -40,6 +40,28 @@ function RouteEffects() {
             document.title = ROUTE_TITLES[normalized] || 'Chuka — iPod Mongolia & Endurance';
         }
 
+        const origin = window.location.origin;
+        let canonicalPath = normalized;
+        if (ipodOnly) {
+            canonicalPath =
+                normalized === '/ipod' || normalized === '/mod' || normalized === '/modding'
+                    ? '/ipod'
+                    : '/';
+        } else if (
+            normalized === '/ipodmongolia' ||
+            normalized === '/ipod-shop' ||
+            normalized === '/shop' ||
+            normalized === '/store'
+        ) {
+            canonicalPath = '/ipod-mongolia';
+        } else if (normalized === '/mod' || normalized === '/modding') {
+            canonicalPath = '/ipod';
+        }
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) {
+            canonicalEl.setAttribute('href', `${origin}${canonicalPath}`);
+        }
+
         if (hash) {
             const target = document.getElementById(hash.slice(1));
             if (target) {
