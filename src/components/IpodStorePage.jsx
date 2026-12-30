@@ -986,6 +986,25 @@ export function IpodStorePage() {
                         transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
                         className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3"
                     >
+                        <div
+                            aria-hidden="true"
+                            className="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-b from-white to-[#f2f2f7] border border-[#e5e5ea] shadow-[0_4px_12px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)] mx-auto"
+                        >
+                            <svg
+                                width="16"
+                                height="22"
+                                viewBox="0 0 18 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="text-[#1d1d1f]"
+                            >
+                                <rect x="2" y="1.5" width="14" height="21" rx="2.75" stroke="currentColor" strokeWidth="1.6" />
+                                <rect x="4.5" y="4" width="9" height="6.2" rx="1" stroke="currentColor" strokeWidth="1.35" />
+                                <circle cx="9" cy="16.2" r="4.3" stroke="currentColor" strokeWidth="1.35" />
+                                <circle cx="9" cy="16.2" r="1.45" stroke="currentColor" strokeWidth="1.25" />
+                            </svg>
+                        </div>
+
                         <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.2] pb-1 -mb-1">
                             iPod Mongolia
                         </h1>
