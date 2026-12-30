@@ -445,8 +445,8 @@ export function IpodDemoPage() {
 
             {/* Side-by-Side Real-Scale 4-Generation Comparison Shelf */}
             <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
-                <div className="bg-white rounded-3xl border border-[#e5e5ea] p-6 sm:p-10 shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
-                    <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+                <div className="bg-white rounded-3xl border border-[#e5e5ea] p-4 sm:p-10 shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
+                    <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10 space-y-2">
                         <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#6e6e73] block">
                             Real Scale Lineup
                         </span>
@@ -458,7 +458,7 @@ export function IpodDemoPage() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 items-end">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8 items-end">
                         {SHELF_LINEUP.map((item) => {
                             const isSelected = model === item.id;
                             return (
@@ -466,7 +466,7 @@ export function IpodDemoPage() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => selectShelfModel(item.id)}
-                                    className={`group flex flex-col items-center p-4 rounded-2xl border transition-all cursor-pointer ${
+                                    className={`group flex flex-col items-center p-2.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
                                         isSelected
                                             ? 'bg-[#f5f5f7] border-[#0071e3]/40 shadow-[0_6px_20px_-6px_rgba(0,113,227,0.18)]'
                                             : 'bg-transparent border-transparent hover:bg-[#fafafa] hover:border-[#e5e5ea] hover:-translate-y-1'

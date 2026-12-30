@@ -477,7 +477,11 @@ export function InteractiveIpodDevice({
     const visibleItems = screenConfig.items.slice(windowStart, windowStart + maxVisibleRows);
     const progressPct = Math.min(100, Math.max(2, (elapsedSec / activeTrack.durationSec) * 100));
 
-    // Render pixel-accurate 1-bit Monochrome bitmap OS onto 160x128 (4G/3G) or 138x110 (Mini) canvas
+    const monoCanvasW = isMini ? 138 : 160;
+    const monoCanvasH = isMini ? 110 : 128;
+    const pxScale = 3;
+
+    // Render pixel-accurate 1-bit Monochrome bitmap OS onto 3x supersampled LCD canvas
     useEffect(() => {
         if (isClassicColor) return;
         const canvas = monoCanvasRef.current;
@@ -485,23 +489,29 @@ export function InteractiveIpodDevice({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.imageSmoothingEnabled = false;
-        drawMonochromeIpodScreen(ctx, canvas.width, canvas.height, {
-            title: screenConfig.title,
-            screenId: currentView.screen,
-            items: visibleItems,
-            totalItems: screenConfig.items.length,
-            selectedIdx: activeListIdx,
-            windowStart,
-            playing,
-            backlightOn,
-            shuffleOn,
-            activeTrack,
-            trackIdx,
-            totalTracks: SIM_TRACKS.length,
-            elapsedSec,
-            durationSec: activeTrack.durationSec,
-            formatTimeFn: formatTime,
-        });
+        drawMonochromeIpodScreen(
+            ctx,
+            monoCanvasW,
+            monoCanvasH,
+            {
+                title: screenConfig.title,
+                screenId: currentView.screen,
+                items: visibleItems,
+                totalItems: screenConfig.items.length,
+                selectedIdx: activeListIdx,
+                windowStart,
+                playing,
+                backlightOn,
+                shuffleOn,
+                activeTrack,
+                trackIdx,
+                totalTracks: SIM_TRACKS.length,
+                elapsedSec,
+                durationSec: activeTrack.durationSec,
+                formatTimeFn: formatTime,
+            },
+            pxScale
+        );
     });
 
     // Canonical base sizes scaled smoothly so typography & sprites stay sharp at every size
@@ -583,9 +593,6 @@ export function InteractiveIpodDevice({
                             ? 'inset 0 1px 3px rgba(255,255,255,0.9), inset 0 -2px 5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.12)'
                             : 'inset 0 1px 2px rgba(255,255,255,0.12), inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45)',
                 };
-
-    const monoCanvasW = isMini ? 138 : 160;
-    const monoCanvasH = isMini ? 110 : 128;
 
     // Classic 6G split-screen right showcase data
     const selectedMenuLabel =
@@ -868,13 +875,13 @@ export function InteractiveIpodDevice({
                             </div>
                         ) : (
                             /* =================================================
-                               AUTHENTIC 1-BIT MONOCHROME 160x128 / 138x110 CANVAS
+                               AUTHENTIC 1-BIT MONOCHROME 160x128 / 138x110 CANVAS (3x SUPERSAMPLED)
                                ================================================= */
                             <div className="relative w-full h-full">
                                 <canvas
                                     ref={monoCanvasRef}
-                                    width={monoCanvasW}
-                                    height={monoCanvasH}
+                                    width={monoCanvasW * pxScale}
+                                    height={monoCanvasH * pxScale}
                                     className="w-full h-full block"
                                     style={{ imageRendering: 'pixelated' }}
                                 />
@@ -913,19 +920,6 @@ export function InteractiveIpodDevice({
                                     </div>
                                 )}
                             </div>
-                        )}
-
-                        {/* True 1:1 Pixel LCD Subpixel Grid Overlay on Monochrome Canvas */}
-                        {!isClassicColor && (
-                            <div
-                                aria-hidden="true"
-                                className="absolute inset-0 pointer-events-none"
-                                style={{
-                                    backgroundSize: `${100 / monoCanvasW}% ${100 / monoCanvasH}%`,
-                                    backgroundImage:
-                                        'linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px)',
-                                }}
-                            />
                         )}
 
                         {/* Diagonal Glass Specular Reflection */}
