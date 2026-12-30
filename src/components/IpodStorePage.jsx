@@ -2157,10 +2157,15 @@ export function IpodStorePage() {
                             model={workshopSimModel}
                             miniColor={workshopMiniColor}
                             size="compact"
+                            flat
                             initialScreen="menu"
+                            onChassisClick={() => {
+                                const order = IPOD_MODELS.map((m) => m.id);
+                                setWorkshopSimModel((curr) => order[(order.indexOf(curr) + 1) % order.length]);
+                            }}
                         />
                         <span className="mt-2.5 text-[10px] font-mono text-neutral-400 text-center">
-                            MENU / Select эсвэл цагиргийг тойруулан дарж туршина уу
+                            Их бие дээр дарж загвар солих · MENU / Select эсвэл цагиргийг гүйлгэж туршина уу
                         </span>
                     </div>
                 </section>

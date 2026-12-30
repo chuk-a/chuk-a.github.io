@@ -389,14 +389,16 @@ export function IpodDannyPage() {
                         <div className="w-full max-w-sm bg-neutral-900/80 md:bg-neutral-900/40 md:backdrop-blur-xl border border-white/5 rounded-3xl px-6 pt-12 pb-7 flex flex-col items-center shadow-2xl relative">
                             <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2 select-none">
                                 <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => setPreviewFlat((prev) => !prev)}
-                                        className="bg-white/5 hover:bg-white/10 text-[9px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
-                                        title="Харах өнцөг солих"
-                                    >
-                                        {previewFlat ? '3D харах' : 'Эгц харах'}
-                                    </button>
+                                    {previewModel === 'classic' && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewFlat((prev) => !prev)}
+                                            className="bg-white/5 hover:bg-white/10 text-[9px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
+                                            title="Харах өнцөг солих"
+                                        >
+                                            {previewFlat ? '3D харах' : 'Эгц харах'}
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => setPreviewClicker((c) => !c)}
@@ -446,6 +448,10 @@ export function IpodDannyPage() {
                                 initialScreen="nowPlaying"
                                 clickerEnabled={previewClicker}
                                 onToggleClicker={() => setPreviewClicker((c) => !c)}
+                                onChassisClick={() => {
+                                    const order = IPOD_MODELS.map((m) => m.id);
+                                    setPreviewModel((curr) => order[(order.indexOf(curr) + 1) % order.length]);
+                                }}
                             />
 
                             {previewModel === 'mini' && (

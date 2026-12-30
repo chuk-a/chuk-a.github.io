@@ -55,12 +55,17 @@ export function IpodDemoPage() {
     const [miniColor, setMiniColor] = useState('blue');
     const [faceplateColor, setFaceplateColor] = useState('black');
     const [clickwheelColor, setClickwheelColor] = useState('black');
-    const [flat, setFlat] = useState(false);
+    const [flat, setFlat] = useState(true);
     const [clickerEnabled, setClickerEnabled] = useState(true);
 
     const activeMeta = IPOD_MODELS.find((m) => m.id === model) || IPOD_MODELS[0];
     const story = MODEL_STORY[model] || MODEL_STORY.classic;
     const storePath = isIpodDedicatedSite() ? '/' : '/ipod-mongolia';
+
+    const cycleModel = () => {
+        const order = IPOD_MODELS.map((m) => m.id);
+        setModel((curr) => order[(order.indexOf(curr) + 1) % order.length]);
+    };
 
     return (
         <div
@@ -72,9 +77,9 @@ export function IpodDemoPage() {
                 backgroundAttachment: 'fixed',
             }}
         >
-            <div className="max-w-6xl mx-auto px-4 pt-8">
+            <div className="max-w-6xl mx-auto px-4 pt-5">
                 {/* Top Navigation */}
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
                     <Link
                         to={storePath}
                         className="inline-flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-sm font-mono tracking-wide"
@@ -105,24 +110,24 @@ export function IpodDemoPage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}
-                    className="text-center max-w-2xl mx-auto mb-10 space-y-2.5"
+                    className="text-center max-w-2xl mx-auto mb-5 space-y-1.5"
                 >
                     <span className="text-[11px] font-mono tracking-[0.24em] text-indigo-400 uppercase block">
                         Interactive iPod Simulator
                     </span>
-                    <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent">
+                    <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent">
                         iPod Загваруудыг Туршиж Үзэх
                     </h1>
-                    <p className="text-sm text-neutral-400 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
                         <strong className="text-white">Classic</strong>,{' '}
                         <strong className="text-white">4th Gen</strong>,{' '}
                         <strong className="text-white">3rd Gen (гэрэлтдэг товчтой)</strong> болон{' '}
-                        <strong className="text-white">iPod Mini</strong>-гийн хэмжээ, дэлгэц, Click Wheel удирдлагыг шууд гартаа барьж байгаа мэт туршаад үзээрэй.
+                        <strong className="text-white">iPod Mini</strong> — их бие эсвэл доорх товч дээр дарж загвараа солиод туршаарай.
                     </p>
                 </motion.div>
 
                 {/* Generation Selector Bar */}
-                <div className="flex flex-wrap justify-center gap-2.5 mb-10">
+                <div className="flex flex-wrap justify-center gap-2 mb-6">
                     {IPOD_MODELS.map((m) => {
                         const isActive = model === m.id;
                         return (
@@ -147,16 +152,18 @@ export function IpodDemoPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     {/* Interactive Hardware Column */}
                     <div className="lg:col-span-6 flex flex-col items-center">
-                        <div className="w-full max-w-md bg-neutral-900/75 border border-white/10 rounded-3xl px-6 pt-14 pb-7 flex flex-col items-center shadow-2xl relative">
+                        <div className="w-full max-w-md bg-neutral-900/75 border border-white/10 rounded-3xl px-6 pt-12 pb-6 flex flex-col items-center shadow-2xl relative">
                             <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => setFlat((prev) => !prev)}
-                                        className="bg-white/5 hover:bg-white/10 text-[10px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
-                                    >
-                                        {flat ? '3D харах' : 'Эгц харах'}
-                                    </button>
+                                    {model === 'classic' && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setFlat((prev) => !prev)}
+                                            className="bg-white/5 hover:bg-white/10 text-[10px] font-mono px-2.5 py-1 rounded-full border border-white/10 text-neutral-300 transition-colors cursor-pointer"
+                                        >
+                                            {flat ? '3D харах' : 'Эгц харах'}
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => setClickerEnabled((c) => !c)}
@@ -175,7 +182,6 @@ export function IpodDemoPage() {
                             </div>
 
                             <InteractiveIpodDevice
-                                key={model}
                                 model={model}
                                 miniColor={miniColor}
                                 faceplateColor={faceplateColor}
@@ -184,6 +190,7 @@ export function IpodDemoPage() {
                                 initialScreen="menu"
                                 clickerEnabled={clickerEnabled}
                                 onToggleClicker={() => setClickerEnabled((c) => !c)}
+                                onChassisClick={cycleModel}
                             />
 
                             {/* Finish Swatches for Classic / Mini */}
