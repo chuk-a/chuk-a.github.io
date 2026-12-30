@@ -579,7 +579,6 @@ export function IpodStorePage() {
     // Live Google Sheets inventory status & price override
     const [liveStatuses, setLiveStatuses] = useState({});
     const [livePrices, setLivePrices] = useState({});
-    const [statusesLoaded, setStatusesLoaded] = useState(false);
     const [orderSnapshot, setOrderSnapshot] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -603,8 +602,6 @@ export function IpodStorePage() {
             }
         } catch (err) {
             console.warn('Could not load live Sheet statuses/prices, using defaults:', err);
-        } finally {
-            setStatusesLoaded(true);
         }
     }, []);
 
@@ -709,13 +706,6 @@ export function IpodStorePage() {
             window.removeEventListener('keydown', handleKeyDown);
         };
     }, [activeProduct]);
-
-    const availableCount = useMemo(
-        () => products.filter((p) => p.stockStatus === 'available').length,
-        [products]
-    );
-
-
 
     const categories = useMemo(() => {
         const pool = onlyAvailable
@@ -988,7 +978,7 @@ export function IpodStorePage() {
                     }}
                 />
 
-                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-6 sm:pb-5">
+                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 sm:pt-8 sm:pb-5">
                     {/* Centered Header Block */}
                     <motion.div
                         initial={{ opacity: 0, y: 12 }}
@@ -996,26 +986,6 @@ export function IpodStorePage() {
                         transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
                         className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3"
                     >
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#e5e5ea] text-xs font-medium text-[#424245] shadow-[0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,1)]">
-                            <span className="relative flex h-2 w-2">
-                                <span
-                                    className={`absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 ${
-                                        statusesLoaded ? '' : 'animate-ping'
-                                    }`}
-                                />
-                                <span
-                                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                                        statusesLoaded ? 'bg-emerald-500' : 'bg-emerald-400'
-                                    }`}
-                                />
-                            </span>
-                            <span>
-                                {statusesLoaded
-                                    ? `${availableCount} ширхэг бэлэн · Улаанбаатар`
-                                    : 'Шалгагдсан оригинал · Улаанбаатар'}
-                            </span>
-                        </div>
-
                         <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.2] pb-1 -mb-1">
                             iPod Mongolia
                         </h1>
