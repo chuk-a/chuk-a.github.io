@@ -962,72 +962,66 @@ export function IpodStorePage() {
                 </div>
             </header>
 
-            {/* Compact Editorial Boutique Hero */}
-            <section className="bg-white border-b border-[#e5e5ea] relative overflow-hidden">
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        backgroundImage:
-                            'radial-gradient(circle at 80% 20%, rgba(0, 113, 227, 0.05) 0%, transparent 55%)',
-                    }}
-                />
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-6 sm:pt-8 sm:pb-8 relative">
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
-                        {/* Left: Headline & Actions */}
-                        <div className="md:col-span-5 space-y-4 text-left">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-xs font-medium text-[#424245]">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                                <span>{availableCount} ширхэг бэлэн · Улаанбаатар</span>
-                            </div>
-
-                            <div className="space-y-2">
-                                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.08]">
-                                    iPod Mongolia
-                                </h1>
-                                <p className="text-sm sm:text-base text-[#6e6e73] max-w-md leading-relaxed">
-                                    Ажиллагаа шалгагдсан оригинал{' '}
-                                    <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
-                                    <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
-                                    <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд болон SD карт, батарей солих Custom Modding.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const el = document.getElementById('catalog-section');
-                                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1d1d1f] hover:bg-neutral-800 transition-all shadow-sm cursor-pointer"
-                                >
-                                    <span>Бэлэн загварууд</span>
-                                    <span aria-hidden="true">↓</span>
-                                </button>
-                                <Link
-                                    to="/ipod"
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] transition-all"
-                                >
-                                    <span>Custom Modding</span>
-                                    <span aria-hidden="true">→</span>
-                                </Link>
-                            </div>
+            {/* Unified Seamless Apple-Style Hero */}
+            <section className="bg-white border-b border-[#e5e5ea] overflow-hidden">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-6 sm:pt-10 sm:pb-8">
+                    {/* Centered Header Block */}
+                    <div className="relative z-10 text-center max-w-2xl mx-auto space-y-3.5">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-xs font-medium text-[#424245]">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span>{availableCount} ширхэг бэлэн · Улаанбаатар</span>
                         </div>
 
-                        {/* Right: iPod Family Studio Hero Visual */}
-                        <div className="md:col-span-7">
-                            <div className="rounded-3xl overflow-hidden bg-[#f5f5f7] border border-[#e5e5ea]">
-                                <img
-                                    src="/ipods/ipod-mongolia-hero.webp"
-                                    alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
-                                    className="w-full aspect-[16/9] object-cover block"
-                                />
-                            </div>
+                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.05]">
+                            iPod Mongolia
+                        </h1>
+
+                        <p className="text-sm sm:text-base text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
+                            Ажиллагаа шалгагдсан оригинал{' '}
+                            <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
+                            <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
+                            <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд болон SD карт, батарей солих Custom Modding.
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const el = document.getElementById('catalog-section');
+                                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                }}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1d1d1f] hover:bg-neutral-800 transition-all shadow-sm cursor-pointer"
+                            >
+                                <span>Бэлэн загварууд</span>
+                                <span aria-hidden="true">↓</span>
+                            </button>
+                            <Link
+                                to="/ipod"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] transition-all"
+                            >
+                                <span>Custom Modding</span>
+                                <span aria-hidden="true">→</span>
+                            </Link>
                         </div>
                     </div>
 
+                    {/* Seamless Blended 6-iPod Family Visual */}
+                    <div className="relative max-w-4xl mx-auto -mt-2 sm:-mt-4">
+                        <img
+                            src="/ipods/ipod-mongolia-hero.webp"
+                            alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
+                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none"
+                            style={{
+                                WebkitMaskImage:
+                                    'radial-gradient(ellipse 84% 84% at 50% 52%, #000 66%, transparent 100%)',
+                                maskImage:
+                                    'radial-gradient(ellipse 84% 84% at 50% 52%, #000 66%, transparent 100%)',
+                            }}
+                        />
+                    </div>
+
                     {/* Compact Slim Icon Trust Strip */}
-                    <div className="mt-6 pt-4 border-t border-[#ececf0] flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs text-[#424245]">
+                    <div className="mt-2 pt-4 border-t border-[#ececf0] flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2.5 text-xs text-[#424245]">
                         <div className="inline-flex items-center gap-2">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-[#1d1d1f] shrink-0">
                                 <path d="M12 22v-5" />
