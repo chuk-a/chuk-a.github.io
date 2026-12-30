@@ -2098,21 +2098,21 @@ export function IpodStorePage() {
                                                 </a>
                                                 <a
                                                     href="mailto:order@ipodmongolia.store"
-                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                    className="sm:col-span-2 px-3 py-2.5 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5"
                                                 >
-                                                    <div className="text-[10px] text-[#6e6e73]">Захиалга</div>
-                                                    <div className="font-semibold text-[#1d1d1f] mt-0.5 truncate">
+                                                    <span className="text-[10px] text-[#6e6e73]">Захиалга</span>
+                                                    <span className="font-semibold text-[#1d1d1f] break-all">
                                                         order@ipodmongolia.store
-                                                    </div>
+                                                    </span>
                                                 </a>
                                                 <a
                                                     href="mailto:info@ipodmongolia.store"
-                                                    className="p-3 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors"
+                                                    className="sm:col-span-2 px-3 py-2.5 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] border border-[#e5e5ea] transition-colors flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5"
                                                 >
-                                                    <div className="text-[10px] text-[#6e6e73]">Лавлах</div>
-                                                    <div className="font-semibold text-[#1d1d1f] mt-0.5 truncate">
+                                                    <span className="text-[10px] text-[#6e6e73]">Лавлах</span>
+                                                    <span className="font-semibold text-[#1d1d1f] break-all">
                                                         info@ipodmongolia.store
-                                                    </div>
+                                                    </span>
                                                 </a>
                                             </div>
                                         </div>
