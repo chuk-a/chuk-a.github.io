@@ -180,30 +180,30 @@ export function IpodDemoPage() {
 
             {/* Clean White Hero & Studio Stage */}
             <section className="bg-white border-b border-[#e5e5ea]">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8">
                     {/* Compact Page Title */}
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.38 }}
-                        className="text-center max-w-2xl mx-auto mb-6 space-y-2"
+                        className="text-center max-w-2xl mx-auto mb-4 space-y-1.5"
                     >
-                        <span className="inline-block px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-[10px] font-mono tracking-[0.2em] text-[#6e6e73] uppercase">
+                        <span className="inline-block px-3 py-0.5 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-[10px] font-mono tracking-[0.2em] text-[#6e6e73] uppercase">
                             Interactive iPod Simulator
                         </span>
-                        <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.03em] text-[#1d1d1f] leading-[1.15]">
+                        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#1d1d1f] leading-[1.15]">
                             iPod Загваруудыг Туршиж Үзэх
                         </h1>
                         <p className="text-xs sm:text-sm text-[#6e6e73] leading-relaxed">
                             <strong className="text-[#1d1d1f]">Classic</strong>,{' '}
                             <strong className="text-[#1d1d1f]">4th Gen</strong>,{' '}
-                            <strong className="text-[#1d1d1f]">3rd Gen (4 мэдрэгч товчтой)</strong> болон{' '}
-                            <strong className="text-[#1d1d1f]">iPod Mini</strong> — их бие дээр нь дарах эсвэл доороос сонгоод бодитоор удирдаарай.
+                            <strong className="text-[#1d1d1f]">3rd Gen</strong> болон{' '}
+                            <strong className="text-[#1d1d1f]">iPod Mini</strong> — их бие эсвэл доороос сонгоод бодитоор удирдаарай.
                         </p>
                     </motion.div>
 
                     {/* Generation Selector Bar */}
-                    <div className="flex flex-wrap justify-center gap-2 mb-7">
+                    <div className="flex flex-wrap justify-center gap-2 mb-5">
                         {IPOD_MODELS.map((m) => {
                             const isActive = model === m.id;
                             return (

@@ -42,11 +42,11 @@ export const IPOD_MODELS = [
 ];
 
 export const MINI_COLORS = [
-    { id: 'blue', label: 'Blue', hex: '#5f9ac1', ring: '#427ba1', legend: '#2b6791' },
-    { id: 'silver', label: 'Silver', hex: '#d3d6d8', ring: '#b0b5b8', legend: '#6d7378' },
-    { id: 'pink', label: 'Pink', hex: '#de87ab', ring: '#bc6589', legend: '#a1486e' },
-    { id: 'green', label: 'Green', hex: '#8dbd65', ring: '#6d9b46', legend: '#4d7c29' },
-    { id: 'gold', label: 'Gold', hex: '#d4be86', ring: '#b29a60', legend: '#7f6932' },
+    { id: 'silver', label: 'Silver', hex: '#d4d8d9', ring: '#aeb4b6', legend: '#8c9395' },
+    { id: 'blue', label: 'Blue', hex: '#4ea8d6', ring: '#3489b8', legend: '#2b88ba' },
+    { id: 'pink', label: 'Pink', hex: '#ee659f', ring: '#cd4881', legend: '#dc4585' },
+    { id: 'green', label: 'Green', hex: '#94c747', ring: '#73a42c', legend: '#699e20' },
+    { id: 'gold', label: 'Gold', hex: '#d8c286', ring: '#b39a5d', legend: '#8a7338' },
 ];
 
 export const SIM_TRACKS = [
