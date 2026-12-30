@@ -37,9 +37,7 @@ const OTHER_PARTS = [
     { id: 'headphone_jack', name: 'Чихэвч болон lock button солих', description: 'Чихэвчний оролт (headphone jack) болон Hold (lock) товчлуурын угсралт солих.', price: 30000, category: 'parts' },
     { id: 'case', name: 'Тунгалаг кэйс (Clear Case)', description: 'Тунгалаг хамгаалалтын гэр (кэйс). iPod-ыг зурагдахаас хамгаална.', price: 20000, category: 'parts', image: '/clear-case.jpg' },
     { id: 'adapter', name: 'SD card adapter', description: 'SD картны адаптер (олон картны үүр бүхий адаптер).', price: 60000, category: 'parts' },
-    { id: 'bypass', name: '128GB хязгаарлалт давах (Bypass Limit)', description: 'iPod Classic 6 дахь үеийн (6th gen) хувьд 128GB-аас дээш багтаамжтай карт (256GB эсвэл 512GB) ашиглах үед 128GB-ийн хязгаарлалтыг тойрч гарах систем суулгах.', price: 20000, category: 'parts' },
-    { id: 'shipping', name: 'Улс хоорондын тээвэр (International Shipping)', description: 'Улс хоорондын ачаа тээвэр, карго болон холбогдох үйлчилгээ.', price: 20000, category: 'service', isRequired: true },
-    { id: 'labor', name: 'Ажлын хөлс (Labor)', description: 'iPod угсралт, оношилгоо, цэвэрлэгээ болон эд анги солих үйлчилгээ.', price: 60000, category: 'service', isRequired: true }
+    { id: 'bypass', name: '128GB хязгаарлалт давах (Bypass Limit)', description: 'iPod Classic 6 дахь үеийн (6th gen) хувьд 128GB-аас дээш багтаамжтай карт (256GB эсвэл 512GB) ашиглах үед 128GB-ийн хязгаарлалтыг тойрч гарах систем суулгах.', price: 20000, category: 'parts' }
 ];
 
 const CUSTOM_BUILDS = [
@@ -81,9 +79,7 @@ export function IpodDannyPage() {
         headphone_jack: false,
         case: false,
         adapter: false,
-        bypass: false,
-        shipping: true,
-        labor: true
+        bypass: false
     });
 
     const [batteryOption, setBatteryOption] = useState('none');
@@ -101,7 +97,7 @@ export function IpodDannyPage() {
 
     // State for submit
     const [status, setStatus] = useState('idle'); // idle, loading, success, error
-    const [totalPrice, setTotalPrice] = useState(300000);
+    const [totalPrice, setTotalPrice] = useState(0);
     const [agreeWarranty, setAgreeWarranty] = useState(false);
     const [showWarrantyModal, setShowWarrantyModal] = useState(false);
 
@@ -153,8 +149,6 @@ export function IpodDannyPage() {
         if (selectedParts.case) total += 20000;
         if (selectedParts.adapter) total += 60000;
         if (selectedParts.bypass) total += 20000;
-        if (selectedParts.shipping) total += getShippingPrice();
-        if (selectedParts.labor) total += getLaborPrice();
         
         // Battery option
         const selectedBattery = BATTERY_OPTIONS.find(b => b.id === batteryOption);
@@ -172,7 +166,6 @@ export function IpodDannyPage() {
     }, [selectedParts, batteryOption, backplateOption, storageOption]);
 
     const handlePartToggle = (id) => {
-        if (id === 'shipping' || id === 'labor') return;
         if (id === 'adapter' && storageOption !== 'none') return;
         if (id === 'bypass' && (storageOption === 'sd_256' || storageOption === 'sd_512')) return;
         setSelectedParts(prev => ({
@@ -215,16 +208,18 @@ export function IpodDannyPage() {
         if (backplate && backplate.price > 0) selectedList.push(`- ${backplate.name} (${backplate.price.toLocaleString()} ₮)`);
         
         if (selectedParts.case) selectedList.push(`- Тунгалаг кэйс (20,000 ₮)`);
-        if (selectedParts.shipping) selectedList.push(`- Улс хоорондын тээвэр (${getShippingPrice().toLocaleString()} ₮)`);
-        if (selectedParts.labor) selectedList.push(`- Ажлын хөлс (${getLaborPrice().toLocaleString()} ₮)`);
         
-        return selectedList.join('\n');
+        return selectedList.join('\n') || 'Сонгосон эд анги байхгүй';
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!name.trim() || !phone.trim()) {
             alert('Нэр болон Утасны дугаараа оруулна уу.');
+            return;
+        }
+        if (totalPrice <= 0 && !notes.trim()) {
+            alert('Ямар нэгэн эд анги эсвэл тайлбар оруулна уу.');
             return;
         }
 
@@ -295,52 +290,6 @@ export function IpodDannyPage() {
     const getBackplateName = () => {
         const selected = BACKPLATE_OPTIONS.find(b => b.id === backplateOption);
         return selected ? selected.name : 'Үндсэн арын гэр';
-    };
-
-    const getLaborPrice = () => {
-        let upgradesCount = 0;
-        if (batteryOption !== 'none') upgradesCount++;
-        if (storageOption !== 'none') upgradesCount++;
-        if (selectedParts.faceplate) upgradesCount++;
-        if (selectedParts.clickwheel) upgradesCount++;
-        if (selectedParts.headphone_jack) upgradesCount++;
-        if (backplateOption !== 'none') upgradesCount++;
-        if (selectedParts.lcd) upgradesCount++;
-
-        if (upgradesCount <= 2) return 30000;
-        if (upgradesCount >= 5) return 90000;
-        return 60000;
-    };
-
-    const getShippingPrice = () => {
-        const hasBattery = batteryOption !== 'none';
-        const hasStorage = storageOption !== 'none';
-        const hasBackplate = backplateOption !== 'none';
-        const hasLcd = selectedParts.lcd;
-        const hasFaceplate = selectedParts.faceplate;
-        const hasCenter = selectedParts.center;
-        const hasClickwheel = selectedParts.clickwheel;
-        const hasHeadphoneJack = selectedParts.headphone_jack;
-        const hasCase = selectedParts.case;
-        const hasAdapter = selectedParts.adapter;
-        const hasBypass = selectedParts.bypass;
-
-        // If only battery is selected (and no other parts/options are selected)
-        if (hasBattery && !hasStorage && !hasBackplate && !hasLcd && !hasFaceplate && !hasCenter && !hasClickwheel && !hasHeadphoneJack && !hasCase && !hasAdapter && !hasBypass) {
-            return 5000;
-        }
-
-        let upgradesCount = 0;
-        if (hasBattery) upgradesCount++;
-        if (hasStorage) upgradesCount++;
-        if (hasFaceplate) upgradesCount++;
-        if (hasClickwheel) upgradesCount++;
-        if (hasHeadphoneJack) upgradesCount++;
-        if (hasBackplate) upgradesCount++;
-        if (hasLcd) upgradesCount++;
-
-        if (upgradesCount <= 2) return 10000;
-        return 20000;
     };
 
     return (
@@ -963,47 +912,6 @@ export function IpodDannyPage() {
                                                         </div>
                                                     </div>
                                                 ))}
-                                            </div>
-
-                                            {/* Category 6: Service Fees (Required) */}
-                                            <div className="space-y-4 border-t border-white/5 pt-6">
-                                                <h4 className="text-xs font-mono uppercase text-neutral-500 tracking-wider">1.6 Үйлчилгээний хураамж (Required Services)</h4>
-                                                
-                                                <div className="space-y-3">
-                                                    {OTHER_PARTS.filter(p => p.isRequired).map((part) => (
-                                                        <div 
-                                                            key={part.id}
-                                                            className="p-4 rounded-2xl border bg-neutral-950/40 border-white/5 opacity-80 cursor-default flex flex-col md:flex-row md:items-center justify-between gap-4 select-none"
-                                                        >
-                                                            <div className="flex items-start gap-4">
-                                                                <div className="w-5 h-5 rounded-md bg-indigo-600/50 border border-indigo-500/50 text-white flex items-center justify-center mt-1 shrink-0">
-                                                                    <span className="text-[10px]">✓</span>
-                                                                </div>
-                                                                <div>
-                                                                    <h4 className="font-bold text-sm text-neutral-400">{part.name}</h4>
-                                                                    <p className="text-xs text-neutral-500 mt-1 max-w-md leading-relaxed">
-                                                                        {part.description}
-                                                                        {part.id === 'labor' && (
-                                                                            <span className="block text-indigo-400 mt-1 font-mono text-[10px]">
-                                                                                * Сонгосон ажлууд дээр үндэслэн автоматаар бодов.
-                                                                            </span>
-                                                                        )}
-                                                                        {part.id === 'shipping' && (
-                                                                            <span className="block text-indigo-400 mt-1 font-mono text-[10px]">
-                                                                                * Сонгосон ажлууд дээр үндэслэн автоматаар бодов.
-                                                                            </span>
-                                                                        )}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                            <div className="text-right shrink-0">
-                                                                <span className="text-sm font-semibold text-indigo-400/75 font-mono">
-                                                                    +{((part.id === 'labor' ? getLaborPrice() : part.id === 'shipping' ? getShippingPrice() : part.price)).toLocaleString()} ₮
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
