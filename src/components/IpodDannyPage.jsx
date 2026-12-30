@@ -1077,11 +1077,11 @@ export function IpodDannyPage() {
                                             <h4 className="text-xs font-mono uppercase text-indigo-400 mb-2">Холбоо барих мэдээлэл:</h4>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <a
-                                                    href="tel:99029760"
+                                                    href="tel:60421111"
                                                     className="p-4 bg-neutral-950/40 hover:bg-neutral-900/60 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all flex flex-col justify-between group"
                                                 >
                                                     <span className="text-[10px] font-mono text-neutral-500 group-hover:text-indigo-400 transition-colors">Утасны дугаар</span>
-                                                    <span className="text-base font-bold text-white mt-1">99029760</span>
+                                                    <span className="text-base font-bold text-white mt-1">60421111</span>
                                                 </a>
                                                 <a 
                                                     href="https://facebook.com/iPodMongolia" 
