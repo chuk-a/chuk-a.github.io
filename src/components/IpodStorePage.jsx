@@ -917,11 +917,11 @@ export function IpodStorePage() {
             {/* Classic Apple Frosted Silver Header */}
             <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[#d2d2d7]/80">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                         {!isIpodDedicatedSite() && (
                             <Link
                                 to="/"
-                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] transition-colors"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] text-[#1d1d1f] transition-colors shrink-0"
                                 title="Нүүр хуудас руу буцах"
                             >
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -929,12 +929,15 @@ export function IpodStorePage() {
                                 </svg>
                             </Link>
                         )}
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                             <img
                                 src="/ipods/ipod-mongolia-logo-clean.png"
                                 alt="iPod Mongolia"
-                                className="h-9 sm:h-10 w-auto mix-blend-multiply"
+                                className="h-9 sm:h-10 w-auto mix-blend-multiply shrink-0"
                             />
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-tight bg-[#f5f5f7] text-[#6e6e73] border border-[#d2d2d7] whitespace-nowrap">
+                                Store
+                            </span>
                         </div>
                     </div>
 
