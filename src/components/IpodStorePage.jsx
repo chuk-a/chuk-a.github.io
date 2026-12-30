@@ -343,7 +343,7 @@ const IPOD_PRODUCTS = [
         capacity: '4GB',
         color: 'Цэнхэр (Ice Blue)',
         colorHex: '#6c97ab',
-        price: 160000,
+        price: 200000,
         year: '2004',
         dac: 'Wolfson WM8731L DAC',
         tag: 'Collector Icon · Wolfson',
@@ -363,7 +363,7 @@ const IPOD_PRODUCTS = [
         capacity: '4GB',
         color: 'Ягаан (Rose Pink)',
         colorHex: '#b38297',
-        price: 160000,
+        price: 200000,
         year: '2004',
         dac: 'Wolfson WM8731L DAC',
         tag: 'Collector Icon · Wolfson',
@@ -576,8 +576,9 @@ export function IpodStorePage() {
     const [status, setStatus] = useState('idle'); // idle | loading | success | error
     const [copiedKey, setCopiedKey] = useState(null);
 
-    // Live Google Sheets inventory status override
+    // Live Google Sheets inventory status & price override
     const [liveStatuses, setLiveStatuses] = useState({});
+    const [livePrices, setLivePrices] = useState({});
     const [orderSnapshot, setOrderSnapshot] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -585,17 +586,22 @@ export function IpodStorePage() {
         try {
             const res = await fetch(`${SHEETS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
             const data = await res.json();
-            if (data && data.ok && data.statuses && typeof data.statuses === 'object') {
-                setLiveStatuses(data.statuses);
-                setSelectedIds((prev) =>
-                    prev.filter((id) => {
-                        const st = data.statuses[id];
-                        return !st || st === 'available';
-                    })
-                );
+            if (data && data.ok) {
+                if (data.statuses && typeof data.statuses === 'object') {
+                    setLiveStatuses(data.statuses);
+                    setSelectedIds((prev) =>
+                        prev.filter((id) => {
+                            const st = data.statuses[id];
+                            return !st || st === 'available';
+                        })
+                    );
+                }
+                if (data.prices && typeof data.prices === 'object') {
+                    setLivePrices(data.prices);
+                }
             }
         } catch (err) {
-            console.warn('Could not load live Sheet statuses, using defaults:', err);
+            console.warn('Could not load live Sheet statuses/prices, using defaults:', err);
         }
     }, []);
 
@@ -627,6 +633,9 @@ export function IpodStorePage() {
         () =>
             IPOD_PRODUCTS.map((p) => {
                 const remote = liveStatuses[p.id];
+                const remotePrice = Number(livePrices[p.id]);
+                const resolvedPrice =
+                    Number.isFinite(remotePrice) && remotePrice > 0 ? remotePrice : p.price;
                 const stockStatus =
                     remote === 'sold' || remote === 'reserved' || remote === 'available'
                         ? remote
@@ -636,6 +645,7 @@ export function IpodStorePage() {
                 if (stockStatus === 'sold') {
                     return {
                         ...p,
+                        price: resolvedPrice,
                         stockStatus,
                         soldOut: true,
                         reserved: false,
@@ -647,6 +657,7 @@ export function IpodStorePage() {
                 if (stockStatus === 'reserved') {
                     return {
                         ...p,
+                        price: resolvedPrice,
                         stockStatus,
                         soldOut: false,
                         reserved: true,
@@ -656,12 +667,13 @@ export function IpodStorePage() {
                 }
                 return {
                     ...p,
+                    price: resolvedPrice,
                     stockStatus,
                     soldOut: false,
                     reserved: false,
                 };
             }),
-        [liveStatuses]
+        [liveStatuses, livePrices]
     );
 
     useEffect(() => {

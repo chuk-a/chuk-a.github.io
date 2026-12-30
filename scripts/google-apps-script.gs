@@ -46,8 +46,8 @@ const INITIAL_PRODUCTS = [
   ['nano-4-blue-8gb-b', 'iPod Nano 4th Gen', '8GB · Цэнхэр (SN: ...Z3QS)', 200000, 'available', '6U842AMZ3QS'],
   ['nano-4-blue-8gb', 'iPod Nano 4th Gen', '8GB · Цэнхэр (Electric Blue)', 180000, 'sold', '5U847EF03QU'],
   ['nano-4-pink-4gb', 'iPod Nano 4th Gen', '4GB · Ягаан (Magenta Pink)', 170000, 'sold', 'YM83540W37H'],
-  ['mini-1-blue-4gb', 'iPod Mini (1st Gen)', '4GB · Мөсөн Цэнхэр (Ice Blue)', 160000, 'available', ''],
-  ['mini-1-pink-4gb', 'iPod Mini (1st Gen)', '4GB · Ягаан (Pink)', 160000, 'available', 'YM4526LSQKK'],
+  ['mini-1-blue-4gb', 'iPod Mini (1st Gen)', '4GB · Мөсөн Цэнхэр (Ice Blue)', 200000, 'available', 'JQ4334RCQKL'],
+  ['mini-1-pink-4gb', 'iPod Mini (1st Gen)', '4GB · Ягаан (Pink)', 200000, 'available', 'YM4526LSQKK'],
   ['nano-6-pink-8gb', 'iPod Nano 6th Gen', '8GB · Ягаан (Pink)', 300000, 'sold', ''],
   ['nano-6-blue-8gb', 'iPod Nano 6th Gen', '8GB · Цэнхэр (Blue)', 300000, 'available', ''],
   ['nano-2-silver-2gb-b', 'iPod Nano 2nd Gen (#2)', '2GB · Мөнгөлөг (Silver)', 150000, 'available', '7K636FF8VQ5'],
@@ -170,7 +170,7 @@ function seedStoreStatus() {
 }
 
 /**
- * Сайт ачаалах үед бүх iPod-ийн төлөвийг (зөвхөн id -> status) буцаана.
+ * Сайт ачаалах үед бүх iPod-ийн төлөв (id -> status) болон үнийг (id -> price) буцаана.
  */
 function doGet() {
   try {
@@ -182,16 +182,24 @@ function doGet() {
     const lastRow = sheet.getLastRow();
     const lastCol = Math.max(sheet.getLastColumn(), 1);
     const statuses = {};
+    const prices = {};
 
     if (lastRow > 1 && map.id && map.status) {
       const rows = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
       rows.forEach((r) => {
         const id = String(r[map.id - 1] || '').trim();
+        if (!id) return;
         const st = String(r[map.status - 1] || 'available').trim().toLowerCase();
-        if (id) statuses[id] = st;
+        statuses[id] = st;
+        if (map.price) {
+          const parsedPrice = parseNumericTotal_(r[map.price - 1], '');
+          if (typeof parsedPrice === 'number' && !isNaN(parsedPrice) && parsedPrice > 0) {
+            prices[id] = parsedPrice;
+          }
+        }
       });
     }
-    return jsonOutput_({ ok: true, statuses: statuses, updatedAt: new Date().toISOString() });
+    return jsonOutput_({ ok: true, statuses: statuses, prices: prices, updatedAt: new Date().toISOString() });
   } catch (err) {
     return jsonOutput_({ ok: false, error: String(err) });
   }
