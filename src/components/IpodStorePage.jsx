@@ -912,7 +912,7 @@ export function IpodStorePage() {
     return (
         <div
             className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white pb-24"
-            style={{ fontFamily: '"Manrope", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
+            style={{ fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
         >
             {/* Classic Apple Frosted Silver Header */}
             <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[#d2d2d7]/80">
@@ -966,16 +966,46 @@ export function IpodStorePage() {
             </header>
 
             {/* Unified Seamless Apple-Style Hero */}
-            <section className="bg-white border-b border-[#e5e5ea] overflow-hidden">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-7 sm:pb-5">
+            <section className="relative bg-white border-b border-[#e5e5ea] overflow-hidden">
+                {/* Subtle Studio Halo Backdrop */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[340px]"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 68% 58% at 50% 0%, rgba(0, 113, 227, 0.055) 0%, rgba(99, 102, 241, 0.025) 45%, transparent 78%)',
+                    }}
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-8 h-[320px]"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 58% 60% at 50% 58%, rgba(226, 232, 240, 0.45) 0%, rgba(241, 245, 249, 0.2) 48%, transparent 76%)',
+                    }}
+                />
+
+                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-6 sm:pb-5">
                     {/* Centered Header Block */}
-                    <div className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-xs font-medium text-[#424245]">
-                            <span
-                                className={`w-2 h-2 rounded-full ${
-                                    statusesLoaded ? 'bg-emerald-500' : 'bg-emerald-400 animate-pulse'
-                                }`}
-                            />
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                        className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3"
+                    >
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#e5e5ea] text-xs font-medium text-[#424245] shadow-[0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,1)]">
+                            <span className="relative flex h-2 w-2">
+                                <span
+                                    className={`absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 ${
+                                        statusesLoaded ? '' : 'animate-ping'
+                                    }`}
+                                />
+                                <span
+                                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                                        statusesLoaded ? 'bg-emerald-500' : 'bg-emerald-400'
+                                    }`}
+                                />
+                            </span>
                             <span>
                                 {statusesLoaded
                                     ? `${availableCount} ширхэг бэлэн · Улаанбаатар`
@@ -983,11 +1013,14 @@ export function IpodStorePage() {
                             </span>
                         </div>
 
-                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.05]">
+                        <h1
+                            className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.04]"
+                            style={{ fontFamily: '"Space Grotesk", "Plus Jakarta Sans", -apple-system, sans-serif' }}
+                        >
                             iPod Mongolia
                         </h1>
 
-                        <p className="text-sm sm:text-base text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
+                        <p className="text-sm sm:text-[16px] text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
                             Ажиллагаа шалгагдсан оригинал{' '}
                             <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
                             <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
@@ -1001,76 +1034,92 @@ export function IpodStorePage() {
                                     const el = document.getElementById('catalog-section');
                                     if (el) el.scrollIntoView({ behavior: 'smooth' });
                                 }}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1d1d1f] hover:bg-neutral-800 border border-[#1d1d1f] transition-all shadow-sm cursor-pointer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-b from-[#2b2b2f] to-[#111113] hover:from-[#38383d] hover:to-[#18181b] border border-[#1d1d1f] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                             >
                                 <span>Бэлэн загварууд</span>
                                 <span aria-hidden="true">↓</span>
                             </button>
                             <Link
                                 to="/ipod"
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-[#f5f5f7] hover:bg-[#e8e8ed] border border-[#d2d2d7] transition-all"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#f2f2f7] hover:to-[#e8e8ed] border border-[#d2d2d7] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
                             >
                                 <span>Custom Modding</span>
                                 <span aria-hidden="true">→</span>
                             </Link>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Seamless Pure-White 6-iPod Family Visual */}
-                    <div className="relative max-w-[820px] mx-auto -mt-2 sm:-mt-4 pointer-events-none">
+                    <motion.div
+                        initial={{ opacity: 0, y: 16, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.62, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                        className="relative max-w-[790px] mx-auto -mt-2 sm:-mt-5 pointer-events-none"
+                    >
                         <img
                             src="/ipods/ipod-mongolia-hero.webp"
                             alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
-                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none pointer-events-none"
+                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none pointer-events-none mix-blend-multiply"
                         />
-                    </div>
+                    </motion.div>
 
-                    {/* Compact Slim Icon Trust Strip */}
-                    <div className="mt-1 pt-3 border-t border-[#ececf0] flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2.5 text-xs text-[#424245]">
-                        <div className="inline-flex items-center gap-2">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-[#1d1d1f] shrink-0">
-                                <path d="M12 22v-5" />
-                                <path d="M9 8V2" />
-                                <path d="M15 8V2" />
-                                <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
-                            </svg>
-                            <span>
+                    {/* Refined Bento Micro-Pill Trust Strip */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="mt-1 grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#f5f5f7]/80 border border-[#e5e5ea]/90"
+                    >
+                        <div className="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2 rounded-xl bg-white/85 border border-[#e5e5ea]/70 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-xs">
+                            <span className="w-6 h-6 rounded-lg bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-center shrink-0 text-[#1d1d1f]">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 22v-5" />
+                                    <path d="M9 8V2" />
+                                    <path d="M15 8V2" />
+                                    <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+                                </svg>
+                            </span>
+                            <span className="truncate">
                                 <strong className="font-semibold text-[#1d1d1f]">USB кабель дагалдана</strong>{' '}
-                                <span className="text-[#6e6e73]">(3rd Gen-ээс бусад)</span>
+                                <span className="text-[#6e6e73] text-[11px]">(3rd Gen бусад)</span>
                             </span>
                         </div>
 
-                        <div className="inline-flex items-center gap-2">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-[#1d1d1f] shrink-0">
-                                <path d="M9 18V5l12-2v13" />
-                                <circle cx="6" cy="18" r="3" />
-                                <circle cx="18" cy="16" r="3" />
-                            </svg>
-                            <span>
-                                <strong className="font-semibold text-[#1d1d1f]">Дуу хуулах: 100 – 200 ₮</strong>{' '}
-                                <span className="text-[#6e6e73]">(MP3 / Lossless)</span>
+                        <div className="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2 rounded-xl bg-white/85 border border-[#e5e5ea]/70 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-xs">
+                            <span className="w-6 h-6 rounded-lg bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-center shrink-0 text-[#1d1d1f]">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M9 18V5l12-2v13" />
+                                    <circle cx="6" cy="18" r="3" />
+                                    <circle cx="18" cy="16" r="3" />
+                                </svg>
+                            </span>
+                            <span className="truncate">
+                                <strong className="font-semibold text-[#1d1d1f]">Дуу хуулах: 100–200 ₮</strong>{' '}
+                                <span className="text-[#6e6e73] text-[11px]">(MP3 / ALAC)</span>
                             </span>
                         </div>
 
-                        <div className="inline-flex items-center gap-2">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-[#1d1d1f] shrink-0">
-                                <path d="M20 6 9 17l-5-5" />
-                            </svg>
-                            <span>
+                        <div className="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2 rounded-xl bg-white/85 border border-[#e5e5ea]/70 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-xs">
+                            <span className="w-6 h-6 rounded-lg bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-center shrink-0 text-emerald-600">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </span>
+                            <span className="truncate">
                                 <strong className="font-semibold text-[#1d1d1f]">Бодит зураг · Шалгагдсан</strong>{' '}
-                                <span className="text-[#6e6e73]">(Урд, ар бүрэн)</span>
+                                <span className="text-[#6e6e73] text-[11px]">(Урд, ар бүрэн)</span>
                             </span>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
             {/* Main Catalog Section */}
-            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-7 space-y-6">
+            <main id="catalog-section" className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 space-y-6">
                 {/* Filter, Search & Sort Bar */}
                 <div className="space-y-3">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                             {categories.map((cat) => {
                                 const active = activeCategory === cat.id;
                                 return (
@@ -1078,7 +1127,7 @@ export function IpodStorePage() {
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setActiveCategory(cat.id)}
-                                        className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                        className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                                             active
                                                 ? 'bg-[#1d1d1f] text-white shadow-sm'
                                                 : 'bg-white text-[#424245] border border-[#d2d2d7] hover:border-[#86868b] hover:text-[#1d1d1f]'
@@ -1100,7 +1149,7 @@ export function IpodStorePage() {
                                 type="button"
                                 onClick={() => setOnlyAvailable((prev) => !prev)}
                                 aria-pressed={onlyAvailable}
-                                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                                className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border whitespace-nowrap ${
                                     onlyAvailable
                                         ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
                                         : 'bg-white text-[#1d1d1f] border-[#d2d2d7] hover:border-emerald-500'
@@ -1115,8 +1164,8 @@ export function IpodStorePage() {
                             </button>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                            <div className="relative flex-1 sm:w-64">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+                            <div className="relative flex-1 sm:w-48 xl:w-56">
                                 <svg
                                     width="14"
                                     height="14"
