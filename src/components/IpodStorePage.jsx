@@ -1005,18 +1005,12 @@ export function IpodStorePage() {
                         </div>
                     </div>
 
-                    {/* Seamless Blended 6-iPod Family Visual */}
-                    <div className="relative max-w-4xl mx-auto -mt-2 sm:-mt-4">
+                    {/* Seamless Pure-White 6-iPod Family Visual */}
+                    <div className="relative max-w-4xl mx-auto -mt-1 sm:-mt-3">
                         <img
                             src="/ipods/ipod-mongolia-hero.webp"
                             alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
                             className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none"
-                            style={{
-                                WebkitMaskImage:
-                                    'radial-gradient(ellipse 84% 84% at 50% 52%, #000 66%, transparent 100%)',
-                                maskImage:
-                                    'radial-gradient(ellipse 84% 84% at 50% 52%, #000 66%, transparent 100%)',
-                            }}
                         />
                     </div>
 
