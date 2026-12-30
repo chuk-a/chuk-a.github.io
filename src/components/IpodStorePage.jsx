@@ -700,10 +700,7 @@ export function IpodStorePage() {
         [products]
     );
 
-    const featuredProduct = useMemo(
-        () => products.find((p) => p.stockStatus === 'available') || products[0],
-        [products]
-    );
+
 
     const categories = useMemo(() => {
         const pool = onlyAvailable
@@ -965,7 +962,7 @@ export function IpodStorePage() {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-6 sm:pt-8 sm:pb-8 relative">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
                         {/* Left: Headline & Actions */}
-                        <div className="md:col-span-7 space-y-4 text-left">
+                        <div className="md:col-span-5 space-y-4 text-left">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-xs font-medium text-[#424245]">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                                 <span>{availableCount} ширхэг бэлэн · Улаанбаатар</span>
@@ -975,7 +972,7 @@ export function IpodStorePage() {
                                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1d1d1f] leading-[1.08]">
                                     iPod Mongolia
                                 </h1>
-                                <p className="text-sm sm:text-base text-[#6e6e73] max-w-lg leading-relaxed">
+                                <p className="text-sm sm:text-base text-[#6e6e73] max-w-md leading-relaxed">
                                     Ажиллагаа шалгагдсан оригинал{' '}
                                     <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
                                     <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
@@ -1005,50 +1002,16 @@ export function IpodStorePage() {
                             </div>
                         </div>
 
-                        {/* Right: Featured iPod Showcase */}
-                        {featuredProduct && (
-                            <div className="md:col-span-5">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setActiveProduct(featuredProduct);
-                                        setModalSide('front');
-                                    }}
-                                    className="w-full group text-left rounded-3xl bg-[#f5f5f7] border border-[#e5e5ea] hover:border-[#c7c7cc] p-3 sm:p-3.5 transition-all duration-300 hover:shadow-[0_14px_34px_rgba(0,0,0,0.07)] flex items-center gap-4 cursor-pointer"
-                                >
-                                    <div className="w-24 h-28 sm:w-28 sm:h-36 rounded-2xl overflow-hidden bg-white border border-[#e5e5ea] shrink-0">
-                                        <img
-                                            src={featuredProduct.frontImg}
-                                            alt={featuredProduct.name}
-                                            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                                        />
-                                    </div>
-                                    <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0071e3]">
-                                                Онцлох загвар
-                                            </span>
-                                        </div>
-                                        <div className="text-sm sm:text-base font-bold text-[#1d1d1f] leading-snug">
-                                            {featuredProduct.name}
-                                        </div>
-                                        <div className="text-[11px] text-[#6e6e73] leading-snug line-clamp-2">
-                                            {featuredProduct.subtitle}
-                                        </div>
-                                        <div className="pt-1 flex items-center justify-between gap-2">
-                                            {featuredProduct.price ? (
-                                                <span className="text-base sm:text-lg font-extrabold font-mono text-[#1d1d1f] tracking-tight">
-                                                    {featuredProduct.price.toLocaleString()} ₮
-                                                </span>
-                                            ) : null}
-                                            <span className="text-[11px] font-semibold text-[#0071e3] group-hover:translate-x-0.5 transition-transform">
-                                                Үзэх →
-                                            </span>
-                                        </div>
-                                    </div>
-                                </button>
+                        {/* Right: iPod Family Studio Hero Visual */}
+                        <div className="md:col-span-7">
+                            <div className="rounded-3xl overflow-hidden bg-[#f5f5f7] border border-[#e5e5ea]">
+                                <img
+                                    src="/ipods/ipod-mongolia-hero.webp"
+                                    alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
+                                    className="w-full aspect-[16/9] object-cover block"
+                                />
                             </div>
-                        )}
+                        </div>
                     </div>
 
                     {/* Compact Slim Icon Trust Strip */}
