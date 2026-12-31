@@ -374,9 +374,9 @@ export function InteractiveIpodDevice({
                     title: 'Playlists',
                     splitPreview: true,
                     items: [
-                        { label: 'Mongolian Rock', arrow: true, action: () => playTrackAt(0) },
-                        { label: 'UB Chill Mix', arrow: true, action: () => playTrackAt(1) },
-                        { label: '90s Classics', arrow: true, action: () => playTrackAt(2) },
+                        { label: 'Классик Поп & Рок', arrow: true, action: () => playTrackAt(0) },
+                        { label: 'Монгол Хип Хоп', arrow: true, action: () => playTrackAt(3) },
+                        { label: 'Инди & Тайван', arrow: true, action: () => playTrackAt(2) },
                     ],
                 };
             case 'artists':
@@ -384,9 +384,14 @@ export function InteractiveIpodDevice({
                     title: 'Artists',
                     splitPreview: true,
                     items: [
-                        { label: 'The HU', arrow: true, action: () => playTrackAt(0) },
-                        { label: 'ThunderZ', arrow: true, action: () => playTrackAt(1) },
-                        { label: 'Хурд', arrow: true, action: () => playTrackAt(2) },
+                        { label: 'Camerton', arrow: true, action: () => playTrackAt(0) },
+                        { label: 'Харанга', arrow: true, action: () => playTrackAt(1) },
+                        { label: 'The Lemons', arrow: true, action: () => playTrackAt(2) },
+                        { label: 'Opozit', arrow: true, action: () => playTrackAt(3) },
+                        { label: 'Vandebo', arrow: true, action: () => playTrackAt(4) },
+                        { label: 'Ginjin', arrow: true, action: () => playTrackAt(5) },
+                        { label: 'Bold', arrow: true, action: () => playTrackAt(6) },
+                        { label: 'Tenuun', arrow: true, action: () => playTrackAt(7) },
                     ],
                 };
             case 'songs':
@@ -556,7 +561,7 @@ export function InteractiveIpodDevice({
             extras: isClassicColor ? 2 : 1,
             coverFlow: SIM_SHOWCASE_COVERS.length,
             playlists: 3,
-            artists: 3,
+            artists: 8,
             albums: SIM_SHOWCASE_COVERS.length,
             games: 1,
             brick: 0,
