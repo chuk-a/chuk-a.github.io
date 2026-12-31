@@ -475,15 +475,17 @@ export function InteractiveIpodDevice({
     const visibleItems = screenConfig.items.slice(windowStart, windowStart + maxVisibleRows);
     const progressPct = Math.min(100, Math.max(2, (elapsedSec / activeTrack.durationSec) * 100));
 
-    // Authentic Monochrome UI palette matching Apple iPod Mini / 4G / 3G
-    const monoInk = backlightOn ? '#1b213a' : '#242921';
+    // Authentic Monochrome UI palette matching Apple iPod 3G / 4G / Mini (Backlight ON vs OFF)
+    const monoInk = backlightOn ? '#262d57' : '#2d3027';
     const monoLcdBg = !backlightOn
-        ? 'linear-gradient(180deg, #dfe2d3 0%, #d2d6c5 100%)'
-        : 'linear-gradient(180deg, #d7e0f0 0%, #c0cde3 100%)';
+        ? 'linear-gradient(180deg, #e1e3d6 0%, #d4d6c8 100%)'
+        : 'linear-gradient(180deg, #e1e8f5 0%, #cdd9ee 100%)';
     const monoActiveBg = backlightOn
-        ? 'linear-gradient(180deg, #353f7f 0%, #242b5b 100%)'
-        : '#242921';
-    const monoActiveInk = backlightOn ? '#ffffff' : '#dfe2d3';
+        ? 'linear-gradient(180deg, #394285 0%, #2d356e 100%)'
+        : 'linear-gradient(180deg, #43463b 0%, #373a30 100%)';
+    const monoActiveInk = backlightOn ? '#f4f7ff' : '#e1e3d6';
+    const monoLcdGridBg =
+        'radial-gradient(rgba(255,255,255,0.16) 0.65px, transparent 0.65px), radial-gradient(rgba(0,0,0,0.16) 0.65px, transparent 0.65px)';
     const showMonoScrollbar = screenConfig.items.length > maxVisibleRows;
     const monoScrollRatio = screenConfig.items.length > 1
         ? activeListIdx / Math.max(1, screenConfig.items.length - 1)
@@ -678,10 +680,12 @@ export function InteractiveIpodDevice({
                             color: isClassicColor ? '#111113' : monoInk,
                             boxShadow: isClassicColor
                                 ? 'inset 0 1px 3px rgba(0,0,0,0.35)'
-                                : '0 0 0 1.5px rgba(20,24,36,0.52), inset 0 2px 5px rgba(0,0,0,0.22)',
+                                : '0 0 0 1.25px rgba(34,38,48,0.62), inset 0 2px 5px rgba(0,0,0,0.22)',
                             fontFamily: isClassicColor
                                 ? '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif'
                                 : '"ChicagoFLF", "Manrope", "Helvetica Neue", sans-serif',
+                            WebkitFontSmoothing: isClassicColor ? undefined : 'none',
+                            fontSmooth: isClassicColor ? undefined : 'never',
                         }}
                     >
                         {isClassicColor ? (
@@ -922,13 +926,14 @@ export function InteractiveIpodDevice({
                             /* =================================================
                                AUTHENTIC APPLE CHICAGO iPOD 4G / 3G / MINI OS
                                ================================================= */
-                            <div className="flex-1 flex flex-col overflow-hidden">
+                            <div className="flex-1 flex flex-col overflow-hidden relative">
                                 {/* Top Header Bar */}
                                 <div
                                     className="relative px-2 flex items-center justify-between border-b shrink-0"
                                     style={{
                                         height: isMini ? '19px' : '21px',
-                                        borderColor: `${monoInk}99`,
+                                        borderColor: monoInk,
+                                        boxShadow: `0 1px 0 0 ${backlightOn ? 'rgba(225,232,245,0.65)' : 'rgba(225,227,214,0.65)'}`,
                                     }}
                                 >
                                     <span className="text-[7px] w-[14px] flex items-center leading-none">
@@ -936,8 +941,8 @@ export function InteractiveIpodDevice({
                                     </span>
 
                                     <span
-                                        className="absolute inset-x-6 text-center truncate leading-none tracking-[-0.01em] pointer-events-none"
-                                        style={{ fontSize: isMini ? '9.5px' : '10.5px' }}
+                                        className="absolute inset-x-6 text-center truncate leading-tight tracking-[-0.01em] pointer-events-none"
+                                        style={{ fontSize: isMini ? '10px' : '11px' }}
                                     >
                                         {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
                                     </span>
@@ -997,8 +1002,8 @@ export function InteractiveIpodDevice({
                                         </div>
                                     </div>
                                 ) : (
-                                    /* Crisp List Menu matching Apple Mini / 4G / 3G Press Photos */
-                                    <div className="flex-1 flex overflow-hidden py-[2px]">
+                                    /* Crisp List Menu matching Apple Mini / 4G / 3G LCD Hardware */
+                                    <div className="flex-1 flex overflow-hidden py-[3px] px-[2px]">
                                         <div className="flex-1 flex flex-col justify-start overflow-hidden">
                                             {visibleItems.map((item, idx) => {
                                                 const actualIdx = windowStart + idx;
@@ -1019,19 +1024,30 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className="w-full px-2 flex items-center justify-between text-left cursor-pointer leading-none focus:outline-none transition-colors"
+                                                        className="relative w-full px-1.5 flex items-center justify-between text-left cursor-pointer leading-[1.15] focus:outline-none transition-colors"
                                                         style={{
                                                             height: `${100 / maxVisibleRows}%`,
-                                                            fontSize: isMini ? '9.5px' : '10.5px',
+                                                            fontSize: isMini ? '10px' : '11px',
                                                             letterSpacing: '-0.01em',
                                                             background: isSelected ? monoActiveBg : 'transparent',
                                                             color: isSelected ? monoActiveInk : monoInk,
                                                         }}
                                                     >
-                                                        <span className="truncate pr-1">{item.label}</span>
-                                                        <span className="shrink-0 flex items-center gap-1">
+                                                        {isSelected && (
+                                                            <span
+                                                                aria-hidden="true"
+                                                                className="absolute inset-0 pointer-events-none opacity-65"
+                                                                style={{
+                                                                    backgroundImage: monoLcdGridBg,
+                                                                    backgroundSize: '2px 2px',
+                                                                    backgroundPosition: '0 0, 1px 1px',
+                                                                }}
+                                                            />
+                                                        )}
+                                                        <span className="relative z-10 truncate pr-1">{item.label}</span>
+                                                        <span className="relative z-10 shrink-0 flex items-center gap-1">
                                                             {item.value && (
-                                                                <span style={{ fontSize: isMini ? '8px' : '9px', opacity: isSelected ? 0.95 : 0.8 }}>
+                                                                <span style={{ fontSize: isMini ? '8.5px' : '9px', opacity: isSelected ? 0.95 : 0.8 }}>
                                                                     {item.value}
                                                                 </span>
                                                             )}
@@ -1058,7 +1074,7 @@ export function InteractiveIpodDevice({
                                         {/* Scrollbar rendered ONLY when items overflow screen */}
                                         {showMonoScrollbar && (
                                             <div
-                                                className="relative w-[6px] border shrink-0 mr-[2px] ml-[1px] my-[1px]"
+                                                className="relative w-[6px] border shrink-0 mr-[1px] ml-[2px] my-[1px]"
                                                 style={{ borderColor: monoInk }}
                                             >
                                                 <div
@@ -1067,12 +1083,24 @@ export function InteractiveIpodDevice({
                                                         height: '42%',
                                                         top: `${Math.round(3 + monoScrollRatio * 52)}%`,
                                                         backgroundColor: monoInk,
+                                                        backgroundImage: monoLcdGridBg,
+                                                        backgroundSize: '2px 2px',
                                                     }}
                                                 />
                                             </div>
                                         )}
                                     </div>
                                 )}
+                                {/* Subtle Monochrome LCD Matrix Sheen */}
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 pointer-events-none opacity-[0.04]"
+                                    style={{
+                                        backgroundImage:
+                                            'linear-gradient(rgba(0,0,0,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.5) 1px, transparent 1px)',
+                                        backgroundSize: '2px 2px',
+                                    }}
+                                />
                             </div>
                         )}
 
@@ -1152,12 +1180,12 @@ export function InteractiveIpodDevice({
                                     aria-label={btn.label}
                                     className="w-[22.4%] aspect-square rounded-full flex items-center justify-center transition-transform active:scale-95 hover:scale-105 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                     style={{
-                                        background: 'radial-gradient(circle at 30% 26%, #ffffff 0%, #f2f2ef 56%, #e7e7e2 100%)',
-                                        color: backlightOn ? '#f12700' : '#8d8d88',
-                                        textShadow: backlightOn ? '0 0 5px rgba(241, 39, 0, 0.72)' : 'none',
-                                        filter: backlightOn ? 'drop-shadow(0 0 3.5px rgba(241, 39, 0, 0.65))' : 'none',
+                                        background: 'radial-gradient(circle at 30% 25%, #ffffff 0%, #f6f6f3 64%, #ebebe7 100%)',
+                                        color: backlightOn ? '#ee2c08' : '#b2b2ac',
+                                        textShadow: backlightOn ? '0 0 1.5px rgba(238, 44, 8, 0.45)' : 'none',
+                                        filter: backlightOn ? 'drop-shadow(0 0 1.25px rgba(238, 44, 8, 0.35))' : 'none',
                                         boxShadow:
-                                            '0 0 0 1px rgba(0,0,0,0.06), inset 0 2px 3.5px rgba(0,0,0,0.085), inset 0 -1.5px 2.5px rgba(255,255,255,0.95), 0 1px 0 rgba(255,255,255,0.9)',
+                                            '0 0 0 1px rgba(0,0,0,0.045), inset 0 1.5px 3px rgba(0,0,0,0.065), inset 0 -1.5px 2px rgba(255,255,255,0.95), 0 1px 0 rgba(255,255,255,0.9)',
                                     }}
                                 >
                                     {btn.content}
@@ -1297,14 +1325,16 @@ export function InteractiveIpodDevice({
                             style={{
                                 width: isMini ? '31.7%' : is4G ? '32.0%' : is3G ? '35.5%' : '36.74%',
                                 aspectRatio: '1 / 1',
-                                background:
-                                    isMini || is4G || is3G
+                                background: is3G
+                                    ? 'linear-gradient(145deg, #fbfbfa 0%, #f2f2ef 100%)'
+                                    : isMini || is4G
                                         ? 'linear-gradient(145deg, #f1f2f2 0%, #e4e6e5 100%)'
                                         : getCenterGradient(faceplateColor),
-                                boxShadow:
-                                    isMini
+                                boxShadow: is3G
+                                    ? '0 0 0 1px rgba(0,0,0,0.065), inset 0 1.5px 3px rgba(0,0,0,0.055), inset 0 -1.5px 2px rgba(255,255,255,0.95)'
+                                    : isMini
                                         ? '0 0 0 1px rgba(0,0,0,0.22), inset 0 1.5px 3px rgba(0,0,0,0.07), inset 0 -1px 2px rgba(255,255,255,0.85)'
-                                        : is4G || is3G || faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
+                                        : is4G || faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
                                             ? '0 0 0 1px rgba(0,0,0,0.14), inset 0 1.5px 3px rgba(0,0,0,0.08), inset 0 -1px 2px rgba(255,255,255,0.75)'
                                             : '0 0 0 1px rgba(0,0,0,0.45), inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.12)',
                             }}
