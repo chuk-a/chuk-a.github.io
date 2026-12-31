@@ -47,7 +47,7 @@ function audioLength(src) {
     });
 }
 
-export function IpodEmulatorPage({ embedded = false, active = true, finish }) {
+export function IpodEmulatorPage({ embedded = false, active = true, finish, wheelFinish, clickerEnabled, tilted = false, compact = false }) {
     const [notice,setNotice] = useState('');
     const [dragging,setDragging] = useState(false);
     const [tracks,setTracks] = useState([]);
@@ -70,7 +70,7 @@ export function IpodEmulatorPage({ embedded = false, active = true, finish }) {
         function updateSize() {
             const width = window.devicePixelRatio >= 1.5 ? 480 : 478;
             shell.style.setProperty('--screen-width', width + 'px');
-            const renderedWidth = shell.getBoundingClientRect().width;
+            const renderedWidth = shell.clientWidth;
             if (renderedWidth) shell.style.setProperty('--scale', String(renderedWidth / width));
         }
         updateSize();
@@ -145,6 +145,8 @@ export function IpodEmulatorPage({ embedded = false, active = true, finish }) {
         if (!frame) return;
         frame.localTracks = tracks;
         frame.initialFinish = finish;
+        frame.wheelFinish = wheelFinish;
+        frame.clickerEnabled = clickerEnabled;
         frame.openSection = setSection;
         frame.openAlbum = setMusicDetail;
         frame.setFinish = colors => {
@@ -155,12 +157,13 @@ export function IpodEmulatorPage({ embedded = false, active = true, finish }) {
     }
 
     const Container = embedded ? 'div' : 'main';
+    const className = ['emulator', embedded && 'emu-embedded', compact && 'emu-compact'].filter(Boolean).join(' ');
     return (
-        <Container className={embedded ? 'emulator emu-embedded' : 'emulator'} lang="mn" hidden={!active}
+        <Container className={className} lang="mn" hidden={!active}
             onDragOver={e => { e.preventDefault(); setDragging(true); }}
             onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
             onDrop={e => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}>
-            <header className="emu-top">
+            <header className="emu-top" hidden={compact}>
                 {!embedded && <Link to={isIpodDedicatedSite() ? '/' : '/ipod-mongolia'}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
                     iPod Mongolia
@@ -182,15 +185,15 @@ export function IpodEmulatorPage({ embedded = false, active = true, finish }) {
             </header>
             {!embedded && <h1 className="sr-only">iPod Classic эмулятор</h1>}
             <div className="emu-stage">
-                <div className="emu-device" ref={device}>
+                <div className={tilted ? 'emu-device emu-tilted' : 'emu-device'} ref={device}>
                     <Shell $deviceTheme={finish || 'black'} style={{
                         background: 'linear-gradient(180deg, #fff2, transparent 17%, #0002 87%, #0004), linear-gradient(180deg, var(--face-top, #757577), var(--face-bottom, #272725))',
                     }}>
-                        {active && <iframe key={tracks.length + ':' + (finish || '')} title="iPod Mongolia" src={player}
+                        {active && <iframe key={[tracks.length, finish, wheelFinish].join(':')} title="iPod Mongolia" src={player}
                             ref={configureFrame} allow="autoplay"/>}
                     </Shell>
                 </div>
-                <div className="emu-hint" role="status">
+                <div className="emu-hint" role="status" hidden={compact && !notice}>
                     {notice || 'Дугуйг эргүүлж, голын товчоор сонгоно'}
                 </div>
             </div>

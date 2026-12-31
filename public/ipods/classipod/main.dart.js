@@ -53671,7 +53671,7 @@ case 5:return A.i(null,r)
 case 1:return A.h(p.at(-1),r)}})
 return A.j($async$Ft,r)},
 aEn(a){var s=this
-if(s.e||s.d)return
+if(s.e||s.d||window.frameElement?.clickerEnabled===false)return
 if(!s.c){s.aaO(0)
 return}s.d=!0
 s.GD()},
@@ -56875,7 +56875,7 @@ A.aPb.prototype={
 $1(a){return a.d},
 $S:626}
 A.aPc.prototype={
-$2(a,b){var s,r,q,p=this,o=null,n=b.b+70,m=p.a,l=p.b,k=l.d2(),j=l.d2(),i=p.e,h=i.d,g=A.d_(A.dv(o,A.lI(new A.fq(B.ai,o,o,A.bc(A.H(a,B.i,t.J).gbY(),$.b3j(),o,o,o,A.iW(o,o,i.r,o,o,o,o,o,"Inter",o,o,18.5,o,o,B.jO,o,o,!0,o,1.2,o,o,o,o,o,o),o),o),h,!0),B.P,!1,o,o,o,o,o,o,new A.aOU(m,a),o,o,o,o,o,o,o,o,o,o,new A.aOV(m),o,o,o),1,o),f=$.ajQ(),e=i.w
+$2(a,b){var s,r,q,p=this,o=null,n=b.b+70,m=p.a,l=p.b,k=l.d2(),j=l.d2(),i=p.e,w=window.frameElement?.wheelFinish?A.blY(window.frameElement.wheelFinish).gpG(0):i,h=w.d,g=A.d_(A.dv(o,A.lI(new A.fq(B.ai,o,o,A.bc(A.H(a,B.i,t.J).gbY(),$.b3j(),o,o,o,A.iW(o,o,w.r,o,o,o,o,o,"Inter",o,o,18.5,o,o,B.jO,o,o,!0,o,1.2,o,o,o,o,o,o),o),o),h,!0),B.P,!1,o,o,o,o,o,o,new A.aOU(m,a),o,o,o,o,o,o,o,o,o,o,new A.aOV(m),o,o,o),1,o),f=$.ajQ(),e=w.w
 f=A.d_(A.dv(o,new A.aN(o,n*0.2175,A.lI(new A.fq(B.dj,o,o,A.lK(o,o,o,new A.a2Z(e,o),B.Nr),o),h,!0),o),B.P,!1,o,o,o,o,o,o,new A.aOW(m),new A.aP1(m),o,o,o,o,o,o,o,o,o,new A.aP2(m),o,o,o),1,f)
 s=$.Qx()
 r=p.f

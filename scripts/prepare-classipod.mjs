@@ -108,8 +108,14 @@ function editWidget(name, edit) {
 // The wheel lettering is printed on the case. The LCD uses tighter menu text
 // and two equally weighted lines beneath the Cover Flow artwork.
 const wheelLabel = 'A.iW(o,o,i.r,o,o,o,o,o,o,o,o,16,o,o,B.aA,o,o,!0,o,o,o,o,o,o,o,o)';
-editWidget('aPc', widget => replaceOnce(widget, wheelLabel,
-    'A.iW(o,o,i.r,o,o,o,o,o,"Inter",o,o,18.5,o,o,B.jO,o,o,!0,o,1.2,o,o,o,o,o,o)'));
+editWidget('aPc', widget => {
+    const colors = replaceOnce(widget, 'i=p.e,h=i.d,',
+        'i=p.e,w=window.frameElement?.wheelFinish?A.blY(window.frameElement.wheelFinish).gpG(0):i,h=w.d,');
+    return replaceOnce(replaceOnce(colors, 'e=i.w', 'e=w.w'), wheelLabel,
+        'A.iW(o,o,w.r,o,o,o,o,o,"Inter",o,o,18.5,o,o,B.jO,o,o,!0,o,1.2,o,o,o,o,o,o)');
+});
+editWidget('uU', widget => replaceOnce(widget, 'if(s.e||s.d)return',
+    'if(s.e||s.d||window.frameElement?.clickerEnabled===false)return'));
 
 const lcdStyles = `B.ipodMenuType=new A.R(!0,null,null,"Inter",null,null,19,B.aA,null,-0.25,null,null,1.1,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.ipodCoverType=new A.R(!0,null,null,"Helvetica",null,null,20,B.aA,null,0,null,null,1.05,null,null,null,null,null,null,null,null,null,null,null,null,null,null)

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
 import { InteractiveIpodDevice } from './InteractiveIpodDevice';
+import { IpodEmulatorPage } from './IpodEmulatorPage';
 import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
 
 const RECEIVER_EMAIL = "chuluunbaatar@gmail.com";
@@ -435,7 +436,10 @@ export function IpodDannyPage() {
                                 ))}
                             </div>
 
-                            <InteractiveIpodDevice
+                            <IpodEmulatorPage embedded compact active={previewModel === 'classic'}
+                                finish={faceplateColor} wheelFinish={clickwheelColor}
+                                tilted={!previewFlat} clickerEnabled={previewClicker} />
+                            {previewModel !== 'classic' && <InteractiveIpodDevice
                                 model={previewModel}
                                 miniColor={previewMiniColor}
                                 faceplateColor={faceplateColor}
@@ -452,7 +456,7 @@ export function IpodDannyPage() {
                                     const order = IPOD_MODELS.map((m) => m.id);
                                     setPreviewModel((curr) => order[(order.indexOf(curr) + 1) % order.length]);
                                 }}
-                            />
+                            />}
 
                             {previewModel === 'mini' && (
                                 <div className="mt-3 flex items-center justify-center gap-2">
@@ -471,6 +475,14 @@ export function IpodDannyPage() {
                                             title={c.label}
                                         />
                                     ))}
+                                </div>
+                            )}
+
+                            {previewModel === 'classic' && (storageOption !== 'none' || batteryOption !== 'none' || selectedParts.lcd) && (
+                                <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-neutral-300">
+                                    {storageOption !== 'none' && <span>{storageOption.slice(3)} GB SD</span>}
+                                    {batteryOption !== 'none' && <span>{batteryOption.slice(8)} mAh</span>}
+                                    {selectedParts.lcd && <span>LCD дэлгэц солих</span>}
                                 </div>
                             )}
 
