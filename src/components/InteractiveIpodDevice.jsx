@@ -509,6 +509,7 @@ export function InteractiveIpodDevice({
                 elapsedSec,
                 durationSec: activeTrack.durationSec,
                 formatTimeFn: formatTime,
+                fontStyle: isMini ? 'espy' : 'chicago',
             },
             pxScale
         );
