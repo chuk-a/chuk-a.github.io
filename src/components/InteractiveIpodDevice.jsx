@@ -342,11 +342,22 @@ export function InteractiveIpodDevice({
                         ...(isClassicColor
                             ? [{ label: 'Cover Flow', arrow: true, action: () => pushScreen('coverFlow') }]
                             : []),
-                        { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                        { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
                         { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                        { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
+                        { label: 'Albums', arrow: true, action: () => pushScreen('albums') },
+                        { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
                         { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
                     ],
+                };
+            case 'albums':
+                return {
+                    title: 'Albums',
+                    splitPreview: isClassicColor,
+                    items: SIM_SHOWCASE_COVERS.map((c) => ({
+                        label: c.album,
+                        arrow: true,
+                        action: () => playTrackAt(c.trackIdx),
+                    })),
                 };
             case 'coverFlow':
                 return {
@@ -531,7 +542,7 @@ export function InteractiveIpodDevice({
         }
         const listLengths = {
             menu: isMini ? 5 : isClassicColor ? 8 : is3G ? 5 : 6,
-            music: isClassicColor ? 5 : 4,
+            music: isClassicColor ? 6 : 5,
             browse: 3,
             videos: 2,
             photos: SIM_SHOWCASE_COVERS.length,
@@ -540,6 +551,7 @@ export function InteractiveIpodDevice({
             coverFlow: SIM_SHOWCASE_COVERS.length,
             playlists: 3,
             artists: 3,
+            albums: SIM_SHOWCASE_COVERS.length,
             games: 1,
             brick: 0,
             songs: SIM_TRACKS.length,
@@ -934,7 +946,10 @@ export function InteractiveIpodDevice({
                                     }`}
                                 >
                                     <div className="w-1/2 flex flex-col border-r border-[#c8cdd4] overflow-hidden">
-                                        <div className="h-[19px] px-1.5 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[8.5px] font-bold text-[#1d1d1f] shrink-0">
+                                        <div
+                                            className="h-[19px] px-1.5 flex items-center justify-between border-b border-[#7995a3] text-[8.5px] font-bold text-[#1d1d1f] shrink-0"
+                                            style={{ background: 'linear-gradient(180deg, #feffff 0%, #b1b6b9 100%)' }}
+                                        >
                                             <div className="flex items-center gap-1 min-w-0">
                                                 <span className="truncate">{screenConfig.title}</span>
                                                 {lcdReplaced && (
@@ -963,10 +978,22 @@ export function InteractiveIpodDevice({
                                                     <span className="text-[6.5px] text-[#3a3d42]">❚❚</span>
                                                 )}
                                                 <div className="flex items-center">
-                                                    <div className="w-[15px] h-[8.5px] border border-[#3d4045] rounded-[1px] bg-white p-[1px] flex shadow-[inset_0_1px_1px_rgba(0,0,0,0.18)]">
-                                                        <div className="h-full w-[88%] bg-gradient-to-b from-[#98f174] via-[#41c72c] to-[#1e8810]" />
+                                                    <div
+                                                        className="w-[15px] h-[8.5px] border border-[#626262] rounded-[0.5px] p-[0.5px] flex"
+                                                        style={{
+                                                            background:
+                                                                '#54585b linear-gradient(180deg, transparent 25%, rgba(255,255,255,0.5) 65%)',
+                                                        }}
+                                                    >
+                                                        <div
+                                                            className="h-full w-[88%]"
+                                                            style={{
+                                                                background:
+                                                                    '#A5E07F linear-gradient(180deg, transparent 10%, rgba(255,255,255,0.5) 20%, rgba(255,255,255,0.5) 35%, transparent 40%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0.3) 65%, rgba(0,0,0,0.4) 80%)',
+                                                            }}
+                                                        />
                                                     </div>
-                                                    <div className="w-[1.5px] h-[4px] bg-[#3d4045] rounded-r-[1px]" />
+                                                    <div className="w-[1.5px] h-[3.5px] bg-[#c4c4c4] border border-[#626262] border-l-0 rounded-r-[1px]" />
                                                 </div>
                                             </div>
                                         </div>
@@ -1138,7 +1165,7 @@ export function InteractiveIpodDevice({
                                                 ? SIM_SHOWCASE_COVERS.findIndex(
                                                     (c) => c.src === SIM_TRACKS[activeListIdx]?.coverImg
                                                 )
-                                                : currentView.screen === 'photos'
+                                                : currentView.screen === 'photos' || currentView.screen === 'albums'
                                                     ? activeListIdx % SIM_SHOWCASE_COVERS.length
                                                     : selectedMenuLabel === 'Now Playing'
                                                         ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
