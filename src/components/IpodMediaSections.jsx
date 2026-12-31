@@ -7,7 +7,64 @@ const media = {
     Podcasts: { type: 'audio', label: 'Дугаар нэмэх', empty: 'Подкастын аудио файл сонгоорой.' },
 };
 
+const signalSlots = [0, 1, 2, 3, 4, 5, 6];
+const signalRounds = 10;
+
+function SignalGame({ onBack }) {
+    const [game, setGame] = useState(null);
+    const [cursor, setCursor] = useState(0);
+    const round = game?.round || 0;
+    const playing = round > 0 && round <= signalRounds;
+
+    useEffect(() => {
+        if (!playing) return;
+        const timer = setInterval(() => setCursor(slot => (slot + 1) % signalSlots.length), 610 - round * 30);
+        return () => clearInterval(timer);
+    }, [playing, round]);
+
+    function selectSignal() {
+        const nextTarget = Math.floor(Math.random() * signalSlots.length);
+        if (!playing) {
+            setCursor(0);
+            setGame({ round: 1, points: 0, target: nextTarget, lastHit: null });
+            return;
+        }
+        const hit = cursor === game.target;
+        setGame({
+            round: round + 1,
+            points: game.points + Number(hit),
+            target: (nextTarget + (nextTarget === game.target ? 1 : 0)) % signalSlots.length,
+            lastHit: hit,
+        });
+    }
+
+    return (
+        <section className="emu-games" aria-labelledby="signal-game-title">
+            <button className="emu-games-back" type="button" onClick={onBack}>← Extras</button>
+            <h3 id="signal-game-title">Дохио тааруулах</h3>
+            <p>Хөдөлж буй тэмдэг хүрээтэй нүдэнд ирэхэд SELECT дарна. Нийт {signalRounds} оролдлого.</p>
+            <div className="emu-signal-board" aria-hidden="true">
+                {signalSlots.map(slot => (
+                    <span key={slot} data-target={playing && slot === game.target}
+                        data-cursor={playing && slot === cursor}>
+                        {playing && slot === cursor ? '◆' : '·'}
+                    </span>
+                ))}
+            </div>
+            <div className="emu-signal-status" role="status">
+                {playing && <span>{round} / {signalRounds} · Оноо {game.points}</span>}
+                {playing && game.lastHit !== null && <span>{game.lastHit ? 'Таарлаа' : 'Зөрлөө'}</span>}
+                {!playing && game && <span>Нийт оноо {game.points} / {signalRounds}</span>}
+            </div>
+            <button type="button" className="emu-signal-select" onClick={selectSignal}>
+                {playing ? 'SELECT' : game ? 'Дахин тоглох' : 'Эхлэх'}
+            </button>
+        </section>
+    );
+}
+
 function Extras() {
+    const [showGames, setShowGames] = useState(false);
     const [now, setNow] = useState(() => Date.now());
     const [started, setStarted] = useState(null);
     const [accumulated, setAccumulated] = useState(0);
@@ -27,8 +84,13 @@ function Extras() {
         setStarted(started === null ? timestamp : null);
     }
 
+    if (showGames) return <SignalGame onBack={() => setShowGames(false)} />;
+
     return (
         <div className="emu-extra">
+            <button className="emu-games-menu" type="button" onClick={() => setShowGames(true)}>
+                Games <span aria-hidden="true">›</span>
+            </button>
             <div>
                 <h3>Цаг</h3>
                 <time>{new Intl.DateTimeFormat('mn-MN', { timeStyle: 'short' }).format(now)}</time>
