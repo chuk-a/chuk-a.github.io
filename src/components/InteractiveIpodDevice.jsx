@@ -688,40 +688,157 @@ export function InteractiveIpodDevice({
                             /* =================================================
                                AUTHENTIC iPOD CLASSIC 6G/7G COLOR SPLIT SCREEN
                                ================================================= */
-                            <div className="flex-1 flex flex-col overflow-hidden">
-                                {/* Top Aqua Chrome Bar */}
-                                <div className="h-[19px] px-2 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[9px] font-bold text-[#1d1d1f] shrink-0">
-                                    <div className="flex items-center gap-1 min-w-0">
-                                        <span className="truncate">
+                            currentView.screen !== 'nowPlaying' && screenConfig.splitPreview ? (
+                                /* Full-Height 50/50 Split Screen: Chrome bar stays strictly in Left 50% */
+                                <div className="flex-1 flex overflow-hidden bg-white">
+                                    <div className="w-1/2 flex flex-col border-r border-[#c8cdd4] overflow-hidden">
+                                        <div className="h-[19px] px-1.5 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[8.5px] font-bold text-[#1d1d1f] shrink-0">
+                                            <div className="flex items-center gap-1 min-w-0">
+                                                <span className="truncate">{screenConfig.title}</span>
+                                                {lcdReplaced && (
+                                                    <span className="px-0.5 py-[0.5px] rounded-[2px] bg-[#0071e3] text-white text-[5.5px] font-mono uppercase leading-none">
+                                                        LCD
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <span className="text-[6.5px] text-[#0066cc]">
+                                                    {playing ? '▶' : '❚❚'}
+                                                </span>
+                                                <div className="flex items-center">
+                                                    <div className="w-[13px] h-[7.5px] border border-[#52565c] rounded-[1px] bg-white p-[1px] flex">
+                                                        <div className="h-full w-[85%] bg-gradient-to-b from-[#82e663] via-[#3bc427] to-[#268f15]" />
+                                                    </div>
+                                                    <div className="w-[1.5px] h-[3.5px] bg-[#52565c] rounded-r-[1px]" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex-1 flex flex-col py-0.5 overflow-hidden">
+                                            {visibleItems.map((item, idx) => {
+                                                const actualIdx = windowStart + idx;
+                                                const isSelected = actualIdx === activeListIdx;
+                                                return (
+                                                    <button
+                                                        key={`${currentView.screen}-${item.label}`}
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setNavStack((prev) => [
+                                                                ...prev.slice(0, -1),
+                                                                { ...prev[prev.length - 1], selectedIdx: actualIdx },
+                                                            ]);
+                                                            if (item.action) {
+                                                                triggerClick('press');
+                                                                item.action();
+                                                            }
+                                                        }}
+                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer focus:outline-none ${
+                                                            isSelected
+                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white font-semibold border-y border-[#1050a8]/60'
+                                                                : 'text-[#1d1d1f] font-medium hover:bg-[#f2f4f8]'
+                                                        }`}
+                                                    >
+                                                        <span className="truncate pr-1">{item.label}</span>
+                                                        {item.arrow && (
+                                                            <span className={`shrink-0 text-[9px] ${isSelected ? 'text-white' : 'text-[#8e8e93]'}`}>
+                                                                ›
+                                                            </span>
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {/* Right 50%: Full-Height Top-to-Bottom Artwork Showcase */}
+                                    <div
+                                        className={`w-1/2 h-full bg-gradient-to-br ${
+                                            selectedMenuLabel === 'Now Playing'
+                                                ? activeTrack.accent
+                                                : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].accent
+                                        } flex flex-col items-center justify-center p-2.5 text-white relative overflow-hidden`}
+                                    >
+                                        <div
+                                            aria-hidden="true"
+                                            className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_58%)] pointer-events-none"
+                                        />
+                                        <div className="relative z-10 flex flex-col items-center text-center">
+                                            <div className="w-[54px] h-[54px] rounded-[4px] bg-black/25 backdrop-blur-xs border border-white/25 shadow-[0_8px_18px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                                                <span className="text-[18px] font-extrabold tracking-tight leading-none">
+                                                    {selectedMenuLabel === 'Settings'
+                                                        ? '⚙'
+                                                        : selectedMenuLabel === 'About'
+                                                            ? 'iPod'
+                                                            : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].badge}
+                                                </span>
+                                            </div>
+                                            <span className="mt-2.5 text-[8.5px] font-bold tracking-tight drop-shadow-xs truncate max-w-[92px]">
+                                                {selectedMenuLabel === 'About' && customCap ? customCap : selectedMenuLabel}
+                                            </span>
+                                            <span className="text-[6.5px] font-mono uppercase text-white/70 mt-0.5 truncate max-w-[92px]">
+                                                {selectedMenuLabel === 'Now Playing'
+                                                    ? activeTrack.artist
+                                                    : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].title}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                /* Full-Width Chrome Header (Now Playing, Songs, Settings, About) */
+                                <div className="flex-1 flex flex-col overflow-hidden bg-white">
+                                    <div className="relative h-[19px] px-2 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[9px] font-bold text-[#1d1d1f] shrink-0">
+                                        <div className="flex items-center gap-1 min-w-0 z-10">
+                                            <span className="text-[7px] text-[#0066cc]">
+                                                {playing ? '▶' : '❚❚'}
+                                            </span>
+                                            {lcdReplaced && (
+                                                <span className="px-1 py-[0.5px] rounded-[2px] bg-[#0071e3] text-white text-[6px] font-mono uppercase leading-none">
+                                                    LCD
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <span className="absolute inset-x-7 text-center truncate pointer-events-none">
                                             {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
                                         </span>
-                                        {lcdReplaced && (
-                                            <span className="px-1 py-[0.5px] rounded-[2px] bg-[#0071e3] text-white text-[6px] font-mono uppercase leading-none">
-                                                LCD
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <span className="text-[7px] text-[#0066cc]">
-                                            {playing ? '▶' : '❚❚'}
-                                        </span>
-                                        <div className="flex items-center">
+
+                                        <div className="flex items-center shrink-0 z-10">
                                             <div className="w-[15px] h-[8px] border border-[#52565c] rounded-[1.5px] bg-white p-[1px] flex">
                                                 <div className="h-full w-[85%] rounded-[0.5px] bg-gradient-to-b from-[#82e663] via-[#3bc427] to-[#268f15]" />
                                             </div>
                                             <div className="w-[1.5px] h-[3.5px] bg-[#52565c] rounded-r-[1px]" />
                                         </div>
                                     </div>
-                                </div>
 
-                                {currentView.screen === 'nowPlaying' ? (
-                                    <div className="flex-1 flex flex-col justify-between bg-white">
-                                        <div className="flex-1 px-2.5 pt-2 pb-1 flex items-center gap-2.5">
-                                            {/* Tilted Perspective Album Cover + Reflection */}
-                                            <div className="flex flex-col items-center shrink-0" style={{ perspective: '220px' }}>
+                                    {currentView.screen === 'nowPlaying' ? (
+                                        <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#ffffff] to-[#eef2f8]">
+                                            {/* Track Counter & Crossed-Arrows Shuffle Glyph */}
+                                            <div className="px-2.5 pt-1.5 flex items-center justify-between text-[7.5px] font-semibold text-[#3f3f46]">
+                                                <span>
+                                                    {trackIdx + 1} of {SIM_TRACKS.length}
+                                                </span>
+                                                <svg
+                                                    width="11"
+                                                    height="9"
+                                                    viewBox="0 0 16 12"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className={shuffleOn ? 'text-[#0066cc]' : 'text-[#52525b] opacity-75'}
+                                                >
+                                                    <polyline points="11 1 14 3.5 11 6" />
+                                                    <polyline points="11 6 14 8.5 11 11" />
+                                                    <path d="M2 3.5h3.5l5 5H14" />
+                                                    <path d="M2 8.5h3.5l5-5H14" />
+                                                </svg>
+                                            </div>
+
+                                            <div className="flex-1 px-2.5 py-1 flex items-center gap-2.5">
                                                 <div
-                                                    className={`w-[58px] h-[58px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} border border-black/20 shadow-[2px_4px_10px_rgba(0,0,0,0.28)] flex flex-col items-center justify-center text-white relative overflow-hidden`}
-                                                    style={{ transform: 'rotateY(16deg)' }}
+                                                    className={`w-[56px] h-[56px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} border border-black/15 shadow-[0_3px_10px_rgba(0,0,0,0.2)] flex flex-col items-center justify-center text-white shrink-0 relative overflow-hidden`}
                                                 >
                                                     <span className="text-[13px] font-extrabold tracking-tight leading-none">
                                                         {activeTrack.badge}
@@ -731,55 +848,36 @@ export function InteractiveIpodDevice({
                                                     </span>
                                                     <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none" />
                                                 </div>
-                                                <div
-                                                    aria-hidden="true"
-                                                    className={`w-[58px] h-[12px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} opacity-20 mt-0.5 pointer-events-none`}
-                                                    style={{
-                                                        transform: 'rotateY(16deg) scaleY(-1)',
-                                                        maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
-                                                        WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
-                                                    }}
-                                                />
+
+                                                <div className="min-w-0 flex-1 flex flex-col justify-center">
+                                                    <div className="text-[10.5px] font-bold text-[#111113] leading-tight truncate">
+                                                        {activeTrack.title}
+                                                    </div>
+                                                    <div className="text-[9px] font-medium text-[#3f3f46] leading-tight truncate mt-0.5">
+                                                        {activeTrack.artist}
+                                                    </div>
+                                                    <div className="text-[8px] text-[#71717a] leading-tight truncate mt-0.5">
+                                                        {activeTrack.album}
+                                                    </div>
+                                                </div>
                                             </div>
 
-                                            <div className="min-w-0 flex-1 flex flex-col justify-center pb-2">
-                                                <div className="text-[7.5px] text-[#71717a] font-semibold">
-                                                    {trackIdx + 1} of {SIM_TRACKS.length}
+                                            {/* Classic Flat/Recessed Scrubber Track */}
+                                            <div className="px-2.5 pb-2 pt-0.5">
+                                                <div className="relative w-full h-[5px] bg-gradient-to-b from-[#d1d5db] to-[#eceff3] border border-[#b4bac4] overflow-hidden">
+                                                    <div
+                                                        className="h-full bg-gradient-to-b from-[#72baff] via-[#2686eb] to-[#1164c4] transition-all duration-300"
+                                                        style={{ width: `${progressPct}%` }}
+                                                    />
                                                 </div>
-                                                <div className="text-[11px] font-bold text-[#111113] leading-tight truncate mt-0.5">
-                                                    {activeTrack.title}
-                                                </div>
-                                                <div className="text-[9px] font-semibold text-[#52525b] leading-tight truncate mt-0.5">
-                                                    {activeTrack.artist}
-                                                </div>
-                                                <div className="text-[8px] text-[#71717a] leading-tight truncate mt-0.5">
-                                                    {activeTrack.album}
+                                                <div className="flex justify-between text-[7.5px] font-semibold text-[#3f3f46] mt-1 font-mono">
+                                                    <span>{formatTime(elapsedSec)}</span>
+                                                    <span>-{formatTime(activeTrack.durationSec - elapsedSec)}</span>
                                                 </div>
                                             </div>
                                         </div>
-
-                                        {/* Aqua Scrubber Bar with Diamond Marker */}
-                                        <div className="px-2.5 pb-2 pt-0.5">
-                                            <div className="relative w-full h-[6px] rounded-full bg-gradient-to-b from-[#d1d5db] to-[#eef0f3] border border-[#b6bcc5] p-[0.5px]">
-                                                <div
-                                                    className="h-full rounded-full bg-gradient-to-b from-[#6ab8ff] via-[#2084eb] to-[#1164c4] transition-all duration-300"
-                                                    style={{ width: `${progressPct}%` }}
-                                                />
-                                                <div
-                                                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[7px] h-[7px] rotate-45 bg-gradient-to-b from-white to-[#b8d8ff] border border-[#145eb8] shadow-xs"
-                                                    style={{ left: `${progressPct}%` }}
-                                                />
-                                            </div>
-                                            <div className="flex justify-between text-[7.5px] font-bold text-[#52525b] mt-1 font-mono">
-                                                <span>{formatTime(elapsedSec)}</span>
-                                                <span>-{formatTime(activeTrack.durationSec - elapsedSec)}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    /* Classic Split or Full Menu List */
-                                    <div className="flex-1 flex overflow-hidden bg-white">
-                                        <div className={`${screenConfig.splitPreview ? 'w-1/2 border-r border-[#d1d5db]' : 'w-full'} flex flex-col py-0.5`}>
+                                    ) : (
+                                        <div className="flex-1 flex flex-col py-0.5 overflow-hidden bg-white">
                                             {visibleItems.map((item, idx) => {
                                                 const actualIdx = windowStart + idx;
                                                 const isSelected = actualIdx === activeListIdx && currentView.screen !== 'about';
@@ -798,7 +896,7 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer ${
+                                                        className={`w-full px-2.5 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer focus:outline-none ${
                                                             isSelected
                                                                 ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white font-semibold border-y border-[#1050a8]/60'
                                                                 : 'text-[#1d1d1f] font-medium hover:bg-[#f2f4f8]'
@@ -817,37 +915,9 @@ export function InteractiveIpodDevice({
                                                 );
                                             })}
                                         </div>
-
-                                        {/* Right Half Split-Screen Showcase */}
-                                        {screenConfig.splitPreview && (
-                                            <div className="w-1/2 bg-gradient-to-b from-[#23252a] via-[#131418] to-[#08080a] p-2 flex flex-col items-center justify-center relative overflow-hidden">
-                                                <div
-                                                    className={`w-[60px] h-[60px] rounded-[3px] bg-gradient-to-br ${
-                                                        selectedMenuLabel === 'Now Playing'
-                                                            ? activeTrack.accent
-                                                            : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].accent
-                                                    } border border-white/20 shadow-[0_8px_16px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center text-white relative`}
-                                                    style={{ transform: 'perspective(180px) rotateY(-12deg)' }}
-                                                >
-                                                    <span className="text-[12px] font-extrabold leading-none">
-                                                        {selectedMenuLabel === 'Settings'
-                                                            ? '⚙'
-                                                            : selectedMenuLabel === 'About'
-                                                                ? 'iPod'
-                                                                : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].badge}
-                                                    </span>
-                                                    <span className="text-[5.5px] font-mono uppercase opacity-75 mt-1 truncate max-w-[50px]">
-                                                        {selectedMenuLabel}
-                                                    </span>
-                                                </div>
-                                                <div className="mt-1.5 text-[7px] font-medium text-white/75 truncate max-w-full px-1">
-                                                    {selectedMenuLabel === 'About' && customCap ? customCap : selectedMenuLabel}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
+                                    )}
+                                </div>
+                            )
                         ) : (
                             /* =================================================
                                AUTHENTIC APPLE CHICAGO iPOD 4G / 3G / MINI OS
