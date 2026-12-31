@@ -234,11 +234,11 @@ export function InteractiveIpodDevice({
                         : isClassicColor
                             ? [
                                 { label: 'Music', arrow: true, action: () => pushScreen('music') },
-                                { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
-                                { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                                { label: 'Games', arrow: true, action: () => pushScreen('games') },
+                                { label: 'Videos', arrow: true, action: () => pushScreen('videos') },
+                                { label: 'Photos', arrow: true, action: () => pushScreen('photos') },
+                                { label: 'Podcasts', arrow: true, action: () => pushScreen('podcasts') },
+                                { label: 'Extras', arrow: true, action: () => pushScreen('extras') },
                                 { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
-                                { label: 'About', arrow: true, action: () => pushScreen('about') },
                                 {
                                     label: 'Shuffle Songs',
                                     arrow: false,
@@ -251,14 +251,88 @@ export function InteractiveIpodDevice({
                                 },
                                 { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
                             ]
-                            : [
-                                { label: 'Music', arrow: true, action: () => pushScreen('music') },
-                                { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
-                                { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                                { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
-                                { label: 'About', arrow: true, action: () => pushScreen('about') },
-                                { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
-                            ],
+                            : is3G
+                                ? [
+                                    { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                                    { label: 'Browse', arrow: true, action: () => pushScreen('browse') },
+                                    { label: 'Extras', arrow: true, action: () => pushScreen('extras') },
+                                    { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                                    {
+                                        label: 'Backlight',
+                                        arrow: false,
+                                        action: () => toggleBacklight(),
+                                    },
+                                ]
+                                : [
+                                    { label: 'Music', arrow: true, action: () => pushScreen('music') },
+                                    { label: 'Extras', arrow: true, action: () => pushScreen('extras') },
+                                    { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                                    {
+                                        label: 'Shuffle Songs',
+                                        arrow: false,
+                                        action: () => {
+                                            setShuffleOn(true);
+                                            setPlaying(true);
+                                            setTrackIdx((i) => (i + 1) % SIM_TRACKS.length);
+                                            pushScreen('nowPlaying');
+                                        },
+                                    },
+                                    {
+                                        label: 'Backlight',
+                                        arrow: false,
+                                        action: () => toggleBacklight(),
+                                    },
+                                    { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
+                                ],
+                };
+            case 'browse':
+                return {
+                    title: 'Browse',
+                    splitPreview: false,
+                    items: [
+                        { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
+                        { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
+                        { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                    ],
+                };
+            case 'videos':
+                return {
+                    title: 'Videos',
+                    splitPreview: isClassicColor,
+                    items: [
+                        { label: 'Music Videos', arrow: true, action: () => pushScreen('songs') },
+                        { label: 'Video Playlists', arrow: true, action: () => pushScreen('playlists') },
+                    ],
+                };
+            case 'photos':
+                return {
+                    title: 'Photos',
+                    splitPreview: isClassicColor,
+                    items: SIM_SHOWCASE_COVERS.map((c) => ({
+                        label: c.album,
+                        arrow: false,
+                        action: () => playTrackAt(c.trackIdx),
+                    })),
+                };
+            case 'podcasts':
+                return {
+                    title: 'Podcasts',
+                    splitPreview: isClassicColor,
+                    items: [
+                        { label: 'iPod Mongolia', arrow: true, action: () => playTrackAt(0) },
+                        { label: 'Modding Guide', arrow: true, action: () => playTrackAt(4) },
+                    ],
+                };
+            case 'extras':
+                return {
+                    title: 'Extras',
+                    splitPreview: isClassicColor,
+                    items: [
+                        ...(isClassicColor
+                            ? [{ label: 'Games', arrow: true, action: () => pushScreen('games') }]
+                            : []),
+                        { label: 'About', arrow: true, action: () => pushScreen('about') },
+                    ],
                 };
             case 'music':
                 return {
@@ -456,8 +530,13 @@ export function InteractiveIpodDevice({
             return;
         }
         const listLengths = {
-            menu: isMini ? 5 : isClassicColor ? 8 : 6,
+            menu: isMini ? 5 : isClassicColor ? 8 : is3G ? 5 : 6,
             music: isClassicColor ? 5 : 4,
+            browse: 3,
+            videos: 2,
+            photos: SIM_SHOWCASE_COVERS.length,
+            podcasts: 2,
+            extras: isClassicColor ? 2 : 1,
             coverFlow: SIM_SHOWCASE_COVERS.length,
             playlists: 3,
             artists: 3,
@@ -475,7 +554,7 @@ export function InteractiveIpodDevice({
             if (nextIdx === top.selectedIdx) return prev;
             return [...prev.slice(0, -1), { ...top, selectedIdx: nextIdx }];
         });
-    }, [isMini, isClassicColor, currentView.screen, themeSheetIdx]);
+    }, [isMini, isClassicColor, is3G, currentView.screen, themeSheetIdx]);
 
     const handleSelectPress = () => {
         triggerClick('press');
@@ -952,7 +1031,12 @@ export function InteractiveIpodDevice({
 
                                     {/* Right 50%: Full-Height Moving Ken Burns Album Artwork & Context Showcase */}
                                     {(() => {
-                                        if (currentView.screen === 'games' || selectedMenuLabel === 'Games' || selectedMenuLabel === 'Brick') {
+                                        if (
+                                            currentView.screen === 'games' ||
+                                            selectedMenuLabel === 'Extras' ||
+                                            selectedMenuLabel === 'Games' ||
+                                            selectedMenuLabel === 'Brick'
+                                        ) {
                                             return (
                                                 <div className="w-1/2 h-full bg-gradient-to-b from-[#40a2f7] to-[#8dccfe] flex flex-col items-center justify-between p-2.5 relative overflow-hidden shadow-[inset_4px_0_10px_rgba(0,0,0,0.22)]">
                                                     <div className="w-full space-y-1 pt-2">
@@ -1054,9 +1138,11 @@ export function InteractiveIpodDevice({
                                                 ? SIM_SHOWCASE_COVERS.findIndex(
                                                     (c) => c.src === SIM_TRACKS[activeListIdx]?.coverImg
                                                 )
-                                                : selectedMenuLabel === 'Now Playing'
-                                                    ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
-                                                    : (showcaseIdx + activeListIdx) % SIM_SHOWCASE_COVERS.length;
+                                                : currentView.screen === 'photos'
+                                                    ? activeListIdx % SIM_SHOWCASE_COVERS.length
+                                                    : selectedMenuLabel === 'Now Playing'
+                                                        ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
+                                                        : (showcaseIdx + activeListIdx) % SIM_SHOWCASE_COVERS.length;
                                         const resolvedSlot = trackCoverIdx >= 0 ? trackCoverIdx : 0;
 
                                         return (
