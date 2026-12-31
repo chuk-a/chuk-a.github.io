@@ -106,7 +106,7 @@ const SHELF_LINEUP = [
 
 export function IpodDemoPage() {
     const [model, setModel] = useState('classic');
-    const [miniColor, setMiniColor] = useState('silver');
+    const [miniColor, setMiniColor] = useState('pink');
     const [faceplateColor, setFaceplateColor] = useState('black');
     const [clickwheelColor, setClickwheelColor] = useState('black');
     const [flat, setFlat] = useState(true);

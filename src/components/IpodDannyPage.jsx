@@ -104,7 +104,7 @@ export function IpodDannyPage() {
     const [showWarrantyModal, setShowWarrantyModal] = useState(false);
 
     const [previewModel, setPreviewModel] = useState('classic');
-    const [previewMiniColor, setPreviewMiniColor] = useState('blue');
+    const [previewMiniColor, setPreviewMiniColor] = useState('pink');
     const [previewFlat, setPreviewFlat] = useState(false);
     const [previewClicker, setPreviewClicker] = useState(true);
 

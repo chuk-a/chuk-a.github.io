@@ -613,7 +613,7 @@ export function IpodStorePage() {
 
     const [openCareItems, setOpenCareItems] = useState({});
     const [workshopSimModel, setWorkshopSimModel] = useState('classic');
-    const [workshopMiniColor, setWorkshopMiniColor] = useState('blue');
+    const [workshopMiniColor, setWorkshopMiniColor] = useState('pink');
 
     const toggleCareItem = (id) => {
         setOpenCareItems((prev) => ({ ...prev, [id]: !prev[id] }));

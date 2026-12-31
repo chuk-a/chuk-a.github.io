@@ -61,7 +61,7 @@ const ALUMINUM_NOISE_BG =
 
 export function InteractiveIpodDevice({
     model = 'classic',
-    miniColor = 'blue',
+    miniColor = 'pink',
     faceplateColor = 'black',
     clickwheelColor = 'black',
     storageOption = 'none',
