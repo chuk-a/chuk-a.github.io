@@ -12,13 +12,17 @@
   <div id="loading">iPod Mongolia</div>
   <script>
     const demo = [
-      ['blue-sky','Blue Sky','Хөх тэнгэр',29.4,'Electronic'],
-      ['afterglow','Afterglow','Улаанбаатар',28,'Jazz'],
-      ['steppe','Талын салхи','Нүүдэл',28.7,'Folk']
-    ].map(([id,title,album,duration,genre]) => ({
-      title, album, duration, genre, artist:'iPod Mongolia',
-      cover:location.origin+'/ipods/emulator/'+id+'.png',
-      src:location.origin+'/ipods/emulator/'+id+'.mp3'
+      ['camerton','Мөнхийн ус','Camerton','June 24',29.4,'Pop','/covers/cover-camerton.webp','/ipods/emulator/blue-sky.mp3'],
+      ['haranga','Амьдрал','Харанга','The Sound of the Century',28,'Rock','/covers/cover-haranga.webp','/ipods/emulator/afterglow.mp3'],
+      ['hurd','Цэргийн бодол','Хурд','The Best Collection 1',28.7,'Rock','/covers/cover-hurd.webp','/ipods/emulator/steppe.mp3'],
+      ['icetop','Монгол','Ice Top','Монгол',29.4,'Hip-Hop','/covers/cover-icetop.webp','/ipods/emulator/blue-sky.mp3'],
+      ['nisvanis','Нисдэг таваг','Nisvanis','Нисдэг таваг',28,'Alt Rock','/covers/cover-nisvanis.webp','/ipods/emulator/afterglow.mp3'],
+      ['nomintalst','Гэрэл сүүдэр','Номин Талст','Гэрэл сүүдэр',28.7,'Pop','/covers/cover-nomintalst.webp','/ipods/emulator/steppe.mp3'],
+      ['sarantuya','Өнөөдөр ирсэн дурлал','Б.Сарантуяа','Unuudur Irsen Durlal',29.4,'Pop','/covers/cover-sarantuya.webp','/ipods/emulator/blue-sky.mp3']
+    ].map(([,title,artist,album,duration,genre,cover,src]) => ({
+      title, artist, album, duration, genre,
+      cover:location.origin+cover,
+      src:location.origin+src
     }));
     window.ipodTracks = [...(window.frameElement?.localTracks || []), ...demo];
     addEventListener('flutter-first-frame',()=>document.getElementById('loading')?.remove());
