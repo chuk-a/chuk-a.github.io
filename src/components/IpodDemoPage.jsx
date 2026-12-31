@@ -403,7 +403,7 @@ export function IpodDemoPage() {
 
                                 {model === 'classic' ? (
                                     <div className="w-full flex flex-col items-center">
-                                        <div className="emu-device" ref={classipodShellRef}>
+                                        <div className="emu-device emu-device-demo" ref={classipodShellRef}>
                                             <Shell $deviceTheme={faceplateColor === 'black' ? 'black' : 'silver'}>
                                                 <iframe
                                                     key={classicTracks.length}
@@ -417,7 +417,7 @@ export function IpodDemoPage() {
                                             </Shell>
                                         </div>
                                         {classicNotice && (
-                                            <p className="mt-8 text-[11px] font-mono text-[#0066cc]" role="status">
+                                            <p className="mt-4 text-[11px] font-mono text-[#0066cc]" role="status">
                                                 {classicNotice}
                                             </p>
                                         )}
@@ -464,7 +464,7 @@ export function IpodDemoPage() {
                                 )}
 
                                 {model === 'classic' && (
-                                    <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                                         <span className="text-[10px] font-mono text-[#6e6e73] uppercase mr-1">
                                             Их бие:
                                         </span>

@@ -76,4 +76,16 @@
     content:''; position:absolute; inset:0; pointer-events:none;
     box-shadow:inherit; border-radius:inherit;
 }
+.emu-device-demo {
+    width: 268px;
+    aspect-ratio: 370 / 592;
+}
+.emu-device-demo > div {
+    -webkit-box-reflect: none;
+    border-radius: 22px !important;
+    box-shadow: 0 22px 44px -14px rgba(0,0,0,0.18), 0 6px 14px -4px rgba(0,0,0,0.08);
+}
+.emu-device-demo > div:after {
+    box-shadow: inset 0 0 1.8em rgba(85,85,85,0.58);
+}
 .emu-hint { margin-top:38px; text-align:center; font-size:13px; font-weight:600; color:#565b66; z-index:1; }
