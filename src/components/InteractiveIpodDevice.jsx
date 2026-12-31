@@ -110,6 +110,7 @@ export function InteractiveIpodDevice({
     const [navTransition, setNavTransition] = useState({ dir: 'none', tick: 0 });
     const [classicThemeOverride, setClassicThemeOverride] = useState(null);
     const [themeSheetIdx, setThemeSheetIdx] = useState(null);
+    const [coverFlowFlipped, setCoverFlowFlipped] = useState(false);
 
     useEffect(() => {
         setClassicThemeOverride(null);
@@ -493,6 +494,11 @@ export function InteractiveIpodDevice({
             setThemeSheetIdx(null);
             return;
         }
+        if (currentView.screen === 'coverFlow' && coverFlowFlipped) {
+            setCoverFlowFlipped(false);
+            return;
+        }
+        setCoverFlowFlipped(false);
         setNavStack((prev) => {
             if (prev.length <= 1) return prev;
             setNavTransition((t) => ({ dir: 'back', tick: t.tick + 1 }));
@@ -1235,20 +1241,20 @@ export function InteractiveIpodDevice({
                                     {currentView.screen === 'brick' ? (
                                         <IpodBrickGame onQuit={goBack} />
                                     ) : currentView.screen === 'coverFlow' ? (
-                                        /* Authentic Classic 6G/7G 3D Cover Flow Stage */
-                                        <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#171920] via-[#0d0e13] to-[#050507] text-white overflow-hidden select-none">
+                                        /* Authentic Apple Classic 6G/7G White-Stage 3D Cover Flow + Flip Tracklist */
+                                        <div className="flex-1 flex flex-col justify-between bg-white text-[#111113] overflow-hidden select-none relative">
                                             <div
-                                                className="flex-1 relative flex items-center justify-center overflow-hidden"
+                                                className="flex-1 relative flex items-center justify-center overflow-hidden pb-2"
                                                 style={{ perspective: '420px' }}
                                             >
                                                 {SIM_SHOWCASE_COVERS.map((cover, cIdx) => {
                                                     const offset = cIdx - activeListIdx;
                                                     const absOffset = Math.abs(offset);
                                                     const isCenter = offset === 0;
-                                                    const tx = offset * 48;
-                                                    const tz = isCenter ? 0 : -34 - absOffset * 10;
-                                                    const ry = offset === 0 ? 0 : offset < 0 ? 48 : -48;
-                                                    const scale = isCenter ? 1 : 0.76;
+                                                    const tx = offset * 82;
+                                                    const tz = isCenter ? 0 : -28 - absOffset * 10;
+                                                    const ry = offset === 0 ? 0 : offset < 0 ? 44 : -44;
+                                                    const scale = isCenter ? 1 : 0.82;
 
                                                     return (
                                                         <button
@@ -1258,8 +1264,9 @@ export function InteractiveIpodDevice({
                                                                 e.stopPropagation();
                                                                 triggerClick('press');
                                                                 if (isCenter) {
-                                                                    playTrackAt(cover.trackIdx);
+                                                                    setCoverFlowFlipped(true);
                                                                 } else {
+                                                                    setCoverFlowFlipped(false);
                                                                     setNavStack((prev) => [
                                                                         ...prev.slice(0, -1),
                                                                         { ...prev[prev.length - 1], selectedIdx: cIdx },
@@ -1268,49 +1275,102 @@ export function InteractiveIpodDevice({
                                                             }}
                                                             className="absolute transition-all duration-300 ease-out cursor-pointer focus:outline-none"
                                                             style={{
-                                                                width: '66px',
-                                                                height: '66px',
+                                                                width: '74px',
+                                                                height: '74px',
                                                                 zIndex: 20 - absOffset,
-                                                                opacity: absOffset > 2 ? 0 : isCenter ? 1 : 0.85,
+                                                                opacity: absOffset > 2 ? 0 : 1,
                                                                 transform: `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`,
                                                             }}
-                                                            title={isCenter ? 'Тоглуулах' : cover.album}
+                                                            title={isCenter ? 'Цомгийн дуунууд харах' : cover.album}
                                                         >
                                                             <img
                                                                 src={cover.src}
                                                                 alt={cover.alt}
                                                                 draggable={false}
-                                                                className="w-full h-full object-cover rounded-[1px] border border-white/25 shadow-[0_6px_16px_rgba(0,0,0,0.7)]"
+                                                                className="w-full h-full object-cover border border-black/20 shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
                                                             />
-                                                            {/* Glossy Floor Reflection */}
+                                                            {/* Authentic White-Stage Reflection */}
                                                             <div
                                                                 aria-hidden="true"
-                                                                className="absolute left-0 right-0 top-full h-[20px] overflow-hidden opacity-30 pointer-events-none"
+                                                                className="absolute left-0 right-0 top-full h-[22px] overflow-hidden opacity-35 pointer-events-none"
                                                                 style={{
                                                                     transform: 'scaleY(-1)',
-                                                                    maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
-                                                                    WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
+                                                                    maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.7), transparent)',
+                                                                    WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.7), transparent)',
                                                                 }}
                                                             >
                                                                 <img
                                                                     src={cover.src}
                                                                     alt=""
                                                                     draggable={false}
-                                                                    className="w-full h-[66px] object-cover"
+                                                                    className="w-full h-[74px] object-cover"
                                                                 />
                                                             </div>
                                                         </button>
                                                     );
                                                 })}
                                             </div>
-                                            <div className="px-2 pb-2 pt-1 text-center shrink-0">
-                                                <div className="text-[9.5px] font-bold text-white leading-tight truncate">
+                                            <div className="px-2 pb-1.5 pt-0.5 text-center shrink-0 relative z-20 bg-white/85">
+                                                <div className="text-[9.5px] font-bold text-[#111113] leading-tight truncate">
                                                     {SIM_SHOWCASE_COVERS[activeListIdx]?.album}
                                                 </div>
-                                                <div className="text-[8px] font-semibold text-white/70 leading-tight truncate mt-0.5">
+                                                <div className="text-[8px] font-bold text-[#3f3f46] leading-tight truncate mt-0.5">
                                                     {SIM_SHOWCASE_COVERS[activeListIdx]?.artist}
                                                 </div>
                                             </div>
+
+                                            {/* In-place Flipped Album Tracklist Card (Classipod style) */}
+                                            {coverFlowFlipped && (
+                                                <div
+                                                    className="absolute inset-0 z-30 bg-black/20 flex items-center justify-center p-3"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setCoverFlowFlipped(false);
+                                                    }}
+                                                >
+                                                    <div
+                                                        className="w-[146px] rounded-[3px] bg-white border border-black/25 shadow-[0_10px_24px_rgba(0,0,0,0.35)] overflow-hidden"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        <div className="px-2 py-1.5 bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white">
+                                                            <div className="text-[9px] font-bold leading-tight truncate">
+                                                                {SIM_SHOWCASE_COVERS[activeListIdx]?.album}
+                                                            </div>
+                                                            <div className="text-[7px] font-semibold text-white/85 leading-tight truncate">
+                                                                {SIM_SHOWCASE_COVERS[activeListIdx]?.artist}
+                                                            </div>
+                                                        </div>
+                                                        <div className="divide-y divide-[#e5e7eb]">
+                                                            {SIM_TRACKS.map((tr, tIdx) => ({ tr, tIdx }))
+                                                                .filter(
+                                                                    ({ tr, tIdx }) =>
+                                                                        tr.album === SIM_SHOWCASE_COVERS[activeListIdx]?.album ||
+                                                                        tIdx === SIM_SHOWCASE_COVERS[activeListIdx]?.trackIdx
+                                                                )
+                                                                .map(({ tr, tIdx }, rowIdx) => (
+                                                                    <button
+                                                                        key={tr.id}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setCoverFlowFlipped(false);
+                                                                            playTrackAt(tIdx);
+                                                                        }}
+                                                                        className={`w-full px-2 py-1 flex items-center justify-between text-left text-[8.5px] font-bold cursor-pointer ${
+                                                                            rowIdx === 0
+                                                                                ? 'bg-[#e8f2ff] text-[#0c4a9e] hover:bg-[#dcebff]'
+                                                                                : 'text-[#111113] hover:bg-[#f3f4f6]'
+                                                                        }`}
+                                                                    >
+                                                                        <span className="truncate pr-1">{tr.title}</span>
+                                                                        <span className="text-[7.5px] font-mono opacity-75 shrink-0">
+                                                                            {formatTime(tr.durationSec)}
+                                                                        </span>
+                                                                    </button>
+                                                                ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     ) : currentView.screen === 'nowPlaying' ? (
                                         <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#ffffff] to-[#eef2f8]">
