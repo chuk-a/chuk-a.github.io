@@ -279,7 +279,7 @@ export function InteractiveIpodDevice({
             case 'songs':
                 return {
                     title: 'Songs',
-                    splitPreview: false,
+                    splitPreview: isClassicColor,
                     items: SIM_TRACKS.map((t, idx) => ({
                         label: t.title,
                         arrow: false,
@@ -289,7 +289,7 @@ export function InteractiveIpodDevice({
             case 'settings':
                 return {
                     title: 'Settings',
-                    splitPreview: false,
+                    splitPreview: isClassicColor,
                     items: [
                         {
                             label: 'Backlight',
@@ -820,64 +820,91 @@ export function InteractiveIpodDevice({
                                                         }`}
                                                     >
                                                         <span className="truncate pr-1">{item.label}</span>
-                                                        {isSelected && item.arrow && (
-                                                            <svg
-                                                                width="6.5"
-                                                                height="9.5"
-                                                                viewBox="0 0 7 10"
-                                                                fill="none"
-                                                                stroke="#ffffff"
-                                                                strokeWidth="2.1"
-                                                                strokeLinecap="square"
-                                                                strokeLinejoin="miter"
-                                                                className="shrink-0"
-                                                            >
-                                                                <polyline points="1.5,1.5 5.2,5 1.5,8.5" />
-                                                            </svg>
-                                                        )}
+                                                        <span className="shrink-0 flex items-center gap-1">
+                                                            {item.value && (
+                                                                <span
+                                                                    className={`text-[8px] font-semibold ${
+                                                                        isSelected ? 'text-white/95' : 'text-[#6e6e73]'
+                                                                    }`}
+                                                                >
+                                                                    {item.value}
+                                                                </span>
+                                                            )}
+                                                            {isSelected && item.arrow && (
+                                                                <svg
+                                                                    width="6.5"
+                                                                    height="9.5"
+                                                                    viewBox="0 0 7 10"
+                                                                    fill="none"
+                                                                    stroke="#ffffff"
+                                                                    strokeWidth="2.1"
+                                                                    strokeLinecap="square"
+                                                                    strokeLinejoin="miter"
+                                                                    className="shrink-0"
+                                                                >
+                                                                    <polyline points="1.5,1.5 5.2,5 1.5,8.5" />
+                                                                </svg>
+                                                            )}
+                                                        </span>
                                                     </button>
                                                 );
                                             })}
                                         </div>
                                     </div>
 
-                                    {/* Right 50%: Full-Height Moving Ken Burns Album Artwork Showcase */}
+                                    {/* Right 50%: Full-Height Moving Ken Burns Album Artwork & Context Showcase */}
                                     {(() => {
-                                        if (selectedMenuLabel === 'Settings') {
+                                        if (currentView.screen === 'settings' || selectedMenuLabel === 'Settings') {
                                             return (
-                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#d8dde6] via-[#b7c0ce] to-[#8f99ab] flex flex-col items-center justify-center p-2.5 text-[#2c3340] relative overflow-hidden shadow-[inset_3px_0_7px_rgba(0,0,0,0.16)]">
-                                                    <div className="w-[54px] h-[54px] rounded-full bg-gradient-to-b from-white/75 to-white/25 border border-black/15 shadow-[0_6px_14px_rgba(0,0,0,0.18)] flex items-center justify-center">
-                                                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                                                            <circle cx="12" cy="12" r="3" />
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#f1f3f7] via-[#d7dde7] to-[#b5bfce] flex flex-col items-center justify-center p-2.5 text-[#374151] relative overflow-hidden shadow-[inset_3px_0_8px_rgba(0,0,0,0.14)]">
+                                                    <div className="w-[54px] h-[54px] rounded-full bg-gradient-to-b from-[#ffffff] via-[#e2e7ef] to-[#b8c1cf] border border-black/20 shadow-[0_8px_18px_rgba(0,0,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center justify-center">
+                                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3f4756" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                                            <circle cx="12" cy="12" r="3.2" />
                                                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.82 1 1.48 1.05H21a2 2 0 1 1 0 4h-.09c-.66.05-1.22.45-1.51 1.05z" />
                                                         </svg>
                                                     </div>
-                                                    <span className="mt-2 text-[8px] font-bold tracking-tight">Settings</span>
                                                 </div>
                                             );
                                         }
 
                                         if (selectedMenuLabel === 'About') {
                                             return (
-                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#2a2d35] via-[#1b1d23] to-[#111216] flex flex-col items-center justify-center p-2.5 text-white relative overflow-hidden shadow-[inset_3px_0_7px_rgba(0,0,0,0.3)]">
-                                                    <div className="w-[34px] h-[54px] rounded-[4px] bg-gradient-to-b from-[#e4e5e8] to-[#b8bac0] border border-white/50 shadow-[0_6px_16px_rgba(0,0,0,0.5)] flex flex-col items-center justify-between p-[4px]">
-                                                        <div className="w-full h-[22px] rounded-[1.5px] bg-[#1c2331]" />
-                                                        <div className="w-[18px] h-[18px] rounded-full bg-[#242529] flex items-center justify-center">
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#f6f7fa] via-[#e4e8ef] to-[#cfd6e2] flex flex-col items-center justify-center p-2.5 text-[#1d1d1f] relative overflow-hidden shadow-[inset_3px_0_8px_rgba(0,0,0,0.14)]">
+                                                    <div className="w-[38px] h-[60px] rounded-[4px] bg-gradient-to-b from-[#f2f3f6] to-[#c4c8d1] border border-black/25 shadow-[0_8px_16px_rgba(0,0,0,0.22)] flex flex-col items-center justify-between p-[4px]">
+                                                        <div className="w-full h-[24px] rounded-[1.5px] bg-[#1c2331]" />
+                                                        <div className="w-[20px] h-[20px] rounded-full bg-[#242529] flex items-center justify-center">
                                                             <div className="w-[6px] h-[6px] rounded-full bg-[#45474f]" />
                                                         </div>
                                                     </div>
-                                                    <span className="mt-2 text-[8px] font-bold tracking-tight">
+                                                    <span className="mt-2 text-[8.5px] font-bold tracking-tight text-[#2c3340]">
                                                         {customCap || activeModelMeta.stockCapacity}
                                                     </span>
                                                 </div>
                                             );
                                         }
 
-                                        const activeCoverSlot =
-                                            selectedMenuLabel === 'Now Playing'
-                                                ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
-                                                : (showcaseIdx + activeListIdx) % SIM_SHOWCASE_COVERS.length;
-                                        const resolvedSlot = activeCoverSlot >= 0 ? activeCoverSlot : 0;
+                                        if (selectedMenuLabel === 'Shuffle Songs') {
+                                            return (
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#2c3446] via-[#1b202d] to-[#0f121a] flex flex-col items-center justify-center p-2.5 text-white relative overflow-hidden shadow-[inset_3px_0_8px_rgba(0,0,0,0.3)]">
+                                                    <svg width="40" height="30" viewBox="0 0 24 18" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                                        <polyline points="17 1 22 4.5 17 8" />
+                                                        <polyline points="17 10 22 13.5 17 17" />
+                                                        <path d="M2 4.5h6l8 9h6" />
+                                                        <path d="M2 13.5h6l8-9h6" />
+                                                    </svg>
+                                                </div>
+                                            );
+                                        }
+
+                                        const trackCoverIdx =
+                                            currentView.screen === 'songs'
+                                                ? SIM_SHOWCASE_COVERS.findIndex(
+                                                    (c) => c.src === SIM_TRACKS[activeListIdx]?.coverImg
+                                                )
+                                                : selectedMenuLabel === 'Now Playing'
+                                                    ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
+                                                    : (showcaseIdx + activeListIdx) % SIM_SHOWCASE_COVERS.length;
+                                        const resolvedSlot = trackCoverIdx >= 0 ? trackCoverIdx : 0;
 
                                         return (
                                             <div className="w-1/2 h-full relative overflow-hidden bg-[#101216]">
@@ -1083,7 +1110,7 @@ export function InteractiveIpodDevice({
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="flex-1 flex flex-col py-0.5 overflow-hidden bg-white">
+                                        <div className="flex-1 flex flex-col py-0 overflow-hidden bg-white">
                                             {visibleItems.map((item, idx) => {
                                                 const actualIdx = windowStart + idx;
                                                 const isSelected = actualIdx === activeListIdx && currentView.screen !== 'about';
@@ -1102,10 +1129,10 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className={`w-full px-2.5 py-[3px] flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
+                                                        className={`w-full h-[18px] px-2.5 flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
                                                             isSelected
                                                                 ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white border-y border-[#1050a8]/60'
-                                                                : 'text-[#0a0a0c] hover:bg-[#f2f4f8]'
+                                                                : 'text-[#0a0a0c] hover:bg-black/[0.03]'
                                                         }`}
                                                     >
                                                         <span className="truncate pr-1">{item.label}</span>
