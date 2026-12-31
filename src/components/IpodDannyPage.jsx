@@ -106,7 +106,7 @@ export function IpodDannyPage() {
 
     const [previewModel, setPreviewModel] = useState('classic');
     const [previewMiniColor, setPreviewMiniColor] = useState('pink');
-    const [previewFlat, setPreviewFlat] = useState(false);
+    const [previewFlat, setPreviewFlat] = useState(true);
     const [previewClicker, setPreviewClicker] = useState(true);
 
     // Lightbox Modal States
