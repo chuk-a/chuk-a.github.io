@@ -1,9 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
 import { InteractiveIpodDevice } from './InteractiveIpodDevice';
 import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
+import { Shell } from './ipodjs/Shell.jsx';
+import { readTrack } from './ipodAudioMeta';
+import './ipod-emulator.css';
+
+const CLASSIPOD_PLAYER = '/ipods/classipod/index.html';
+const CLASSIPOD_EMU_ROOT = '/ipods/emulator/';
+
+function probeAudioDuration(src) {
+    return new Promise((resolve) => {
+        const audio = new Audio();
+        const finish = (val) => {
+            clearTimeout(timer);
+            audio.onloadedmetadata = audio.onerror = null;
+            audio.removeAttribute('src');
+            resolve(val);
+        };
+        const timer = setTimeout(() => finish(0), 8000);
+        audio.preload = 'metadata';
+        audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) ? audio.duration : 0);
+        audio.onerror = () => finish(0);
+        audio.src = src;
+    });
+}
 
 const MODEL_STORY = {
     classic: {
@@ -108,14 +131,93 @@ export function IpodDemoPage() {
     const [model, setModel] = useState('classic');
     const [miniColor, setMiniColor] = useState('pink');
     const [faceplateColor, setFaceplateColor] = useState('silver');
-    const [clickwheelColor, setClickwheelColor] = useState('silver');
-    const [flat, setFlat] = useState(true);
+    const clickwheelColor = 'silver';
+    const flat = true;
     const [backlight, setBacklight] = useState(true);
     const [clickerEnabled, setClickerEnabled] = useState(true);
+    const [classicTracks, setClassicTracks] = useState([]);
+    const [classicNotice, setClassicNotice] = useState('');
+    const classipodShellRef = useRef(null);
+    const classicFileInputRef = useRef(null);
+    const classicUrlsRef = useRef(new Set());
+    const classicBusyRef = useRef(false);
+    const classicActiveRef = useRef(true);
 
     const activeMeta = IPOD_MODELS.find((m) => m.id === model) || IPOD_MODELS[0];
     const story = MODEL_STORY[model] || MODEL_STORY.classic;
     const storePath = isIpodDedicatedSite() ? '/' : '/ipod-mongolia';
+
+    useEffect(() => {
+        classicActiveRef.current = true;
+        const urls = classicUrlsRef.current;
+        return () => {
+            classicActiveRef.current = false;
+            urls.forEach((u) => URL.revokeObjectURL(u));
+            urls.clear();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (model !== 'classic') return undefined;
+        const shell = classipodShellRef.current;
+        if (!shell) return undefined;
+        function updateSize() {
+            const width = window.devicePixelRatio >= 1.5 ? 455 : 450;
+            shell.style.setProperty('--screen-width', `${width}px`);
+            shell.style.setProperty('--scale', String(shell.getBoundingClientRect().width / width));
+        }
+        updateSize();
+        const observer = new ResizeObserver(updateSize);
+        observer.observe(shell);
+        window.addEventListener('resize', updateSize);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', updateSize);
+        };
+    }, [model]);
+
+    const addClassicFiles = async (files) => {
+        if (classicBusyRef.current || !files?.length) return;
+        classicBusyRef.current = true;
+        setClassicNotice('Дууны мэдээллийг уншиж байна…');
+        try {
+            const additions = [];
+            const ids = new Set(classicTracks.map((tr) => tr.id));
+            for (const file of Array.from(files)) {
+                if (!classicActiveRef.current) return;
+                const id = JSON.stringify([file.name, file.size, file.lastModified]);
+                if (ids.has(id) || !(/\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(file.name) || file.type.startsWith('audio/'))) continue;
+                const src = URL.createObjectURL(file);
+                classicUrlsRef.current.add(src);
+                const [meta, duration] = await Promise.all([readTrack(file), probeAudioDuration(src)]);
+                if (!classicActiveRef.current) return;
+                if (!duration) {
+                    URL.revokeObjectURL(src);
+                    classicUrlsRef.current.delete(src);
+                    continue;
+                }
+                ids.add(id);
+                const cover = meta.cover
+                    ? (() => {
+                          const cUrl = URL.createObjectURL(meta.cover);
+                          classicUrlsRef.current.add(cUrl);
+                          return cUrl;
+                      })()
+                    : `${window.location.origin}${CLASSIPOD_EMU_ROOT}blue-sky.png`;
+                additions.push({ ...meta, id, src, duration, cover, mime: meta.cover?.type || 'image/png' });
+            }
+            if (additions.length) {
+                setClassicTracks((prev) => [...prev, ...additions]);
+            }
+            setClassicNotice(
+                additions.length
+                    ? `${additions.length} дуу нэмлээ · Music → Songs`
+                    : 'Өөр аудио файл сонгоно уу.'
+            );
+        } finally {
+            classicBusyRef.current = false;
+        }
+    };
 
     const cycleModel = () => {
         const order = IPOD_MODELS.map((m) => m.id);
@@ -167,6 +269,12 @@ export function IpodDemoPage() {
                     </Link>
 
                     <div className="flex items-center gap-2">
+                        <Link
+                            to="/emulator"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#ebebf0] border border-[#d2d2d7] text-[#1d1d1f] text-xs font-semibold transition-all"
+                        >
+                            <span>Бүтэн дэлгэц эмулятор</span>
+                        </Link>
                         <Link
                             to="/ipod"
                             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-neutral-800 text-white text-xs font-semibold transition-all shadow-xs"
@@ -232,57 +340,102 @@ export function IpodDemoPage() {
                             <div className="w-full max-w-lg mx-auto py-2 flex flex-col items-center">
                                 <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
                                     <div className="flex flex-wrap items-center justify-center gap-1.5">
-                                        {model === 'classic' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setFlat((prev) => !prev)}
-                                                className="bg-white hover:bg-[#f5f5f7] text-[10px] font-mono px-2.5 py-1 rounded-full border border-[#d2d2d7] text-[#1d1d1f] transition-colors cursor-pointer"
-                                            >
-                                                {flat ? '3D харах' : 'Эгц харах'}
-                                            </button>
+                                        {model === 'classic' ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => classicFileInputRef.current?.click()}
+                                                    className="bg-[#1d1d1f] hover:bg-[#0071e3] text-[10px] font-mono px-3 py-1 rounded-full text-white font-semibold transition-colors cursor-pointer"
+                                                >
+                                                    + Дуу нэмэх
+                                                </button>
+                                                <Link
+                                                    to="/emulator"
+                                                    className="bg-white hover:bg-[#f5f5f7] text-[10px] font-mono px-2.5 py-1 rounded-full border border-[#d2d2d7] text-[#1d1d1f] transition-colors"
+                                                >
+                                                    Бүтэн дэлгэц →
+                                                </Link>
+                                                <input
+                                                    type="file"
+                                                    accept="audio/*,.mp3,.m4a,.ogg,.flac,.wav,.aac"
+                                                    ref={classicFileInputRef}
+                                                    multiple
+                                                    hidden
+                                                    onChange={(e) => {
+                                                        addClassicFiles(e.target.files);
+                                                        e.target.value = '';
+                                                    }}
+                                                />
+                                            </>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setBacklight((b) => !b)}
+                                                    className={`text-[10px] font-mono px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                                                        backlight
+                                                            ? 'bg-[#0071e3]/10 border-[#0071e3]/30 text-[#0066cc] font-semibold'
+                                                            : 'bg-white border-[#d2d2d7] text-[#6e6e73]'
+                                                    }`}
+                                                >
+                                                    {backlight ? 'Гэрэл: On' : 'Гэрэл: Off'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setClickerEnabled((c) => !c)}
+                                                    className={`text-[10px] font-mono px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                                                        clickerEnabled
+                                                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 font-semibold'
+                                                            : 'bg-white border-[#d2d2d7] text-[#6e6e73]'
+                                                    }`}
+                                                >
+                                                    {clickerEnabled ? 'Дуу: On' : 'Дуу: Off'}
+                                                </button>
+                                            </>
                                         )}
-                                        <button
-                                            type="button"
-                                            onClick={() => setBacklight((b) => !b)}
-                                            className={`text-[10px] font-mono px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                                                backlight
-                                                    ? 'bg-[#0071e3]/10 border-[#0071e3]/30 text-[#0066cc] font-semibold'
-                                                    : 'bg-white border-[#d2d2d7] text-[#6e6e73]'
-                                            }`}
-                                        >
-                                            {backlight ? 'Гэрэл: On' : 'Гэрэл: Off'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setClickerEnabled((c) => !c)}
-                                            className={`text-[10px] font-mono px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                                                clickerEnabled
-                                                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 font-semibold'
-                                                    : 'bg-white border-[#d2d2d7] text-[#6e6e73]'
-                                            }`}
-                                        >
-                                            {clickerEnabled ? 'Дуу: On' : 'Дуу: Off'}
-                                        </button>
                                     </div>
                                     <span className="bg-white text-[10px] font-mono px-2.5 py-1 rounded-full border border-[#d2d2d7] text-[#424245] font-semibold">
                                         {activeMeta.shortName}
                                     </span>
                                 </div>
 
-                                <InteractiveIpodDevice
-                                    model={model}
-                                    miniColor={miniColor}
-                                    faceplateColor={faceplateColor}
-                                    clickwheelColor={clickwheelColor}
-                                    flat={flat}
-                                    theme="light"
-                                    backlight={backlight}
-                                    onToggleBacklight={() => setBacklight((b) => !b)}
-                                    initialScreen="menu"
-                                    clickerEnabled={clickerEnabled}
-                                    onToggleClicker={() => setClickerEnabled((c) => !c)}
-                                    onChassisClick={cycleModel}
-                                />
+                                {model === 'classic' ? (
+                                    <div className="w-full flex flex-col items-center">
+                                        <div className="emu-device" ref={classipodShellRef}>
+                                            <Shell $deviceTheme={faceplateColor === 'black' ? 'black' : 'silver'}>
+                                                <iframe
+                                                    key={classicTracks.length}
+                                                    title="ClassiPod"
+                                                    src={CLASSIPOD_PLAYER}
+                                                    ref={(el) => {
+                                                        if (el) el.localTracks = classicTracks;
+                                                    }}
+                                                    allow="autoplay"
+                                                />
+                                            </Shell>
+                                        </div>
+                                        {classicNotice && (
+                                            <p className="mt-8 text-[11px] font-mono text-[#0066cc]" role="status">
+                                                {classicNotice}
+                                            </p>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <InteractiveIpodDevice
+                                        model={model}
+                                        miniColor={miniColor}
+                                        faceplateColor={faceplateColor}
+                                        clickwheelColor={clickwheelColor}
+                                        flat={flat}
+                                        theme="light"
+                                        backlight={backlight}
+                                        onToggleBacklight={() => setBacklight((b) => !b)}
+                                        initialScreen="menu"
+                                        clickerEnabled={clickerEnabled}
+                                        onToggleClicker={() => setClickerEnabled((c) => !c)}
+                                        onChassisClick={cycleModel}
+                                    />
+                                )}
 
                                 {/* Swatches for Mini / Classic */}
                                 {model === 'mini' && (
@@ -309,52 +462,33 @@ export function IpodDemoPage() {
                                 )}
 
                                 {model === 'classic' && (
-                                    <div className="mt-4 flex flex-col items-center gap-2">
-                                        <div className="flex flex-wrap items-center justify-center gap-2">
-                                            <span className="text-[10px] font-mono text-[#6e6e73] uppercase mr-1">
-                                                Их бие:
-                                            </span>
-                                            {CLASSIC_FINISHES.map((c) => (
-                                                <button
-                                                    key={c.id}
-                                                    type="button"
-                                                    onClick={() => setFaceplateColor(c.id)}
-                                                    aria-label={`Classic ${c.label}`}
-                                                    className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
-                                                        faceplateColor === c.id
-                                                            ? 'ring-2 ring-[#0071e3] scale-110 border-transparent'
-                                                            : 'border-black/15 hover:scale-105'
-                                                    }`}
-                                                    style={{ backgroundColor: c.hex }}
-                                                    title={c.label}
-                                                />
-                                            ))}
-                                        </div>
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="text-[10px] font-mono text-[#6e6e73] uppercase">
-                                                Wheel:
-                                            </span>
-                                            {['black', 'silver', 'red'].map((wc) => (
-                                                <button
-                                                    key={wc}
-                                                    type="button"
-                                                    onClick={() => setClickwheelColor(wc)}
-                                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono border cursor-pointer transition-colors ${
-                                                        clickwheelColor === wc
-                                                            ? 'bg-[#1d1d1f] text-white border-[#1d1d1f] font-semibold'
-                                                            : 'bg-white text-[#424245] border-[#d2d2d7] hover:border-[#86868b]'
-                                                    }`}
-                                                >
-                                                    {wc}
-                                                </button>
-                                            ))}
-                                        </div>
+                                    <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                                        <span className="text-[10px] font-mono text-[#6e6e73] uppercase mr-1">
+                                            Их бие:
+                                        </span>
+                                        {CLASSIC_FINISHES.filter((c) => c.id === 'silver' || c.id === 'black').map((c) => (
+                                            <button
+                                                key={c.id}
+                                                type="button"
+                                                onClick={() => setFaceplateColor(c.id)}
+                                                aria-label={`Classic ${c.label}`}
+                                                className={`px-3 py-1 rounded-full text-[10px] font-mono border cursor-pointer transition-colors ${
+                                                    faceplateColor === c.id
+                                                        ? 'bg-[#1d1d1f] text-white border-[#1d1d1f] font-semibold'
+                                                        : 'bg-white text-[#424245] border-[#d2d2d7] hover:border-[#86868b]'
+                                                }`}
+                                            >
+                                                {c.label}
+                                            </button>
+                                        ))}
                                     </div>
                                 )}
 
                                 <p className="mt-4 text-[11px] text-[#6e6e73] text-center leading-relaxed">
                                     {model === '3g'
                                         ? '4 ширхэг дугуй товчоор удирдаж, их бие дээр дарж загвараа солиорой.'
+                                        : model === 'classic'
+                                        ? 'Цагаан дугуйг тойруулан эргүүлж, голын товчоор сонгоно уу · Music → Cover Flow'
                                         : 'Их бие дээр дарж загвар солих · Цагиргийг тойруулах эсвэл MENU / Select дарж удирдана уу.'}
                                 </p>
                             </div>

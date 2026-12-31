@@ -159,6 +159,16 @@ if (isCloudflareBuild) {
             image: OG_IMAGE,
             jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/demo`, OG_IMAGE),
         },
+        {
+            route: 'emulator',
+            title: 'iPod Mongolia — iPod Classic Эмулятор',
+            description:
+                'Бодит ClassiPod цэс, Cover Flow болон дуу тоглуулагчтай iPod Classic интерактив эмулятор. Өөрийн дууг нэмж сонсох боломжтой.',
+            url: `${ORIGIN}/emulator`,
+            canonical: `${ORIGIN}/emulator`,
+            image: OG_IMAGE,
+            jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/emulator`, OG_IMAGE),
+        },
     ];
     writeRouteHtmlFiles(ipodRoutes);
     writeSeoFiles({
@@ -167,6 +177,7 @@ if (isCloudflareBuild) {
             { loc: `${ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
             { loc: `${ORIGIN}/ipod`, changefreq: 'weekly', priority: '0.8' },
             { loc: `${ORIGIN}/demo`, changefreq: 'weekly', priority: '0.7' },
+            { loc: `${ORIGIN}/emulator`, changefreq: 'weekly', priority: '0.7' },
         ],
     });
 
@@ -230,6 +241,16 @@ if (isCloudflareBuild) {
             jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/demo`, OG_IMAGE),
         },
         {
+            route: 'emulator',
+            title: 'iPod Mongolia — iPod Classic Эмулятор',
+            description:
+                'Бодит ClassiPod цэс, Cover Flow болон дуу тоглуулагчтай iPod Classic интерактив эмулятор. Өөрийн дууг нэмж сонсох боломжтой.',
+            url: `${ORIGIN}/emulator`,
+            canonical: `${ORIGIN}/emulator`,
+            image: OG_IMAGE,
+            jsonLd: buildStoreJsonLd(ORIGIN, `${ORIGIN}/emulator`, OG_IMAGE),
+        },
+        {
             route: 'blackhole',
             title: 'Gargantua 3D — Chuka',
             description: 'Interactive real-time WebGL Gargantua black hole shader experience.',
@@ -254,6 +275,7 @@ if (isCloudflareBuild) {
             { loc: `${ORIGIN}/ipod-mongolia`, changefreq: 'daily', priority: '1.0' },
             { loc: `${ORIGIN}/ipod`, changefreq: 'weekly', priority: '0.8' },
             { loc: `${ORIGIN}/demo`, changefreq: 'weekly', priority: '0.7' },
+            { loc: `${ORIGIN}/emulator`, changefreq: 'weekly', priority: '0.7' },
             { loc: `${ORIGIN}/blackhole`, changefreq: 'monthly', priority: '0.5' },
             { loc: `${ORIGIN}/radiant`, changefreq: 'monthly', priority: '0.5' },
         ],

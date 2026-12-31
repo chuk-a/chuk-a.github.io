@@ -50,7 +50,7 @@ export const MINI_COLORS = [
 ];
 
 export const SIM_SHOWCASE_COVERS = [
-    { src: '/covers/cover-camerton.webp', alt: 'Camerton — Мөнхийн ус', album: 'Мөнхийн ус', artist: 'Camerton', trackIdx: 0 },
+    { src: '/covers/cover-camerton.webp', alt: 'Camerton — June 24', album: 'June 24', artist: 'Camerton', trackIdx: 0 },
     { src: '/covers/cover-khurd.webp', alt: 'Харанга — Амьдрал', album: 'Амьдрал', artist: 'Харанга', trackIdx: 1 },
     { src: '/covers/cover-lemons.webp', alt: 'The Lemons — Цаг агаар', album: 'Цаг агаар', artist: 'The Lemons', trackIdx: 2 },
     { src: '/covers/cover-opozit.webp', alt: 'Opozit — Харц ялдам', album: 'Харц ялдам', artist: 'Opozit', trackIdx: 3 },
@@ -63,7 +63,7 @@ export const SIM_TRACKS = [
         id: 'munhiin-us',
         title: 'Мөнхийн ус',
         artist: 'Camerton',
-        album: 'Мөнхийн ус',
+        album: 'June 24',
         durationSec: 252,
         initialSec: 84,
         badge: 'CM',
@@ -129,7 +129,7 @@ export const SIM_TRACKS = [
         id: 'udaanaar',
         title: 'Удаанаар',
         artist: 'Bold',
-        album: 'Мөнхийн ус',
+        album: 'June 24',
         durationSec: 242,
         initialSec: 75,
         badge: 'BL',

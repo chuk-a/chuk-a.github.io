@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; object-src 'none'">
+  <title>ClassiPod · iPod Mongolia</title>
+  <style>body{margin:0;background:transparent;display:grid;place-items:center;height:100vh;font:700 20px system-ui;color:#40434c}</style>
+</head>
+<body>
+  <div id="loading">iPod Mongolia</div>
+  <script>
+    const demo = [
+      ['blue-sky','Blue Sky','Хөх тэнгэр',29.4,'Electronic'],
+      ['afterglow','Afterglow','Улаанбаатар',28,'Jazz'],
+      ['steppe','Талын салхи','Нүүдэл',28.7,'Folk']
+    ].map(([id,title,album,duration,genre]) => ({
+      title, album, duration, genre, artist:'iPod Mongolia',
+      cover:location.origin+'/ipods/emulator/'+id+'.png',
+      src:location.origin+'/ipods/emulator/'+id+'.mp3'
+    }));
+    window.ipodTracks = [...(window.frameElement?.localTracks || []), ...demo];
+    addEventListener('flutter-first-frame',()=>document.getElementById('loading')?.remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
