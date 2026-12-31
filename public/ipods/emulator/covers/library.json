@@ -1,0 +1,189 @@
+[
+  {
+    "album": "The Sound of the Century",
+    "artist": "Харанга",
+    "cover": "/ipods/emulator/covers/haranga.webp",
+    "artistAliases": [
+      "Haranga"
+    ],
+    "albumAliases": [
+      "Sound of the Century"
+    ]
+  },
+  {
+    "album": "The Best Collection 1",
+    "artist": "Хурд",
+    "cover": "/ipods/emulator/covers/hurd.webp",
+    "artistAliases": [
+      "Hurd"
+    ],
+    "albumAliases": [
+      "The Best Collection",
+      "Best Collection 1"
+    ]
+  },
+  {
+    "album": "Монгол",
+    "artist": "Ice Top",
+    "cover": "/ipods/emulator/covers/ice-top.webp",
+    "artistAliases": [
+      "Айс Топ",
+      "Айс-Топ"
+    ],
+    "albumAliases": [
+      "Mongol"
+    ]
+  },
+  {
+    "album": "Нисдэг таваг",
+    "artist": "Нисванис",
+    "cover": "/ipods/emulator/covers/nisvanis.webp",
+    "artistAliases": [
+      "Nisvanis"
+    ],
+    "albumAliases": [
+      "Nisdeg Tavag"
+    ]
+  },
+  {
+    "album": "Гэрэл сүүдэр",
+    "artist": "Номин Талст",
+    "cover": "/ipods/emulator/covers/nomin-talst.webp",
+    "artistAliases": [
+      "Nomin Talst"
+    ],
+    "albumAliases": [
+      "Gerel Suuder"
+    ]
+  },
+  {
+    "album": "Өнөөдөр ирсэн дурлал",
+    "artist": "Б. Сарантуяа",
+    "cover": "/ipods/emulator/covers/sarantuya.webp",
+    "artistAliases": [
+      "Сарантуяа",
+      "Sarantuya",
+      "Sarantuya B.",
+      "B. Sarantuya"
+    ],
+    "albumAliases": [
+      "Unuudur Irsen Durlal"
+    ]
+  },
+  {
+    "album": "Нандин учрал",
+    "artist": "Т. Ариунаа",
+    "cover": "/ipods/emulator/covers/ariunaa.webp",
+    "artistAliases": [
+      "Ariunaa",
+      "Ариунаа",
+      "T. Ariunaa"
+    ],
+    "albumAliases": [
+      "Nandin Uchral"
+    ]
+  },
+  {
+    "album": "Freedom",
+    "artist": "Татар",
+    "cover": "/ipods/emulator/covers/tatar.webp",
+    "artistAliases": [
+      "Tatar"
+    ],
+    "albumAliases": []
+  },
+  {
+    "album": "My Voice",
+    "artist": "Наран",
+    "cover": "/ipods/emulator/covers/naran.webp",
+    "artistAliases": [
+      "Naran"
+    ],
+    "albumAliases": []
+  },
+  {
+    "album": "хүн",
+    "artist": "mxrningstar",
+    "cover": "/ipods/emulator/covers/mxrningstar.webp",
+    "artistAliases": [
+      "Mxrningstar"
+    ],
+    "albumAliases": [
+      "hun",
+      "khun"
+    ]
+  },
+  {
+    "album": "Rumble of Thunder",
+    "artist": "The HU",
+    "cover": "/ipods/emulator/covers/the-hu.webp",
+    "artistAliases": [
+      "HU",
+      "Хү",
+      "The Hu"
+    ],
+    "albumAliases": []
+  },
+  {
+    "album": "Digital",
+    "artist": "Digital",
+    "cover": "/ipods/emulator/covers/digital.webp",
+    "artistAliases": [
+      "Дижитал"
+    ],
+    "albumAliases": []
+  },
+  {
+    "album": "Би чамд...",
+    "artist": "Mon Ta Rap",
+    "cover": "/ipods/emulator/covers/mon-ta-rap.webp",
+    "artistAliases": [
+      "Мон Та Рэп",
+      "Мон Та Рап",
+      "Mon-Ta-Rap"
+    ],
+    "albumAliases": [
+      "Би чамд 2003",
+      "Bi Chamd"
+    ]
+  },
+  {
+    "album": "За!..",
+    "artist": "2 хүү",
+    "cover": "/ipods/emulator/covers/za.webp",
+    "artistAliases": [
+      "2 Khuu",
+      "Two Boys",
+      "2Хүү",
+      "2 Хүү"
+    ],
+    "albumAliases": [
+      "Za"
+    ]
+  },
+  {
+    "album": "Сүнс буцаж ирсэн нь",
+    "artist": "Сүнс",
+    "cover": "/ipods/emulator/covers/suns.webp",
+    "artistAliases": [
+      "Suns",
+      "СҮНС SUNS"
+    ],
+    "albumAliases": [
+      "Буцаж ирсэн нь",
+      "Suns Butsaj Irsen Ni"
+    ]
+  },
+  {
+    "album": "Төгсөшгүй",
+    "artist": "Камертон",
+    "cover": "/ipods/emulator/covers/camerton.webp",
+    "artistAliases": [
+      "Camerton"
+    ],
+    "albumAliases": [
+      "Tugsushgui",
+      "Togsoshgui"
+    ]
+  }
+]

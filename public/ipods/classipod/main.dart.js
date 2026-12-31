@@ -52599,7 +52599,7 @@ $2(a,b){return B.Wh},
 $S:11}
 A.b1V.prototype={
 $3(a,b,c){var s=null,r=$.QA()
-return A.mQ(s,A.aEB(new A.aq_(),new A.cg(s,new A.HT(new A.Y0(new A.FJ(c,this.a.t(0,$.b8C(),t.ea),s),r),s),s,!1,s)),s,s,s,t.z)},
+return A.mQ(s,A.aEB(new A.aq_(),new A.cg(s,new A.HT(new A.Y0(new A.FJ(c,this.a.t(0,$.b8C(),t.ea),s),r),s),B.b7,!1,s)),s,s,s,t.z)},
 $S:298}
 A.b1U.prototype={
 $2(a,b){return A.bbS(null,B.aBu,b.y,null,null,t.z)},
@@ -55786,7 +55786,7 @@ if(r!=null)r.cE(0,s.gkT())
 s.eW$=null
 s.di()}}
 A.kI.prototype={
-K(a){var s,r,q=null,p=this.d,o=B.dc.ei(p?B.a4.cT(a):B.a9.cT(a)),n=p?B.eL:q
+K(a){var s,r,q=null,p=this.d,o=B.ipodMenuType.ei(p?B.a4.cT(a):B.a9.cT(a)),n=p?B.eL:q
 if(p)s=A.bO(a).geZ()===B.J?B.br:B.b9
 else s=q
 r=A.c([new A.db(1,B.ae,new A.hh(this.c,p,o,B.aC,q),q)],t.p)
@@ -56377,12 +56377,44 @@ $S:0}
 A.apQ.prototype={
 $0(){this.a.jZ$=!1},
 $S:0}
+A.ipodCoverAlbums=function(albums,featuredOnly=false) {
+  const covers=window.ipodCovers;
+  const remaining=Array.from(albums).filter(album=>!window.ipodDemoCovers.has(album.b));
+  const featured=covers.map(cover=>{
+    const match=remaining.findIndex(album=>album.a===cover.album&&album.c===cover.artist);
+    if(match!==-1)return remaining.splice(match,1)[0];
+    return new A.df(cover.album,cover.cover,cover.artist,A.c([],t.r));
+  });
+  return A.c(featuredOnly?featured:[...featured,...remaining],t.u);
+};
+const catalogOrder = new Intl.Collator('mn', {numeric:true,sensitivity:'base'});
+A.ipodBrowseAlbums=function(albums,artist) {
+  const entries = Array.from(albums);
+  for (const cover of window.ipodCovers) {
+    if (artist && cover.artist !== artist) continue;
+    if (!entries.some(album => album.a === cover.album && album.c === cover.artist)) {
+      entries.push(new A.df(cover.album,cover.cover,cover.artist,A.c([],t.r)));
+    }
+  }
+  entries.sort((left,right) => catalogOrder.compare(left.a,right.a) || catalogOrder.compare(left.c,right.c));
+  return A.c(entries,t.u);
+};
+A.ipodBrowseArtists=function(artists) {
+  const names = new Set(artists);
+  for (const cover of window.ipodCovers) names.add(cover.artist);
+  return A.c([...names].sort(catalogOrder.compare),t.s);
+};
+A.ipodOpenCover=function(album) {
+  if (!album || !J.cE(album.d)) return false;
+  window.ipodOpenAlbum(album.a,album.c,album.b);
+  return true;
+};
 A.FC.prototype={
 aP1(){var s,r,q=this,p=q.gL(),o=$.eR(),n=t.u
-if(J.cE(p.t(0,o,n)))return
+if(J.cE(A.ipodCoverAlbums(p.t(0,o,n))))return
 s=q.IH$
 if(s==null)s=q.rY$
-r=B.h.ex(s,0,J.aW(p.t(0,o,n))-1)
+r=B.h.ex(s,0,J.aW(A.ipodCoverAlbums(p.t(0,o,n)))-1)
 q.IH$=null
 if(r===q.rY$)return
 q.Cu$=q.rY$=r
@@ -56814,8 +56846,8 @@ p=A.bw()
 switch(s.a){case 0:q.sdn(0.45)
 p.sdn(0.15)
 break
-case 1:q.sdn(0.61)
-p.sdn(0.2175)
+case 1:q.sdn(0.622)
+p.sdn(0.224)
 break
 case 2:q.sdn(0.8)
 p.sdn(0.3)
@@ -56843,7 +56875,7 @@ A.aPb.prototype={
 $1(a){return a.d},
 $S:626}
 A.aPc.prototype={
-$2(a,b){var s,r,q,p=this,o=null,n=b.b+40,m=p.a,l=p.b,k=l.d2(),j=l.d2(),i=p.e,h=i.d,g=A.d_(A.dv(o,A.lI(new A.fq(B.ai,o,o,A.bc(A.H(a,B.i,t.J).gbY(),$.b3j(),o,o,o,A.iW(o,o,i.r,o,o,o,o,o,o,o,o,16,o,o,B.aA,o,o,!0,o,o,o,o,o,o,o,o),o),o),h,!0),B.P,!1,o,o,o,o,o,o,new A.aOU(m,a),o,o,o,o,o,o,o,o,o,o,new A.aOV(m),o,o,o),1,o),f=$.ajQ(),e=i.w
+$2(a,b){var s,r,q,p=this,o=null,n=b.b+70,m=p.a,l=p.b,k=l.d2(),j=l.d2(),i=p.e,h=i.d,g=A.d_(A.dv(o,A.lI(new A.fq(B.ai,o,o,A.bc(A.H(a,B.i,t.J).gbY(),$.b3j(),o,o,o,A.iW(o,o,i.r,o,o,o,o,o,"Inter",o,o,18.5,o,o,B.jO,o,o,!0,o,1.2,o,o,o,o,o,o),o),o),h,!0),B.P,!1,o,o,o,o,o,o,new A.aOU(m,a),o,o,o,o,o,o,o,o,o,o,new A.aOV(m),o,o,o),1,o),f=$.ajQ(),e=i.w
 f=A.d_(A.dv(o,new A.aN(o,n*0.2175,A.lI(new A.fq(B.dj,o,o,A.lK(o,o,o,new A.a2Z(e,o),B.Nr),o),h,!0),o),B.P,!1,o,o,o,o,o,o,new A.aOW(m),new A.aP1(m),o,o,o,o,o,o,o,o,o,new A.aP2(m),o,o,o),1,f)
 s=$.Qx()
 r=p.f
@@ -56988,13 +57020,14 @@ return A.j($async$$0,r)},
 $S:1}
 A.Y0.prototype={
 iu(a,b){var s,r,q,p,o=null,n=A.d7(a,B.iE,t.l).w.a,m=t.L9,l=b.dz(A.fA($.cZ(),new A.aqn(),t.M4,m),m).gpG(0),k=l.c
+window.ipodSetFinish(l.b,k)
 m=k==null
 s=m?new A.v6(B.rf,B.eM,l.a):o
 m=m?new A.dP(B.ai,B.ay,B.at,l.b,o,o):o
 r=n.a
 q=n.b
 p=t.p
-return A.c0(A.dH(B.au,A.c([A.fV(o,new A.aN(r,20,B.jt,o),o,o,o,o,0,o),A.fV(0,new A.aN(r,20,B.jt,o),o,o,o,o,o,o),A.fV(o,new A.aN(20,q,B.jt,o),o,o,0,o,o,o),A.fV(o,new A.aN(20,q,B.jt,o),o,o,o,0,o,o),A.a4g(!0,A.fJ(new A.hx(B.QU,A.bs(A.c([new A.Y1(this.e,$.b8k()),B.aBt,new A.FI($.ajM()),B.qn],p),B.v,B.y,B.u),o),o,o),!0,B.XK,!0,!0)],p),B.O,B.dO,o),new A.bo(k,s,o,o,o,m,o,B.F),B.H)}}
+return A.c0(A.dH(B.au,A.c([A.a4g(!0,A.fJ(new A.hx(B.QU,A.bs(A.c([new A.Y1(this.e,$.b8k()),B.qn,new A.FI($.ajM()),B.qn],p),B.v,B.y,B.u),o),o,o),!0,B.XK,!0,!0)],p),B.O,B.dO,o),new A.bo(o,o,o,o,o,o,o,B.F),B.H)}}
 A.aqn.prototype={
 $1(a){return a.b},
 $S:172}
@@ -57005,7 +57038,7 @@ s=A.d7(a,B.iE,n).w
 r=B.W_.cT(a)
 q=A.anA(8)
 p=A.lB(B.W5.cT(a),5)
-return A.b8Z(!m,A.om(o,A.jv(this.e,A.d7(a,o,n).w.aFJ(new A.a6(s.a.a-40-10,300))),B.O,o,o,new A.bo(r,o,p,q,o,o,o,B.F),o,310,o,o,o,o,1/0))}}
+return A.b8Z(!m,A.om(o,A.jv(this.e,A.d7(a,o,n).w.aFJ(new A.a6(s.a.a-70-10,300))),B.O,o,o,new A.bo(r,o,p,q,o,o,o,B.F),o,310,o,o,o,o,1/0))}}
 A.aqr.prototype={
 $1(a){return a.e},
 $S:175}
@@ -57048,7 +57081,7 @@ I(){return"_MainMenuDisplayItems."+this.b},
 ey(a,b){switch(this.a){case 0:return A.H(b,B.i,t.J).gaH()
 case 1:return A.H(b,B.i,t.J).gah()
 case 2:return A.H(b,B.i,t.J).gaj()
-case 3:return A.H(b,B.i,t.J).gae()}}}
+case 3:return A.H(b,B.i,t.J).gae();default:return this.b}}}
 A.Hk.prototype={
 d0(){return new A.acr(null,0,0,30,30,$,new A.bl(-1,$.ao(),t.e))}}
 A.acr.prototype={
@@ -57060,6 +57093,7 @@ ut(a){return this.avE(a)},
 avE(a){var s=0,r=A.k(t.H),q=this,p
 var $async$ut=A.f(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:q.cH(new A.aRJ(q,a))
+if(a.a>=4){window.ipodOpenSection(a.b);s=3;break}
 case 2:switch(a.a){case 0:s=4
 break
 case 3:s=5
@@ -57108,7 +57142,7 @@ case 1:return A.i(q,r)}})
 return A.j($async$AT,r)},
 av3(){var s=this,r=s.c
 if(r==null||A.rd(A.d1(r))!=="menu")return
-switch(B.fb[s.gcR()].a){case 0:s.gL().t(0,$.ej().gcY(),t.ji).shT(B.fH)
+switch(B.fb[s.gcR()].a){default:case 0:s.gL().t(0,$.ej().gcY(),t.ji).shT(B.fH)
 break
 case 1:s.gL().t(0,$.ej().gcY(),t.ji).shT(B.lW)
 break
@@ -57128,7 +57162,7 @@ q=t.Nl
 if(!s.t(0,r,q).ga9L())s.t(0,r,q).De()
 s=p.cD$
 s===$&&A.a()
-return new A.cg(o,A.bs(A.c([A.d_(A.ea(A.ee(s,new A.aRL(p),4,o,o,B.hq,B.N,!1),s),1,o)],t.p),B.v,B.y,B.u),o,!0,o)}}
+return new A.cg(o,A.bs(A.c([A.d_(A.ea(A.ee(s,new A.aRL(p),B.fb.length,o,o,B.hq,B.N,!1),s),1,o)],t.p),B.v,B.y,B.u),o,!0,o)}}
 A.aRJ.prototype={
 $0(){var s=B.b.fF(B.fb,this.b)
 this.a.scR(s)
@@ -57423,7 +57457,7 @@ this.kn()}}
 A.Eg.prototype={
 d0(){return new A.Lc(B.h1,null,null)}}
 A.Lc.prototype={
-Oe(){var s,r=this,q=r.gL().t(0,$.eR(),t.u),p=J.ak(q)
+Oe(){var s,r=this,q=A.ipodCoverAlbums(r.gL().t(0,$.eR(),t.u),true),p=J.ak(q)
 if(p.gcQ(q)){r.cH(new A.aLy(r))
 return}p=p.ms(q,new A.aLz())
 s=A.a2(p,p.$ti.h("x.E"))
@@ -57769,7 +57803,7 @@ gzB(){return"albums"},
 gmb(){return 54},
 goQ(){return 1},
 ghw(){return"albums"},
-gdQ(){return this.gL().t(0,$.eR(),t.u)},
+gdQ(){return A.ipodBrowseAlbums(this.gL().t(0,$.eR(),t.u))},
 eO(){var s=0,r=A.k(t.H),q,p=this
 var $async$eO=A.f(function(a,b){if(a===1)return A.h(b,r)
 for(;;)switch(s){case 0:q=p.OZ(p.gcR())
@@ -57788,28 +57822,28 @@ case 3:s=1
 break
 s=4
 break
-case 5:o=p.c
+case 5:if(A.ipodOpenCover(J.ab(p.gdQ(),a-1))){s=1;break}o=p.c
 o.toString
 s=6
-return A.d(A.lR(o,"albumMoreOptions",J.ab(p.gL().t(0,$.eR(),t.u),a-1),B.D,t.X),$async$AS)
+return A.d(A.lR(o,"albumMoreOptions",J.ab(p.gdQ(),a-1),B.D,t.X),$async$AS)
 case 6:case 4:case 1:return A.i(q,r)}})
 return A.j($async$AS,r)},
 OZ(a){var s,r=this,q="albumSongs"
 r.cH(new A.aLo(r,a))
 s=r.c
 if(a===0){s.toString
-A.ec(s,q,new A.df(A.H(s,B.i,t.J).ga6(),null,"",r.gL().t(0,$.j9(),t.lt).gmo()),B.D,B.Gt)}else{s.toString
-A.ec(s,q,J.ab(r.gL().t(0,$.eR(),t.u),a-1),B.D,B.M)}},
+A.ec(s,q,new A.df(A.H(s,B.i,t.J).ga6(),null,"",r.gL().t(0,$.j9(),t.lt).gmo()),B.D,B.Gt)}else{const album=J.ab(r.gdQ(),a-1);if(A.ipodOpenCover(album))return;s.toString
+A.ec(s,q,album,B.D,B.M)}},
 K(a){var s,r,q,p,o=this,n=null,m=o.gL(),l=$.eR(),k=t.u
 m.dz(l,k)
 s=o.a.d
-if(s!=null&&!s.k(0,o.w)){r=J.b8Q(m.t(0,l,k),s)
+if(s!=null&&!s.k(0,o.w)){r=J.b8Q(o.gdQ(),s)
 if(r>=0){o.w=s
-o.abB(r+1)}}if(J.cE(m.t(0,l,k)))return new A.cg(n,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gc9(),n),1,n)],t.p),B.v,B.y,B.u),n,!0,n)
-q=J.aW(m.t(0,l,k))
+o.abB(r+1)}}if(J.cE(o.gdQ()))return new A.cg(n,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gc9(),n),1,n)],t.p),B.v,B.y,B.u),n,!0,n)
+q=J.aW(o.gdQ())
 p=o.cD$
 p===$&&A.a()
-return new A.cg(n,A.bs(A.c([new A.db(1,B.ae,new A.kK(o.en$,q+1,54,new A.aLt(o),A.ea(A.ee(p,new A.aLu(o),J.aW(m.t(0,l,k))+1,n,n,A.Eb(new A.df("",n,"",A.c([],t.r)),!1,!1,new A.aLv(),new A.aLw(),!0),B.N,!1),p),n),n)],t.p),B.v,B.y,B.u),n,!0,n)}}
+return new A.cg(n,A.bs(A.c([new A.db(1,B.ae,new A.kK(o.en$,q+1,54,new A.aLt(o),A.ea(A.ee(p,new A.aLu(o),J.aW(o.gdQ())+1,n,n,A.Eb(new A.df("",n,"",A.c([],t.r)),!1,!1,new A.aLv(),new A.aLw(),!0),B.N,!1),p),n),n)],t.p),B.v,B.y,B.u),n,!0,n)}}
 A.aLn.prototype={
 $0(){var s=this.b
 this.a.scR(s)
@@ -57821,7 +57855,7 @@ this.a.scR(s)
 return s},
 $S:0}
 A.aLt.prototype={
-$1(a){return a===0?"":J.ab(this.a.gL().t(0,$.eR(),t.u),a-1).a},
+$1(a){return a===0?"":J.ab(this.a.gdQ(),a-1).a},
 $S:27}
 A.aLw.prototype={
 $0(){},
@@ -57838,7 +57872,7 @@ p=A.H(a,B.i,q).ga6()
 q=A.H(a,B.i,q)
 q.toString
 return A.Eb(new A.df(p,null,q.a1(J.aW(r.a)),r),!0,s.gcR()===0,new A.aLp(),new A.aLq(s),!0)}s=this.a
-return A.Eb(J.ab(s.gL().t(0,$.eR(),t.u),b-1),!1,s.gcR()===b,new A.aLr(s,b),new A.aLs(s,b),!0)},
+return A.Eb(J.ab(s.gdQ(),b-1),!1,s.gcR()===b,new A.aLr(s,b),new A.aLs(s,b),!0)},
 $S:177}
 A.aLq.prototype={
 $0(){var s=0,r=A.k(t.H),q,p=this
@@ -58081,8 +58115,8 @@ A.aZ4.prototype={
 $0(){return this.a.c!=null},
 $S:5}
 A.Ua.prototype={
-iu(a,b){var s=this.e,r=b.dz($.Qw().$1(s),t.u),q=J.ak(r)
-if(q.gv(r)===1)return new A.yp(q.gd3(r),!1,A.nU(2,s,B.a6,!1),null)
+iu(a,b){var s=this.e,r=b.dz($.Qw().$1(s),t.u),albums=A.ipodBrowseAlbums(r,s),q=J.ak(albums)
+if(q.gv(albums)===1&&!J.cE(q.gd3(albums).d))return new A.yp(q.gd3(albums),!1,A.nU(2,s,B.a6,!1),null)
 return new A.Lf(s,null)}}
 A.Lf.prototype={
 d0(){return new A.a91(null,0,0,30,30,$,new A.bl(-1,$.ao(),t.e))}}
@@ -58090,7 +58124,7 @@ A.a91.prototype={
 gmb(){return 54},
 goQ(){return 1},
 ghw(){return A.nU(2,this.a.d,B.a6,!1)},
-gdQ(){return this.gL().t(0,$.Qw().$1(this.a.d),t.u)},
+gdQ(){return A.ipodBrowseAlbums(this.gL().t(0,$.Qw().$1(this.a.d),t.u),this.a.d)},
 eO(){return this.ui(this.gcR())},
 kD(){return this.uh(this.gcR())},
 QH(){var s,r,q,p=this,o=u.q,n=A.c([],t.r),m=t.u,l=0
@@ -58107,7 +58141,10 @@ return new A.df(A.H(m,B.i,t.J).ga6(),null,p.a.d,n)},
 uh(a){return this.avB(a)},
 avB(a){var s=0,r=A.k(t.H),q=this,p,o,n,m
 var $async$uh=A.f(function(b,c){if(b===1)return A.h(c,r)
-for(;;)switch(s){case 0:q.cH(new A.aM4(q,a))
+for(;;)switch(s){case 0:{
+const album=a===0?q.QH():J.ab(q.gdQ(),a-1);
+if(J.cE(album.d)&&A.ipodOpenCover(a===0?q.gdQ()[0]:album))return A.i(null,r);
+}q.cH(new A.aM4(q,a))
 p=t.N
 o=t.X
 n=q.c
@@ -58129,7 +58166,10 @@ return A.j($async$uh,r)},
 ui(a){return this.avC(a)},
 avC(a){var s=0,r=A.k(t.H),q=this,p
 var $async$ui=A.f(function(b,c){if(b===1)return A.h(c,r)
-for(;;)switch(s){case 0:q.cH(new A.aM5(q,a))
+for(;;)switch(s){case 0:{
+const album=a===0?q.QH():J.ab(q.gdQ(),a-1);
+if(J.cE(album.d)&&A.ipodOpenCover(a===0?q.gdQ()[0]:album))return A.i(null,r);
+}q.cH(new A.aM5(q,a))
 p=q.c
 s=a===0?2:4
 break
@@ -58247,13 +58287,13 @@ A.a92.prototype={
 gzB(){return"artists"},
 ghw(){return"artists"},
 goQ(){return 1},
-gdQ(){return this.gL().t(0,$.ut(),t.yp)},
+gdQ(){return A.ipodBrowseArtists(this.gL().t(0,$.ut(),t.yp))},
 eO(){return this.PG(this.gcR())},
 PG(a){var s,r,q,p=this
 p.cH(new A.aMe(p,a))
 if(a===0){s=p.c
 s.toString
-A.lR(s,"albums",null,B.D,t.H)}else{r=J.o5(p.gL().t(0,$.ut(),t.yp),a-1)
+A.lR(s,"albums",null,B.D,t.H)}else{r=J.o5(p.gdQ(),a-1)
 s=p.c
 s.toString
 q=t.N
@@ -58261,26 +58301,26 @@ A.ec(s,"artistAlbums",null,A.ac(["artistName",r],q,q),B.M)}},
 K(a){var s,r,q,p,o=this,n=null,m=o.gL(),l=$.ut(),k=t.yp
 m.dz(l,k)
 s=o.a.d
-if(s!=null&&s!==o.w){r=J.b8Q(m.t(0,l,k),s)
+if(s!=null&&s!==o.w){r=J.b8Q(o.gdQ(),s)
 if(r>=0){o.w=s
-o.abB(r+1)}}if(J.cE(m.t(0,l,k)))return new A.cg(n,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gO(),n),1,n)],t.p),B.v,B.y,B.u),n,!0,n)
-q=J.aW(m.t(0,l,k))
+o.abB(r+1)}}if(J.cE(o.gdQ()))return new A.cg(n,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gO(),n),1,n)],t.p),B.v,B.y,B.u),n,!0,n)
+q=J.aW(o.gdQ())
 p=o.cD$
 p===$&&A.a()
-return new A.cg(n,A.bs(A.c([new A.db(1,B.ae,new A.kK(o.en$,q+1,o.hk$,new A.aMh(o),A.ea(A.ee(p,new A.aMi(o),J.aW(m.t(0,l,k))+1,n,n,B.hq,B.N,!1),p),n),n)],t.p),B.v,B.y,B.u),n,!0,n)}}
+return new A.cg(n,A.bs(A.c([new A.db(1,B.ae,new A.kK(o.en$,q+1,o.hk$,new A.aMh(o),A.ea(A.ee(p,new A.aMi(o),J.aW(o.gdQ())+1,n,n,B.hq,B.N,!1),p),n),n)],t.p),B.v,B.y,B.u),n,!0,n)}}
 A.aMe.prototype={
 $0(){var s=this.b
 this.a.scR(s)
 return s},
 $S:0}
 A.aMh.prototype={
-$1(a){return a===0?"":J.ab(this.a.gL().t(0,$.ut(),t.yp),a-1)},
+$1(a){return a===0?"":J.ab(this.a.gdQ(),a-1)},
 $S:27}
 A.aMi.prototype={
 $2(a,b){var s
 if(b===0){s=this.a
 return new A.kI(A.H(a,B.i,t.J).gbk(),s.gcR()===0,new A.aMf(s),null)}s=this.a
-return new A.kI(J.ab(s.gL().t(0,$.ut(),t.yp),b-1),s.gcR()===b,new A.aMg(s,b),null)},
+return new A.kI(J.ab(s.gdQ(),b-1),s.gcR()===b,new A.aMg(s,b),null)},
 $S:75}
 A.aMf.prototype={
 $0(){return this.a.PG(0)},
@@ -58517,29 +58557,30 @@ pA(){var s=0,r=A.k(t.H),q=this,p
 var $async$pA=A.f(function(a,b){if(a===1)return A.h(b,r)
 for(;;)switch(s){case 0:p=q.w
 p===$&&A.a()
-p.X4(0,1,J.aW(q.gL().t(0,$.eR(),t.u)))
+p.X4(0,1,J.aW(A.ipodCoverAlbums(q.gL().t(0,$.eR(),t.u))))
 return A.i(null,r)}})
 return A.j($async$pA,r)},
 pz(){var s=0,r=A.k(t.H),q=this,p
 var $async$pz=A.f(function(a,b){if(a===1)return A.h(b,r)
 for(;;)switch(s){case 0:p=q.w
 p===$&&A.a()
-p.X4(0,-1,J.aW(q.gL().t(0,$.eR(),t.u)))
+p.X4(0,-1,J.aW(A.ipodCoverAlbums(q.gL().t(0,$.eR(),t.u))))
 return A.i(null,r)}})
 return A.j($async$pz,r)},
-Zb(a){var s=J.o5(this.gL().t(0,$.eR(),t.u),a),r=this.c
+Zb(a){var s=J.o5(A.ipodCoverAlbums(this.gL().t(0,$.eR(),t.u)),a),r=this.c
+if(J.cE(s.d)){window.ipodOpenAlbum(s.a,s.c,s.b);return}
 r.toString
 A.lR(r,"coverFlowSelection",s,B.D,t.X)},
 K(a){var s,r,q,p,o,n,m,l=this,k=null,j=l.gL(),i=$.eR(),h=t.u
 j.dz(i,h)
 l.aP1()
-if(J.cE(j.t(0,i,h)))return new A.cg(k,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gO(),k),1,k)],t.p),B.v,B.y,B.u),k,!0,k)
+if(J.cE(A.ipodCoverAlbums(j.t(0,i,h))))return new A.cg(k,A.bs(A.c([A.d_(new A.kJ(A.H(a,B.i,t.J).gO(),k),1,k)],t.p),B.v,B.y,B.u),k,!0,k)
 s=l.w
 s===$&&A.a()
 r=s.b.r
 s=r!=null&&r.a!=null?s.c:k
 if(s==null)s=l.rY$
-q=B.h.ex(s,0,J.aW(j.t(0,i,h))-1)
+q=B.h.ex(s,0,J.aW(A.ipodCoverAlbums(j.t(0,i,h)))-1)
 s=t.p
 r=A.c([],s)
 p=l.a.d
@@ -58547,8 +58588,8 @@ o=l.ganL()
 n=l.q2$
 m=l.Cu$
 if(p===B.jp){n===$&&A.a()
-r.push(new A.Uz(n,m,j.t(0,i,h),o,k))}else{n===$&&A.a()
-r.push(A.aBj(55,new A.Vz(n,m,j.t(0,i,h),o,k)))}r.push(A.fV(0,new A.bb(B.nC,A.bs(A.c([A.bc(J.ab(j.t(0,i,h),q).a,k,1,k,k,B.bV.a6H(B.ar),k),B.iv,A.bc(J.ab(j.t(0,i,h),q).c,k,1,k,k,B.bV.a6H(B.ar),k)],s),B.v,B.y,B.u),k),k,k,0,0,k,k))
+r.push(new A.Uz(n,m,A.ipodCoverAlbums(j.t(0,i,h)),o,k))}else{n===$&&A.a()
+r.push(A.aBj(55,new A.Vz(n,m,A.ipodCoverAlbums(j.t(0,i,h)),o,k)))}r.push(A.fV(0,new A.bb(B.nC,A.bs(A.c([A.bc(J.ab(A.ipodCoverAlbums(j.t(0,i,h)),q).a,k,1,k,k,B.ipodCoverType.a6H(B.ar),k),new A.aN(null,1,null,null),A.bc(J.ab(A.ipodCoverAlbums(j.t(0,i,h)),q).c,k,1,k,k,B.ipodCoverType.a6H(B.ar),k)],s),B.v,B.y,B.u),k),k,k,0,0,k,k))
 return A.vR(B.c_,new A.cg(k,A.bs(A.c([B.ev,A.d_(A.dH(B.au,r,B.O,B.aO,k),1,k),B.ev],s),B.v,B.y,B.u),k,!0,k),k,new A.aND(l),k,k,k,k)}}
 A.aND.prototype={
 $1(a){var s=this.a.w
@@ -58566,7 +58607,7 @@ this.kn()}}
 A.Pq.prototype={
 d9(){var s,r,q,p,o=this,n=o.gL()
 o.Ct$=J.lv(n.t(0,$.E7(),t.Em),"coverFlow",A.Qc())
-s=J.aW(n.t(0,$.eR(),t.u))
+s=J.aW(A.ipodCoverAlbums(n.t(0,$.eR(),t.u)))
 r=s===0
 if(r){q=o.Ct$
 o.IH$=q==null?null:q.a}q=o.Ct$
@@ -58599,7 +58640,7 @@ k=n>=0?B.dj:B.dT
 o=o.e
 s=J.ak(o)
 r=s.i(o,b)
-q=J.yg(s.i(o,b).d).go
+q=A.oO(s.i(o,b).d)?.go ?? false
 return A.dv(p,A.tG(k,A.b91(s.i(o,b).a+"-"+s.i(o,b).c,180,q,50,r.b,!1),p,l,!0),B.P,!1,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,m,p,p,p)},
 $S:834}
 A.an9.prototype={
@@ -58643,7 +58684,6 @@ b[11]=i
 c.px(1-0.22*B.f.ex(e,0,1),1-0.22*B.f.ex(e,0,1),1,1)
 c.KI(B.f.ex(g,-1,1)*0.95)
 g=o.i(p,q)
-J.yg(o.i(p,q).d).toString
 n.push(new A.kY(k+f,a1,a,a,a2,j,new A.rj(!0,new A.I_(d,new A.mj(c,B.I,!0,a,new A.yo(g.b,a3,a2,o.i(p,q).a+"-"+o.i(p,q).c,!1,a),a),a),a),new A.bP("cover-flow-"+q,l)))}n.push(A.aBj(0,A.dv(a,A.bc5(s.c,new A.apm(),o.gv(p),B.tZ),B.P,!1,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,new A.apn(s,a0,a2,a4))))
 return A.dH(B.au,n,B.K,B.aO,a)},
 $S:122}
@@ -61837,7 +61877,7 @@ A.ti.prototype={
 e3(){var s,r,q,p,o,n,m,l,k,j,i,h=A.a3(this).t(0,$.eD(),t.Q).a,g=h.pt(0,"languageLocaleCode")
 if(g==null)g="en"
 s=h.pt(0,"deviceColor")
-s=A.blY(s==null?"silver":s)
+s=A.blY(window.ipodInitialFinish??s??"black")
 r=h.pt(0,"clickWheelSize")
 r=A.ou(B.a2Z,r==null?"medium":r)
 q=h.pt(0,"clickWheelSensitivity")
@@ -62420,7 +62460,7 @@ iu(a,b){var s,r,q=null
 b.kA($.cd(),new A.ajZ(a),t.d)
 s=t.J
 r=t.p
-return new A.cg(q,A.bs(A.c([new A.bb(B.jB,A.bs(A.c([A.bc(A.H(a,B.i,s).ga7(),q,q,q,q,A.bO(a).giC().goc().aG5(B.a9.cT(a),20,B.aA),q),B.ev,new A.qo(A.H(a,B.i,s).gR(),""+J.aW(b.t(0,$.j9(),t.lt).gmo().a),q),new A.qo(A.H(a,B.i,s).gU(),""+J.aW(b.t(0,$.ut(),t.yp)),q),new A.qo(A.H(a,B.i,s).gP(),""+J.aW(b.t(0,$.eR(),t.u)),q),new A.qo(A.H(a,B.i,s).gcv(),"2.1.0",q),new A.qo(A.H(a,B.i,s).gbW(),"Aditya",q)],r),B.v,B.y,B.u),q)],r),B.v,B.y,B.u),q,!0,q)}}
+return new A.cg(q,A.bs(A.c([new A.bb(B.jB,A.bs(A.c([A.bc(A.H(a,B.i,s).ga7(),q,q,q,q,A.bO(a).giC().goc().aG5(B.a9.cT(a),20,B.aA),q),B.ev,new A.qo(A.H(a,B.i,s).gR(),""+J.aW(b.t(0,$.j9(),t.lt).gmo().a),q),new A.qo(A.H(a,B.i,s).gU(),""+J.aW(A.ipodBrowseArtists(b.t(0,$.ut(),t.yp))),q),new A.qo(A.H(a,B.i,s).gP(),""+J.aW(A.ipodBrowseAlbums(b.t(0,$.eR(),t.u))),q),new A.qo(A.H(a,B.i,s).gcv(),"2.1.0",q),new A.qo("Made by","iPod Mongolia",q)],r),B.v,B.y,B.u),q)],r),B.v,B.y,B.u),q,!0,q)}}
 A.ajZ.prototype={
 $2(a,b){if(b==null||A.rd(A.d1(this.a))!=="about")return
 else if(b===B.nw)A.d1(this.a).hv(null)},
@@ -63155,9 +63195,7 @@ case 21:s=36
 return A.d(q.gL().t(0,$.cZ().gcY(),t.h).mp(),$async$j8)
 case 36:s=3
 break
-case 22:s=37
-return A.d(A.b73(A.cN("https://buymeacoffee.com/adeeteya",0,null),B.ZK),$async$j8)
-case 37:s=3
+case 22:s=3
 break
 case 3:return A.i(null,r)}})
 return A.j($async$j8,r)},
@@ -63242,7 +63280,7 @@ K(a){var s,r=this,q=null,p=r.gL().dz($.cZ(),t.M4)
 r.aAk()
 s=r.cD$
 s===$&&A.a()
-return new A.cg(q,A.bs(A.c([new A.db(1,B.ae,A.ea(A.ee(s,new A.aWx(r,p),19,q,q,new A.ns("",q,!1,new A.aWy(),q),B.N,!1),s),q)],t.p),B.v,B.y,B.u),q,!0,q)}}
+return new A.cg(q,A.bs(A.c([new A.db(1,B.ae,A.ea(A.ee(s,new A.aWx(r,p),B.ea.length,q,q,new A.ns("",q,!1,new A.aWy(),q),B.N,!1),s),q)],t.p),B.v,B.y,B.u),q,!0,q)}}
 A.aWv.prototype={
 $0(){var s=B.b.fF(B.ea,this.b)
 this.a.scR(s)
@@ -63297,10 +63335,10 @@ A.ns.prototype={
 K(a){var s,r,q,p,o=this,n=null,m=o.e
 if(m)s=A.bO(a).geZ()===B.J?B.br:B.b9
 else s=n
-r=A.c([new A.db(1,B.ae,new A.hh(o.c,m,B.dc.ei(m?B.a4.cT(a):B.a9.cT(a)),B.aC,n),n)],t.p)
+r=A.c([new A.db(1,B.ae,new A.hh(o.c,m,B.ipodMenuType.ei(m?B.a4.cT(a):B.a9.cT(a)),B.aC,n),n)],t.p)
 q=o.d
 p=q==null
-if(!p)r.push(A.bc(q,n,n,n,n,B.dc.ei(m?B.a4.cT(a):B.ck.cT(a)),n))
+if(!p)r.push(A.bc(q,n,n,n,n,B.ipodMenuType.ei(m?B.a4.cT(a):B.ck.cT(a)),n))
 if(p&&m)r.push(A.dX(B.d0,B.a4.cT(a),n,n))
 return A.dv(n,new A.aN(1/0,30,A.c0(new A.bb(B.d_,A.dG(r,B.v,n,B.cu,B.u,5),n),new A.bo(n,n,n,n,n,s,n,B.F),B.H),n),B.P,!1,n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,o.f,n,n,n)}}
 A.b2D.prototype={
@@ -65110,7 +65148,7 @@ gbx(){return"Dekvloei"},
 gbz(){return"Oorspronklik"},
 gby(){return"Groot"}}
 A.R2.prototype={
-ga7(){return"Classipod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"San y\u025b index no bio"},
 gco(){return"Kenkan metadata ne adwini a \u025bfa nnwom fael nyinaa ho bio."},
@@ -65626,7 +65664,7 @@ gbx(){return"\u12e8\u123d\u134b\u1295 \u134d\u1230\u1275"},
 gbz(){return"\u12a6\u122a\u1305\u1293\u120d"},
 gby(){return"\u1275\u120d\u1245"}}
 A.R5.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u0642\u0627\u0626\u0645\u0629 \u0637\u0639\u0627\u0645"},
 gaL(){return"\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0641\u0647\u0631\u0633\u0629"},
 gco(){return"\u0627\u0642\u0631\u0623 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0648\u0635\u0641\u064a\u0629 \u0648\u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0627\u0644\u0641\u0646\u064a\u0629 \u0644\u062c\u0645\u064a\u0639 \u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649."},
@@ -65798,7 +65836,7 @@ gbx(){return"\u062a\u062f\u0641\u0642 \u0627\u0644\u063a\u0637\u0627\u0621"},
 gbz(){return"\u0625\u0628\u062f\u0627\u0639\u064a"},
 gby(){return"\u0643\u0628\u064a\u0631"}}
 A.R6.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u09ae\u09c7\u09a8\u09c1"},
 gaL(){return"\u09aa\u09c1\u09a8\u09f0 \u09b8\u09c2\u099a\u09c0\u09ad\u09c1\u0995\u09cd\u09a4 \u0995\u09f0\u0995"},
 gco(){return"\u09b8\u0995\u09b2\u09cb \u09b8\u0982\u0997\u09c0\u09a4 \u09ab\u09be\u0987\u09b2\u09f0 \u09ac\u09be\u09ac\u09c7 \u09ae\u09c7\u099f\u09be\u09a1\u09be\u099f\u09be \u0986\u09f0\u09c1 \u0986\u09f0\u09cd\u099f\u09f1\u09f0\u09cd\u0995 \u09aa\u09c1\u09a8\u09f0 \u09aa\u09a2\u09bc\u0995\u0964"},
@@ -66142,7 +66180,7 @@ gbx(){return"\u0915\u0935\u0930 \u092b\u094d\u0932\u094b"},
 gbz(){return"\u092e\u0942\u0932"},
 gby(){return"\u092c\u095c\u093e"}}
 A.R8.prototype={
-ga7(){return"Classipod ukax 1.1."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Men\xfa ukax 1.1."},
 gaL(){return"Wasitat u\xf1acht\u2019aya\xf1a"},
 gco(){return"Taqi musica archivonakataki metadatos ukatxa arte ukanaka mayampi u\xf1akipt\u2019a\xf1a."},
@@ -66658,7 +66696,7 @@ gbx(){return"\u06a9\u0648\u0631 \u0641\u0644\u0648"},
 gbz(){return"\u0627\u0633\u0644"},
 gby(){return"\u0645\u0632\u0646\u06cc\u06ba"}}
 A.Rb.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Indeks malih"},
 gco(){return"Wac\xe9n malih metadata lan karya seni angg\xe9n berkas musik makasami."},
@@ -67518,7 +67556,7 @@ gbx(){return"Ukupita kwa cifimba"},
 gbz(){return"Kubalilapo"},
 gby(){return"Icikulu"}}
 A.Rg.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u2d4e\u2d49\u2d4f\u2d62\u2d53"},
 gaL(){return"\u2d30\u2d44\u2d49\u2d61\u2d3b\u2d37 \u2d4f \u2d53\u2d59\u2d4e\u2d3b\u2d4d"},
 gco(){return"\u2d56\u2d3b\u2d54\u2d54\u2d37 \u2d49\u2d4e\u2d3b\u2d39\u2d47\u2d30\u2d4f \u2d4f \u2d5c\u2d4e\u2d3b\u2d65\u2d37\u2d49\u2d5c \u2d37 \u2d5c\u2d65\u2d53\u2d54\u2d49 \u2d49 \u2d61\u2d30\u2d3d\u2d3d \u2d49\u2d3c\u2d53\u2d62\u2d4d\u2d30 \u2d4f \u2d53\u2d65\u2d30\u2d61\u2d30\u2d4f \u2d5c\u2d49\u2d3d\u2d3d\u2d3b\u2d4d\u2d5c \u2d4f\u2d4f\u2d49\u2d39\u2d3b\u2d4f."},
@@ -67862,7 +67900,7 @@ gbx(){return"Aliran Penutup"},
 gbz(){return"Asli"},
 gby(){return"Gede"}}
 A.Ri.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u041c\u0435\u043d\u044e"},
 gaL(){return"\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u0438\u043d\u0434\u0435\u043a\u0441\u0438\u0440\u0430\u043d\u0435"},
 gco(){return"\u041f\u0440\u043e\u0447\u0435\u0442\u0435\u0442\u0435 \u043e\u0442\u043d\u043e\u0432\u043e \u043c\u0435\u0442\u0430\u0434\u0430\u043d\u043d\u0438\u0442\u0435 \u0438 \u043e\u0431\u043b\u043e\u0436\u043a\u0430\u0442\u0430 \u0437\u0430 \u0432\u0441\u0438\u0447\u043a\u0438 \u043c\u0443\u0437\u0438\u043a\u0430\u043b\u043d\u0438 \u0444\u0430\u0439\u043b\u043e\u0432\u0435."},
@@ -68378,7 +68416,7 @@ gbx(){return"Dalagan nin Takop"},
 gbz(){return"Orihinal"},
 gby(){return"Dakula"}}
 A.Rl.prototype={
-ga7(){return"Classipod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"Segin ka index (index) k\u025b"},
 gco(){return"Aw ye metadata ni artwork kalan d\u0254nkilida filew b\u025b\u025b la tugun."},
@@ -68722,7 +68760,7 @@ gbx(){return"\u0995\u09ad\u09be\u09b0 \u09ab\u09cd\u09b2\u09cb"},
 gbz(){return"\u0986\u09b8\u09b2"},
 gby(){return"\u09ac\u09a1\u09bc"}}
 A.Rn.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Meni"},
 gaL(){return"Ponovno indeksiranje"},
 gco(){return"Ponovo pro\u010ditajte metapodatke i ilustracije za sve muzi\u010dke fajlove."},
@@ -69410,7 +69448,7 @@ gbx(){return"\u0425\u0430\u0431\u0442\u0430\u0433\u0430\u0439 \u0443\u0440\u0441
 gbz(){return"\u042d\u0445\u044d"},
 gby(){return"\u0422\u043e\u043c\u043e"}}
 A.Rr.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Men\xfa"},
 gaL(){return"Torna a indexar"},
 gco(){return"Torna a llegir les metadades i les il\xb7lustracions de tots els fitxers de m\xfasica."},
@@ -69754,7 +69792,7 @@ gbx(){return"Agos sa Pagtabon"},
 gbz(){return"Orihinal"},
 gby(){return"Dako"}}
 A.Rt.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Garuka ohandiike"},
 gco(){return"Shoma metadata n\u2019ebishushani bya fairo z\u2019ebyeshongoro zoona kandi."},
@@ -70098,7 +70136,7 @@ gbx(){return"Kopwe Flow"},
 gbz(){return"Popun"},
 gby(){return"Watte"}}
 A.Rv.prototype={
-ga7(){return"classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u0645\u06cc\u0646\u06cc\u0648"},
 gaL(){return"\u062f\u0648\u0648\u0628\u0627\u0631\u06d5 \u0626\u06cc\u0646\u062f\u06ce\u06a9\u0633\u06a9\u0631\u062f\u0646\u06d5\u0648\u06d5"},
 gco(){return"\u062f\u0648\u0648\u0628\u0627\u0631\u06d5 \u0645\u06cc\u062a\u0627\u062f\u0627\u062a\u0627 \u0648 \u06a9\u0627\u0631\u06cc \u0647\u0648\u0646\u06d5\u0631\u06cc \u0628\u06c6 \u0647\u06d5\u0645\u0648\u0648 \u0641\u0627\u06cc\u0644\u06d5\u06a9\u0627\u0646\u06cc \u0645\u06c6\u0633\u06cc\u0642\u0627 \u0628\u062e\u0648\u06ce\u0646\u06d5\u0631\u06d5\u0648\u06d5."},
@@ -70270,7 +70308,7 @@ gbx(){return"\u06a9\u06c6\u06a4\u06d5\u0631 \u0641\u0644\u06c6"},
 gbz(){return"\u0695\u06d5\u0633\u06d5\u0646"},
 gby(){return"\u06af\u06d5\u0648\u0631\u06d5"}}
 A.Rw.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Index tuah \u1e6dhan"},
 gco(){return"Music file vialte caah metadata le zuk suaimi kha rel tthan."},
@@ -70614,7 +70652,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Uriginale"},
 gby(){return"Grande"}}
 A.Ry.prototype={
-ga7(){return"ClassiPod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u041c\u0415\u041d\u0423"},
 gaL(){return"\u042f\u043d\u044a\u044b\u0434\u0430\u043d \u0438\u043d\u0434\u0435\u043a\u0441\u043b\u0435\u043d\u044a\u0438\u0437"},
 gco(){return"\u0411\u0443\u0442\u044e\u043d \u043c\u0443\u0437\u044b\u043a\u0430 \u0444\u0430\u0439\u043b\u043b\u0430\u0440\u044b \u0438\u0447\u044e\u043d \u043c\u0435\u0442\u0430\u043c\u0430\u043b\u044e\u043c\u0430\u0442 \u0432\u0435 \u0440\u0435\u0441\u0438\u043c\u043b\u0435\u0440\u043d\u0438 \u043a\u0435\u043d\u0435 \u043e\u043a\u044a\u0443."},
@@ -70958,7 +70996,7 @@ gbx(){return"Koule Kouvertir"},
 gbz(){return"Orizinal"},
 gby(){return"Gro"}}
 A.RA.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Znovu indexovat"},
 gco(){return"Znovu si p\u0159e\u010dt\u011bte metadata a kresby v\u0161ech hudebn\xedch soubor\u016f."},
@@ -71474,7 +71512,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Original"},
 gby(){return"Stor"}}
 A.RD.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MEN\xdc"},
 gaL(){return"Neu indizieren"},
 gco(){return"Lesen Sie die Metadaten und Grafiken f\xfcr alle Musikdateien erneut."},
@@ -72162,7 +72200,7 @@ gbx(){return"\u0786\u07a6\u0788\u07a6\u0783 \u078a\u07b0\u078d\u07af"},
 gbz(){return"\u0787\u07a6\u0790\u07b0\u078d\u07aa"},
 gby(){return"\u0784\u07ae\u0791\u07aa"}}
 A.RH.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Index kokura"},
 gco(){return"A\u2019 ye metadata ani jaa minw be s\u0254r\u0254 miziki fil\u025briw b\u025b\u025b la tugun."},
@@ -72506,7 +72544,7 @@ gbx(){return"\u03a1\u03bf\u03ae \u03ba\u03ac\u03bb\u03c5\u03c8\u03b7\u03c2"},
 gbz(){return"\u03a0\u03c1\u03c9\u03c4\u03cc\u03c4\u03c5\u03c0\u03bf"},
 gby(){return"\u039c\u03b5\u03b3\u03ac\u03bb\u03bf\u03c2"}}
 A.RJ.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Re-index"},
 gco(){return u.x},
@@ -72514,7 +72552,7 @@ gaK(){return"Refresh Library"},
 gcn(){return"Check for added or deleted music. Keep existing metadata and artwork."},
 gac(){return"Library Settings"},
 gbS(){return"Manage music indexing and excluded folders."},
-gc_(){return"Menu"},
+gc_(){return"iPod"},
 gaH(){return"Music"},
 gae(){return"Now Playing"},
 ga2(){return"Sleep Timer"},
@@ -73538,7 +73576,7 @@ gbx(){return"\u062c\u0631\u06cc\u0627\u0646 \u067e\u0648\u0634\u0634\u06cc"},
 gbz(){return"\u0627\u0635\u0644"},
 gby(){return"\u0628\u0632\u0631\u06af"}}
 A.RP.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Valikko"},
 gaL(){return"Indeksoi uudelleen"},
 gco(){return"Lue kaikkien musiikkitiedostojen metatiedot ja kuvitus uudelleen."},
@@ -73710,7 +73748,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Alkuper\xe4inen"},
 gby(){return"Iso"}}
 A.RQ.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Muling i-index"},
 gco(){return u.D},
@@ -73882,7 +73920,7 @@ gbx(){return"Daloy ng Pabalat"},
 gbz(){return"Orihinal"},
 gby(){return"Malaki"}}
 A.RR.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"GB\u0190T\u0186\u0301 ."},
 gaL(){return"V\u0254 jla\u0256\xf3"},
 gco(){return"X\xe0 metadata kpo \u0256i\u0256e l\u025b kpo n\xfa hanwema l\u025b b\u01d0."},
@@ -74054,7 +74092,7 @@ gbx(){return"Nuk\xfann\xfam\u0254j\u025bn\u01d4m\u025b"},
 gbz(){return"T\xf2x\xf3"},
 gby(){return"\u0189ax\xf3"}}
 A.RS.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"R\xe9indexer"},
 gco(){return"Lisez \xe0 nouveau les m\xe9tadonn\xe9es et les illustrations de tous les fichiers musicaux."},
@@ -74226,7 +74264,7 @@ gbx(){return"Flux de couverture"},
 gbz(){return"Original"},
 gby(){return"Grand"}}
 A.RT.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Ri-indi\xe7\xe2"},
 gco(){return"Le\xee di gn\xfbf i metad\xe2ts e lis oparis di art par ducj i file di musiche."},
@@ -75086,7 +75124,7 @@ gbx(){return"Sruth C\xf2mhdaich"},
 gbz(){return"t\xf9sail"},
 gby(){return"M\xf2r"}}
 A.RY.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Men\xfa"},
 gaL(){return"Re-indexar"},
 gco(){return"Lea de novo os metadatos e as ilustraci\xf3ns de todos os ficheiros de m\xfasica."},
@@ -75258,7 +75296,7 @@ gbx(){return"Cuberta Flow"},
 gbz(){return"Orixinal"},
 gby(){return"Grande"}}
 A.RZ.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Men\xfa rehegua"},
 gaL(){return"Ojejapo jey \xedndice"},
 gco(){return"Emo\xf1e\u2019\u1ebd jey metadato ha arte rehegua opaite purah\xe9i rembiapokue rehegua."},
@@ -76118,7 +76156,7 @@ gbx(){return"Kahe Uhi"},
 gbz(){return"Kumu"},
 gby(){return"Nui"}}
 A.S3.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u05ea\u05b7\u05e4\u05e8\u05b4\u05d9\u05d8"},
 gaL(){return"\u05d0\u05d9\u05e0\u05d3\u05e7\u05e1 \u05de\u05d7\u05d3\u05e9"},
 gco(){return"\u05e7\u05e8\u05d0 \u05e9\u05d5\u05d1 \u05de\u05d8\u05d0 \u05e0\u05ea\u05d5\u05e0\u05d9\u05dd \u05d5\u05d2\u05e8\u05e4\u05d9\u05e7\u05d4 \u05e2\u05d1\u05d5\u05e8 \u05db\u05dc \u05e7\u05d5\u05d1\u05e6\u05d9 \u05d4\u05de\u05d5\u05d6\u05d9\u05e7\u05d4."},
@@ -76462,7 +76500,7 @@ gbx(){return"\u0915\u0935\u0930 \u092b\u094d\u0932\u094b"},
 gbz(){return"\u092e\u0942\u0932"},
 gby(){return"\u092c\u0921\u093c\u093e"}}
 A.S5.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"I-index liwat"},
 gco(){return"Basaha liwat ang metadata kag artwork para sa tanan nga mga file sang musika."},
@@ -77150,7 +77188,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Orixinaal"},
 gby(){return"Kroos"}}
 A.S9.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Meni"},
 gaL(){return"Re-end\xe8ks"},
 gco(){return"Li metadata ak travay atistik pou tout dosye mizik ank\xf2."},
@@ -77322,7 +77360,7 @@ gbx(){return"Kouv\xe8ti Koule"},
 gbz(){return"Orijinal"},
 gby(){return"Gwo"}}
 A.Sa.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MEN\xdc"},
 gaL(){return"Index \xfajra"},
 gco(){return"Olvassa el \xfajra az \xf6sszes zenei f\xe1jl metaadatait \xe9s grafik\xe1j\xe1t."},
@@ -77666,7 +77704,7 @@ gbx(){return"\u053e\u0561\u056e\u056f\u0578\u0582\u0575\u0569\u056b \u0570\u0578
 gbz(){return"\u0555\u0580\u056b\u0563\u056b\u0576\u0561\u056c"},
 gby(){return"\u0544\u0565\u056e"}}
 A.Sc.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Indeks baru"},
 gco(){return"Bacha metadata enggau asil seni ke semua fail muzik baru."},
@@ -77838,7 +77876,7 @@ gbx(){return"Penutup Alir"},
 gbz(){return"Asal"},
 gby(){return"Besai"}}
 A.Sd.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Indeks ulang"},
 gco(){return"Baca kembali metadata dan karya seni untuk semua file musik."},
@@ -78182,7 +78220,7 @@ gbx(){return"Mkpuchi Mkpuchi"},
 gbz(){return"Nke mb\u1ee5"},
 gby(){return"Nnukwu"}}
 A.Sf.prototype={
-ga7(){return"Classipod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"I-index manen"},
 gco(){return"Basaen manen ti metadata ken artwork para iti amin a file ti musika."},
@@ -78354,7 +78392,7 @@ gbx(){return"Agayus ti Akkub"},
 gbz(){return"Orihinal"},
 gby(){return"Dakkel"}}
 A.Sg.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Matse\xf0ill"},
 gaL(){return"Endurtryggja"},
 gco(){return"Lestu l\xfdsig\xf6gn og listaverk fyrir allar t\xf3nlistarskr\xe1r aftur."},
@@ -78526,7 +78564,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Upprunalegt"},
 gby(){return"St\xf3rt"}}
 A.Sh.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Reindicizzare"},
 gco(){return"Leggi nuovamente i metadati e la grafica di tutti i file musicali."},
@@ -78698,7 +78736,7 @@ gbx(){return"Flusso di copertura"},
 gbz(){return"Originale"},
 gby(){return"Grande"}}
 A.Si.prototype={
-ga7(){return"classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u30e1\u30cb\u30e5\u30fc"},
 gaL(){return"\u30a4\u30f3\u30c7\u30c3\u30af\u30b9\u3092\u518d\u4f5c\u6210\u3059\u308b"},
 gco(){return"\u3059\u3079\u3066\u306e\u97f3\u697d\u30d5\u30a1\u30a4\u30eb\u306e\u30e1\u30bf\u30c7\u30fc\u30bf\u3068\u30a2\u30fc\u30c8\u30ef\u30fc\u30af\u3092\u518d\u5ea6\u8aad\u307f\u53d6\u308a\u307e\u3059\u3002"},
@@ -79386,7 +79424,7 @@ gbx(){return"\u10e1\u10d0\u10e4\u10d0\u10e0\u10d8\u10e1 \u10dc\u10d0\u10d9\u10d0
 gbz(){return"\u10dd\u10e0\u10d8\u10d2\u10d8\u10dc\u10d0\u10da\u10d8"},
 gby(){return"\u10d3\u10d8\u10d3\u10d8"}}
 A.Sm.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Bai index galaw u"},
 gco(){return"Mahkawn file yawng a matu metadata hte artwork hpe bai hti yu u."},
@@ -80074,7 +80112,7 @@ gbx(){return"\u049a\u0430\u0431\u044b\u049b \u0430\u0493\u044b\u043d\u044b"},
 gbz(){return"\u0422\u04af\u043f\u043d\u04b1\u0441\u049b\u0430"},
 gby(){return"\u04ae\u043b\u043a\u0435\u043d"}}
 A.Sq.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u1794\u17a0\u17d2\u1787\u17b8\u1798\u17bb\u1781\u1798\u17d2\u17a0\u17bc\u1794"},
 gaL(){return"\u1792\u17d2\u179c\u17be\u179b\u17b7\u1794\u17b7\u1780\u17d2\u179a\u1798\u17a1\u17be\u1784\u179c\u17b7\u1789"},
 gco(){return"\u17a2\u17b6\u1793\u1791\u17b7\u1793\u17d2\u1793\u1793\u17d0\u1799\u1798\u17c1\u178f\u17b6 \u1793\u17b7\u1784\u179f\u17d2\u1793\u17b6\u178a\u17c3\u179f\u17b7\u179b\u17d2\u1794\u17c8\u179f\u1798\u17d2\u179a\u17b6\u1794\u17cb\u17af\u1780\u179f\u17b6\u179a\u178f\u1793\u17d2\u178f\u17d2\u179a\u17b8\u1791\u17b6\u17c6\u1784\u17a2\u179f\u17cb\u1798\u17d2\u178f\u1784\u1791\u17c0\u178f\u17d4"},
@@ -81278,7 +81316,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Original"},
 gby(){return"\u0427\u043e\u04a3"}}
 A.Sx.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Re-index"},
 gco(){return"Lege metadata et ingenuarum omnium imaginum musicarum iterum."},
@@ -81622,7 +81660,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Original"},
 gby(){return"Grouss"}}
 A.Sz.prototype={
-ga7(){return"Classipod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"Ddamu okussaako omuwendo (index)."},
 gco(){return"Soma metadata ne artwork ku fayiro zonna ez'ennyimba nate."},
@@ -82138,7 +82176,7 @@ gbx(){return"Fluss de copertura"},
 gbz(){return"Orijenal"},
 gby(){return"Grand"}}
 A.SC.prototype={
-ga7(){return"Classipod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"Bozongeli index"},
 gco(){return"Tanga lisusu ba m\xe9tadonn\xe9es na ba artwork pona ba fichiers nionso ya musique."},
@@ -82310,7 +82348,7 @@ gbx(){return"Flow ya Couverture"},
 gbz(){return"Esika euti"},
 gby(){return"Monene"}}
 A.SD.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u0ec0\u0ea1\u0e99\u0eb9"},
 gaL(){return"\u0e94\u0eb1\u0e94\u200b\u0e8a\u0eb0\u200b\u0e99\u0eb5\u200b\u0e84\u0eb7\u0e99\u200b\u0ec3\u0eab\u0ea1\u0ec8"},
 gco(){return"\u0ead\u0ec8\u0eb2\u0e99 metadata \u0ec1\u0ea5\u0eb0 artwork \u0eaa\u0ecd\u0eb2\u0ea5\u0eb1\u0e9a\u0ec4\u0e9f\u0ea5\u0ecc\u0ec0\u0e9e\u0e87\u0e97\u0eb1\u0e87\u0eab\u0ea1\u0ebb\u0e94\u0ead\u0eb5\u0e81\u0ec0\u0e97\u0eb7\u0ec8\u0ead\u0eab\u0e99\u0eb6\u0ec8\u0e87."},
@@ -83686,7 +83724,7 @@ gbx(){return"Aliran Tutup"},
 gbz(){return"Asli"},
 gby(){return"Lompo"}}
 A.SL.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Tz\xb4ib\xb4in juntl majl"},
 gco(){return"U\xb4jinxa juntl majl metadatos extzen tilb\xb4ilal kye kykyaqil archivos te b\xb4itz."},
@@ -84030,7 +84068,7 @@ gbx(){return"Koulwar Kouvertir"},
 gbz(){return"Orizinal"},
 gby(){return"Gro"}}
 A.SN.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"sakafo"},
 gaL(){return"Re-index"},
 gco(){return"Vakio indray ny metadata sy ny zavakanto ho an'ny rakitra mozika rehetra."},
@@ -84718,7 +84756,7 @@ gbx(){return"Aliran Panutuik"},
 gbz(){return"Asli"},
 gby(){return"Gadang"}}
 A.SR.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u041c\u0435\u043d\u0438"},
 gaL(){return"\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u0438\u043d\u0434\u0435\u043a\u0441\u0438\u0440\u0430\u045a\u0435"},
 gco(){return"\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0458\u0442\u0435 \u0433\u0438 \u043c\u0435\u0442\u0430\u043f\u043e\u0434\u0430\u0442\u043e\u0446\u0438\u0442\u0435 \u0438 \u0443\u043c\u0435\u0442\u043d\u0438\u0447\u043a\u0438\u0442\u0435 \u0434\u0435\u043b\u0430 \u0437\u0430 \u0441\u0438\u0442\u0435 \u043c\u0443\u0437\u0438\u0447\u043a\u0438 \u0434\u0430\u0442\u043e\u0442\u0435\u043a\u0438."},
@@ -85406,7 +85444,7 @@ gbx(){return"\u0915\u0935\u094d\u0939\u0930 \u092b\u094d\u0932\u094b"},
 gbz(){return"\u092e\u0942\u0933"},
 gby(){return"\u092e\u094b\u0920\u093e"}}
 A.SV.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Indeks semula"},
 gco(){return"Baca metadata dan karya seni untuk semua fail muzik sekali lagi."},
@@ -85578,7 +85616,7 @@ gbx(){return"Aliran Penutup"},
 gbz(){return"Asal"},
 gby(){return"besar"}}
 A.SW.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Er\u0121a' indi\u010bi"},
 gco(){return"Aqra l-metadata u l-arti g\u0127all-fajls tal-mu\u017cika kollha mill-\u0121did."},
@@ -86610,7 +86648,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Tlense"},
 gby(){return"Ueyi"}}
 A.T1.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Opnieuw indexeren"},
 gco(){return"Lees metadata en artwork voor alle muziekbestanden opnieuw."},
@@ -86954,7 +86992,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Opprinnelig"},
 gby(){return"Stor"}}
 A.T3.prototype={
-ga7(){return"ClassIpod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ya"},
 gaL(){return"Re-index gape"},
 gco(){return"Bala metadata le mo\u0161omo wa bokgabo bakeng sa difaele ka moka t\u0161a mmino gape."},
@@ -87470,7 +87508,7 @@ gbx(){return"Kuphimba Kuyenda"},
 gbz(){return"Choyambirira"},
 gby(){return"Chachikulu"}}
 A.T6.prototype={
-ga7(){return"ClassiPod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu ."},
 gaL(){return"Irra deebiin indeksii godhaa"},
 gco(){return"Faayilota muuziqaa hundaaf meetadaataa fi hojii aartii irra deebi'ii dubbisi."},
@@ -88502,7 +88540,7 @@ gbx(){return"Fluho di Tapa"},
 gbz(){return"Original"},
 gby(){return"Grandi"}}
 A.Tc.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Ponowne indeksowanie"},
 gco(){return"Przeczytaj ponownie metadane i grafik\u0119 wszystkich plik\xf3w muzycznych."},
@@ -88846,7 +88884,7 @@ gbx(){return"\u062f \u067e\u0648\u069a \u0641\u0644\u0648"},
 gbz(){return"\u0627\u0635\u0644\u064a"},
 gby(){return"\u0644\u0648\u06cc"}}
 A.Te.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Reindexar"},
 gco(){return"Leia novamente os metadados e a arte de todos os arquivos de m\xfasica."},
@@ -89190,7 +89228,7 @@ gbx(){return"Tapa Flujo"},
 gbz(){return"Kikin"},
 gby(){return"Hatun"}}
 A.Tg.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENIU"},
 gaL(){return"Reindexa\u021bi"},
 gco(){return"Citi\u021bi din nou metadatele \u0219i ilustra\u021biile pentru toate fi\u0219ierele muzicale."},
@@ -89706,7 +89744,7 @@ gbx(){return"\u041f\u043e\u043a\u0440\u044b\u0442\u0438\u0435 \u043f\u043e\u0442
 gbz(){return"\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b"},
 gby(){return"\u0411\u043e\u043b\u044c\u0448\u043e\u0439"}}
 A.Tj.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Ongera usuzume"},
 gco(){return"Ongera usome metadata nibikorwa byamadosiye yose yumuziki."},
@@ -90394,7 +90432,7 @@ gbx(){return"\u1c60\u1c5a\u1c75\u1c77\u1c5f\u1c68 \u1c6f\u1c77\u1c5e\u1c73"},
 gbz(){return"\u1c5f\u1c65\u1c5e\u1c5f\u1c71"},
 gby(){return"\u1c62\u1c5f\u1c68\u1c5f\u1c5d"}}
 A.Tn.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Ri-indici"},
 gco(){return"Leggi n'autra vota li metadati e l'opiri d'arti pi tutti li file musicali."},
@@ -91082,7 +91120,7 @@ gbx(){return"\u0d86\u0dc0\u0dbb\u0dab \u0db4\u0dca\u0dbb\u0dc0\u0dcf\u0dc4\u0dba
 gbz(){return"\u0db8\u0dd4\u0dbd\u0dca"},
 gby(){return"\u0dc0\u0dd2\u0dc1\u0dcf\u0dbd\u0dba\u0dd2"}}
 A.Tr.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Ponuka"},
 gaL(){return"Preindexova\u0165"},
 gco(){return"Znova si pre\u010d\xedtajte metad\xe1ta a umeleck\xe9 diela pre v\u0161etky hudobn\xe9 s\xfabory."},
@@ -91254,7 +91292,7 @@ gbx(){return"Kryt Prietok"},
 gbz(){return"Origin\xe1l"},
 gby(){return"Ve\u013ek\xfd"}}
 A.Ts.prototype={
-ga7(){return"CLASSIPOD"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Meni"},
 gaL(){return"Ponovno indeksiraj"},
 gco(){return"Ponovno preberite metapodatke in slike za vse glasbene datoteke."},
@@ -92286,7 +92324,7 @@ gbx(){return"\u0426\u043e\u0432\u0435\u0440 \u0424\u043b\u043e\u0432"},
 gbz(){return"\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b"},
 gby(){return"\u0412\u0435\u043b\u0438\u043a\u0438"}}
 A.Ty.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Lethathamo hape"},
 gco(){return"Bala boitsebiso bo bong le botaki bakeng sa lifaele tsa 'mino hape."},
@@ -92974,7 +93012,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"Original"},
 gby(){return"Stor"}}
 A.TC.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Mechi"},
 gaL(){return"Faharasa upya"},
 gco(){return"Soma metadata na mchoro wa faili zote za muziki tena."},
@@ -94350,7 +94388,7 @@ gbx(){return"\u123d\u134b\u1295 \u12cb\u1215\u12da"},
 gbz(){return"\u12a6\u122d\u1302\u1293\u120d"},
 gby(){return"\u12d3\u1265\u12ed"}}
 A.TK.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Hide nger akaa"},
 gco(){return"\xd4r metadata man ikyav mbi eren tom a mi sha u hiden \xf4ron ityogholough mbi kuhwan cii."},
@@ -94694,7 +94732,7 @@ gbx(){return"Gapla\u0148 akymy"},
 gbz(){return"Asyl"},
 gby(){return"Uly"}}
 A.TM.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"Muling i-index"},
 gco(){return u.D},
@@ -95038,7 +95076,7 @@ gbx(){return"Kava Flo"},
 gbz(){return"Orijinel"},
 gby(){return"Bikpela"}}
 A.TO.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MEN\xdc"},
 gaL(){return"Yeniden indeksle"},
 gco(){return"T\xfcm m\xfczik dosyalar\u0131n\u0131n meta verilerini ve \xe7izimlerini tekrar okuyun."},
@@ -95898,7 +95936,7 @@ gbx(){return"\u041a\u0430\u0432\u0435\u0440 \u0424\u043b\u043e\u0443"},
 gbz(){return"\u0417\u044d\u043c\u043e\u0441\u044d\u0437"},
 gby(){return"\u0411\u0430\u0434\u04df\u044b\u043c \u0434\u044b\u0440"}}
 A.TT.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u062a\u0649\u0632\u0649\u0645\u0644\u0649\u0643"},
 gaL(){return"\u0642\u0627\u064a\u062a\u0627 \u0643\u06c6\u0631\u0633\u06d5\u062a\u0643\u06c8\u0686"},
 gco(){return"\u0628\u0627\u0631\u0644\u0649\u0642 \u0645\u06c7\u0632\u0649\u0643\u0627 \u06be\u06c6\u062c\u062c\u06d5\u062a\u0644\u0649\u0631\u0649\u0646\u0649\u06ad \u0645\u06d0\u062a\u0627 \u0633\u0627\u0646\u0644\u0649\u0642 \u0645\u06d5\u0644\u06c7\u0645\u0627\u062a\u0644\u0649\u0631\u0649 \u06cb\u06d5 \u0633\u06d5\u0646\u0626\u06d5\u062a \u0626\u06d5\u0633\u06d5\u0631\u0644\u0649\u0631\u0649\u0646\u0649 \u0642\u0627\u064a\u062a\u0627 \u0626\u0648\u0642\u06c7\u06ad."},
@@ -96070,7 +96108,7 @@ gbx(){return"Cover Flow"},
 gbz(){return"\u0626\u06d5\u0633\u0644\u0649"},
 gby(){return"\u0686\u0648\u06ad"}}
 A.TU.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u041c\u0435\u043d\u044e"},
 gaL(){return"\u041f\u0435\u0440\u0435\u0456\u043d\u0434\u0435\u043a\u0441\u0443\u0432\u0430\u0442\u0438"},
 gco(){return"\u0429\u0435 \u0440\u0430\u0437 \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0439\u0442\u0435 \u043c\u0435\u0442\u0430\u0434\u0430\u043d\u0456 \u0442\u0430 \u043e\u0431\u043a\u043b\u0430\u0434\u0438\u043d\u043a\u0443 \u0434\u043b\u044f \u0432\u0441\u0456\u0445 \u043c\u0443\u0437\u0438\u0447\u043d\u0438\u0445 \u0444\u0430\u0439\u043b\u0456\u0432."},
@@ -96586,7 +96624,7 @@ gbx(){return"Qopqoq oqimi"},
 gbz(){return"Asl"},
 gby(){return"Katta"}}
 A.TX.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Riindicixare"},
 gco(){return"Lesi da novo i metadati e \u0142e \xf2pare d\u2019arte pa tuti i file muxica\u0142i."},
@@ -96758,7 +96796,7 @@ gbx(){return"Fluso de copertura"},
 gbz(){return"Orisenale"},
 gby(){return"Grando"}}
 A.TY.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Menu"},
 gaL(){return"L\u1eadp ch\u1ec9 m\u1ee5c l\u1ea1i"},
 gco(){return"\u0110\u1ecdc l\u1ea1i si\xeau d\u1eef li\u1ec7u v\xe0 t\xe1c ph\u1ea9m ngh\u1ec7 thu\u1eadt cho t\u1ea5t c\u1ea3 c\xe1c t\u1ec7p nh\u1ea1c."},
@@ -97102,7 +97140,7 @@ gbx(){return"Pag-agos han Tabon"},
 gbz(){return"Orihinal"},
 gby(){return"Daku"}}
 A.U_.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Imenyu"},
 gaL(){return"Isalathisi kwakhona"},
 gco(){return"Funda imetadata kunye nomsebenzi wobugcisa kuzo zonke iifayile zomculo kwakhona."},
@@ -97618,7 +97656,7 @@ gbx(){return"Bo Sisan"},
 gbz(){return"Atil\u1eb9ba"},
 gby(){return"Nla"}}
 A.U2.prototype={
-ga7(){return"ClassiPod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MENU"},
 gaL(){return"Ka'a indexar"},
 gco(){return"Xook metadatos y\xe9etel yila'ob uti'al tul\xe1akal le archivos paax tu ka'at\xe9en."},
@@ -97962,7 +98000,7 @@ gbx(){return"\u5c01\u9762\u6d41\u7a0b"},
 gbz(){return"\u539f\u672c"},
 gby(){return"\u5927"}}
 A.U4.prototype={
-ga7(){return"ClassiPod ."},
+ga7(){return"iPod Mongolia"},
 gbY(){return"MEN\xda ."},
 gaL(){return"Bi\u02bcni\u02bc \xedndice"},
 gco(){return"Biinda\u02bc metadatos ne obra de arte sti\u02bc guir\xe1\u02bc archivu de m\xfasica sti biaje."},
@@ -98134,7 +98172,7 @@ gbx(){return"Flujo de tapa"},
 gbz(){return"Original"},
 gby(){return"Naro'ba"}}
 A.U5.prototype={
-ga7(){return"classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"\u83dc\u5355"},
 gaL(){return"\u91cd\u65b0\u7d22\u5f15"},
 gco(){return"\u518d\u6b21\u8bfb\u53d6\u6240\u6709\u97f3\u4e50\u6587\u4ef6\u7684\u5143\u6570\u636e\u548c\u63d2\u56fe\u3002"},
@@ -98306,7 +98344,7 @@ gbx(){return"\u5c01\u9762\u6d41\u7a0b"},
 gbz(){return"\u539f\u6765\u7684"},
 gby(){return"\u5927\u7684"}}
 A.U6.prototype={
-ga7(){return"Classipod"},
+ga7(){return"iPod Mongolia"},
 gbY(){return"Umbhalo wokutholakalayo"},
 gaL(){return"Inkomba kabusha"},
 gco(){return"Funda imethadatha nomsebenzi wobuciko wawo wonke amafayela omculo futhi."},
@@ -151865,7 +151903,7 @@ B.nC=new A.b0(20,0,20,0)
 B.uE=new A.b0(20,0,20,50)
 B.XJ=new A.b0(20,16,20,16)
 B.e1=new A.b0(20,20,20,20)
-B.XK=new A.b0(20,30,20,20)
+B.XK=new A.b0(35,35,35,14)
 B.XL=new A.b0(40,10,40,0)
 B.XM=new A.b0(40,24,40,24)
 B.d_=new A.b0(4,0,4,0)
@@ -152388,7 +152426,7 @@ B.aK_=new A.tZ(0,"music")
 B.aK0=new A.tZ(1,"settings")
 B.aK1=new A.tZ(2,"shuffleSongs")
 B.aK2=new A.tZ(3,"nowPlaying")
-B.fb=s([B.aK_,B.aK0,B.aK1,B.aK2],A.aa("F<tZ>"))
+B.fb=s([B.aK_,new A.tZ(4,"Videos"),new A.tZ(5,"Photos"),new A.tZ(6,"Podcasts"),new A.tZ(7,"Extras"),B.aK0,B.aK1,B.aK2],A.aa("F<tZ>"))
 B.a0w=s(["\u05e8\u05d1\u05e2\u05d5\u05df 1","\u05e8\u05d1\u05e2\u05d5\u05df 2","\u05e8\u05d1\u05e2\u05d5\u05df 3","\u05e8\u05d1\u05e2\u05d5\u05df 4"],t.s)
 B.wf=s(["1.","2.","3.","4.","5.","6.","7.","8.","9.","10.","11.","12."],t.s)
 B.cm=s([6,6],t.t)
@@ -152959,7 +152997,7 @@ B.aLc=new A.f4(15,"showAppTutorial")
 B.aLd=new A.f4(16,"librarySettings")
 B.aLe=new A.f4(17,"resetSettings")
 B.aLf=new A.f4(18,"donate")
-B.ea=s([B.aL5,B.aL6,B.aLg,B.aLh,B.aLi,B.aLj,B.aLk,B.aLl,B.aLm,B.aLn,B.aL7,B.aL8,B.aL9,B.aLa,B.aLb,B.aLc,B.aLd,B.aLe,B.aLf],A.aa("F<f4>"))
+B.ea=s([B.aL5,B.aL6,B.aLg,B.aLh,B.aLi,B.aLj,B.aLk,B.aLl,B.aLm,B.aLn,B.aL7,B.aL8,B.aL9,B.aLa,B.aLb,B.aLc,B.aLd,B.aLe],A.aa("F<f4>"))
 B.yL=s(["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],t.s)
 B.a4I=s(["\u091c\u0928","\u092b\u0947\u092c","\u092e\u093e\u0930\u094d\u091a","\u0905\u092a\u094d\u0930","\u092e\u0947","\u091c\u0941\u0928","\u091c\u0941\u0932","\u0905\u0917","\u0938\u0947\u092a","\u0905\u0915\u094d\u091f\u094b","\u0928\u094b\u092d\u0947","\u0921\u093f\u0938\u0947"],t.s)
 B.yM=s(["\u0a1c\u0a28","\u0a2b\u0a3c\u0a30","\u0a2e\u0a3e\u0a30\u0a1a","\u0a05\u0a2a\u0a4d\u0a30\u0a48","\u0a2e\u0a08","\u0a1c\u0a42\u0a28","\u0a1c\u0a41\u0a32\u0a3e","\u0a05\u0a17","\u0a38\u0a24\u0a70","\u0a05\u0a15\u0a24\u0a42","\u0a28\u0a35\u0a70","\u0a26\u0a38\u0a70"],t.s)
@@ -156492,6 +156530,8 @@ B.Os=new A.R(!1,B.ds,null,"CupertinoSystemText",null,null,17,null,null,-0.41,nul
 B.fJ=new A.R(!0,null,null,"Helvetica",null,null,14,B.Z,null,0,null,null,1.3,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.bx=new A.R(!0,null,null,"Helvetica",null,null,18,B.aA,null,0,null,null,1.2,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.Ot=new A.R(!0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,B.Ok,null,null,null,null,null,null,null,null)
+B.ipodMenuType=new A.R(!0,null,null,"Inter",null,null,19,B.aA,null,-0.25,null,null,1.1,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.ipodCoverType=new A.R(!0,null,null,"Helvetica",null,null,20,B.aA,null,0,null,null,1.05,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.dc=new A.R(!0,null,null,"Helvetica",null,null,16,B.aA,null,0,null,null,1.2,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.aD_=new A.R(!0,B.uc,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.bV=new A.R(!0,null,null,"Helvetica",null,null,14,B.aA,null,0,null,null,1.2,null,null,null,null,null,null,null,null,null,null,null,null,null)

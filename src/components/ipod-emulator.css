@@ -1,6 +1,6 @@
 @import './ipod-font.css';
 
-:is(html,body,#root):has(.emulator) { background:#f5f6f8; overflow-x:clip; }
+:is(html,body,#root):has(main.emulator) { background:#f5f6f8; overflow-x:clip; }
 .emulator {
     background: radial-gradient(ellipse at 50% 36%, #fff 0%, #ffffff8f 50%, #ffffff13 100%), var(--bg);
     font-family: 'Manrope Store', sans-serif;
@@ -61,31 +61,55 @@
     .emulator *, .emulator { transition:none; animation:none; }
 }
 .emu-device {
-    width:min(370px, 92vw, max(280px, calc((100svh - var(--top, 72px) - 90px) * .625)));
-    aspect-ratio: 370/592;
+    width:min(370px, 92vw, max(250px, calc((100svh - var(--top) - 88px) * 631 / 1056)));
+    aspect-ratio: 631/1056;
     position:relative;
     isolation:isolate;
 }
-.emu-device > div { width:100%; position:absolute; inset:0; }
+.emu-device > div {
+    width:100%; position:absolute; inset:0; max-height:none; border-radius:11% / 6.5%;
+}
 .emu-device iframe {
-    position:absolute; top:0; left:0; width:var(--screen-width,450px); height:calc(var(--screen-width,450px) * 1.6); max-width:none;
-    transform-origin:0 0; transform:scale(var(--scale,.82222)); border:0;
+    position:absolute; top:0; left:0; width:var(--screen-width,478px); height:calc(var(--screen-width,478px) * 1056 / 631); max-width:none;
+    transform-origin:0 0; transform:scale(var(--scale,.774)); border:0;
 }
-.emu-device > div { -webkit-box-reflect:below 0 linear-gradient(transparent 89%,#ffffff30); }
-.emu-device > div:after {
-    content:''; position:absolute; inset:0; pointer-events:none;
-    box-shadow:inherit; border-radius:inherit;
-}
-.emu-device-demo {
-    width: 268px;
-    aspect-ratio: 370 / 592;
-}
-.emu-device-demo > div {
-    -webkit-box-reflect: none;
-    border-radius: 22px !important;
-    box-shadow: 0 22px 44px -14px rgba(0,0,0,0.18), 0 6px 14px -4px rgba(0,0,0,0.08);
-}
-.emu-device-demo > div:after {
-    box-shadow: inset 0 0 1.8em rgba(85,85,85,0.58);
+.emu-device > div::before {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background: url('/ipods/classipod/assets/assets/images/noise.webp') center/cover;
+    mix-blend-mode:soft-light; opacity:.24;
 }
 .emu-hint { margin-top:38px; text-align:center; font-size:13px; font-weight:600; color:#565b66; z-index:1; }
+
+.emu-media figure { margin:18px 0; }
+.emu-media figure :is(img, video) { display:block; width:100%; max-height:55vh; object-fit:contain; border-radius:10px; }
+.emu-media figure audio { display:block; width:100%; }
+.emu-media figcaption { color:#4c5360; margin-top:8px; overflow-wrap:anywhere; }
+.emu-media .emu-add { margin-top:16px; font-weight:700; }
+.emu-media-navigation,.emu-extra-buttons { display:flex; align-items:center; gap:12px; }
+.emu-media-navigation { justify-content:space-between; }
+.emu-media-navigation button,.emu-extra-buttons button { padding:7px 12px; background:#eef0f4; border-radius:9px; }
+.emu-media-navigation button:disabled { opacity:.45; cursor:default; }
+.emu-extra { display:grid; gap:18px; padding-top:12px; }
+.emu-extra > div { padding:14px; border:1px solid #e1e4eb; border-radius:12px; }
+.emu-extra h3 { font-weight:750; }
+.emu-extra time { display:block; font-size:30px; font-variant-numeric:tabular-nums; margin:2px 0; }
+.emu-extra p { margin-top:0; }
+.emu-extra-buttons { margin-top:8px; }
+
+.emu-cover-detail { width:min(380px,94vw); }
+.emu-cover-detail .emu-tips { padding-top:62px; }
+.emu-cover-detail img {
+    display:block; width:min(100%, 42dvh); aspect-ratio:1; object-fit:contain;
+    border-radius:10px; margin:0 auto 18px;
+}
+.emu-cover-detail h2 { padding-right:0; }
+.emu-cover-detail .emu-album-artist { margin-top:3px; font-weight:750; }
+.emu-cover-detail .emu-add { margin-top:16px; font-weight:700; }
+
+.emu-embedded { width:100%; min-height:0; background:none; }
+.emu-embedded[hidden] { display:none; }
+.emu-embedded .emu-top { height:auto; padding:0; gap:12px; flex-wrap:wrap; }
+.emu-embedded .emu-top .emu-full-screen { margin:0; font-size:13px; letter-spacing:0; }
+.emu-embedded .emu-stage { padding:16px 0 0; }
+.emu-embedded .emu-device { width:min(320px, 86vw); }
+.emu-embedded .emu-hint { margin-top:16px; }
