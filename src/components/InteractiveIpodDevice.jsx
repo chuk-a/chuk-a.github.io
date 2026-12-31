@@ -680,7 +680,9 @@ export function InteractiveIpodDevice({
                             color: isClassicColor ? '#111113' : monoInk,
                             boxShadow: isClassicColor
                                 ? 'inset 0 1px 3px rgba(0,0,0,0.35)'
-                                : '0 0 0 1.25px rgba(34,38,48,0.62), inset 0 2px 5px rgba(0,0,0,0.22)',
+                                : isMini
+                                    ? `0 0 0 1.25px ${miniColorObj.ring}, inset 0 2px 5px rgba(0,0,0,0.22)`
+                                    : '0 0 0 1.25px rgba(34,38,48,0.62), inset 0 2px 5px rgba(0,0,0,0.22)',
                             fontFamily: isClassicColor
                                 ? '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif'
                                 : '"ChicagoFLF", "Manrope", "Helvetica Neue", sans-serif',
@@ -1327,13 +1329,15 @@ export function InteractiveIpodDevice({
                                 aspectRatio: '1 / 1',
                                 background: is3G
                                     ? 'linear-gradient(145deg, #fbfbfa 0%, #f2f2ef 100%)'
-                                    : isMini || is4G
-                                        ? 'linear-gradient(145deg, #f1f2f2 0%, #e4e6e5 100%)'
-                                        : getCenterGradient(faceplateColor),
+                                    : isMini
+                                        ? 'linear-gradient(145deg, #fbfbfc 0%, #eeeff1 100%)'
+                                        : is4G
+                                            ? 'linear-gradient(145deg, #f1f2f2 0%, #e4e6e5 100%)'
+                                            : getCenterGradient(faceplateColor),
                                 boxShadow: is3G
                                     ? '0 0 0 1px rgba(0,0,0,0.065), inset 0 1.5px 3px rgba(0,0,0,0.055), inset 0 -1.5px 2px rgba(255,255,255,0.95)'
                                     : isMini
-                                        ? '0 0 0 1px rgba(0,0,0,0.22), inset 0 1.5px 3px rgba(0,0,0,0.07), inset 0 -1px 2px rgba(255,255,255,0.85)'
+                                        ? '0 0 0 1px rgba(0,0,0,0.2), inset 0 1.5px 2.5px rgba(255,255,255,0.95), inset 0 -1.5px 2.5px rgba(0,0,0,0.07)'
                                         : is4G || faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
                                             ? '0 0 0 1px rgba(0,0,0,0.14), inset 0 1.5px 3px rgba(0,0,0,0.08), inset 0 -1px 2px rgba(255,255,255,0.75)'
                                             : '0 0 0 1px rgba(0,0,0,0.45), inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.12)',
