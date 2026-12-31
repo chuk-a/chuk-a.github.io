@@ -61,7 +61,7 @@
     .emulator *, .emulator { transition:none; animation:none; }
 }
 .emu-device {
-    width:min(370px, 92vw, max(280px, calc((100svh - var(--top) - 90px) * .625)));
+    width:min(370px, 92vw, max(280px, calc((100svh - var(--top, 72px) - 90px) * .625)));
     aspect-ratio: 370/592;
     position:relative;
     isolation:isolate;

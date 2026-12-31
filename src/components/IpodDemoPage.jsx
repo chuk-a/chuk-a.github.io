@@ -163,8 +163,10 @@ export function IpodDemoPage() {
         if (!shell) return undefined;
         function updateSize() {
             const width = window.devicePixelRatio >= 1.5 ? 455 : 450;
+            const renderedWidth = shell.getBoundingClientRect().width;
+            if (!renderedWidth) return;
             shell.style.setProperty('--screen-width', `${width}px`);
-            shell.style.setProperty('--scale', String(shell.getBoundingClientRect().width / width));
+            shell.style.setProperty('--scale', String(renderedWidth / width));
         }
         updateSize();
         const observer = new ResizeObserver(updateSize);
