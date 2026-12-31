@@ -50,10 +50,10 @@ export const MINI_COLORS = [
 ];
 
 export const SIM_SHOWCASE_COVERS = [
-    { src: '/covers/cover-gereg.webp', alt: 'The HU — The Gereg' },
-    { src: '/covers/cover-tengri.webp', alt: 'ThunderZ — Tengri' },
-    { src: '/covers/cover-khurd.webp', alt: 'Хурд — Цэргийн бодол' },
-    { src: '/covers/cover-ub.webp', alt: 'ThunderZ — Ulaanbaatar' },
+    { src: '/covers/cover-gereg.webp', alt: 'The HU — The Gereg', album: 'The Gereg', artist: 'The HU', trackIdx: 0 },
+    { src: '/covers/cover-tengri.webp', alt: 'ThunderZ — Tengri', album: 'Tengri', artist: 'ThunderZ', trackIdx: 1 },
+    { src: '/covers/cover-khurd.webp', alt: 'Хурд — Цэргийн бодол', album: 'Цэргийн бодол', artist: 'Хурд', trackIdx: 2 },
+    { src: '/covers/cover-ub.webp', alt: 'ThunderZ — Ulaanbaatar', album: 'Ulaanbaatar', artist: 'ThunderZ', trackIdx: 4 },
 ];
 
 export const SIM_TRACKS = [

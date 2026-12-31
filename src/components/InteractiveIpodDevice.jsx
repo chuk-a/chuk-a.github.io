@@ -101,6 +101,7 @@ export function InteractiveIpodDevice({
     const [playing, setPlaying] = useState(true);
     const [shuffleOn, setShuffleOn] = useState(false);
     const [showcaseIdx, setShowcaseIdx] = useState(0);
+    const [navTransition, setNavTransition] = useState({ dir: 'none', tick: 0 });
 
     const audioCtxRef = useRef(null);
     const wheelRef = useRef(null);
@@ -237,11 +238,23 @@ export function InteractiveIpodDevice({
                     title: 'Music',
                     splitPreview: true,
                     items: [
+                        ...(isClassicColor
+                            ? [{ label: 'Cover Flow', arrow: true, action: () => pushScreen('coverFlow') }]
+                            : []),
                         { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
                         { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
                         { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
                         { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
                     ],
+                };
+            case 'coverFlow':
+                return {
+                    title: 'Cover Flow',
+                    splitPreview: false,
+                    items: SIM_SHOWCASE_COVERS.map((c) => ({
+                        label: c.album,
+                        action: () => playTrackAt(c.trackIdx),
+                    })),
                 };
             case 'playlists':
                 return {
@@ -329,12 +342,17 @@ export function InteractiveIpodDevice({
     };
 
     const pushScreen = (screen) => {
+        setNavTransition((t) => ({ dir: 'forward', tick: t.tick + 1 }));
         setNavStack((prev) => [...prev, { screen, selectedIdx: 0 }]);
     };
 
     const goBack = () => {
         triggerClick('press');
-        setNavStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+        setNavStack((prev) => {
+            if (prev.length <= 1) return prev;
+            setNavTransition((t) => ({ dir: 'back', tick: t.tick + 1 }));
+            return prev.slice(0, -1);
+        });
     };
 
     const playTrackAt = (idx) => {
@@ -343,14 +361,16 @@ export function InteractiveIpodDevice({
         setPlaying(true);
         setNavStack((prev) => {
             if (prev[prev.length - 1].screen === 'nowPlaying') return prev;
+            setNavTransition((t) => ({ dir: 'forward', tick: t.tick + 1 }));
             return [...prev, { screen: 'nowPlaying', selectedIdx: 0 }];
         });
     };
 
     const stepList = useCallback((delta) => {
         const listLengths = {
-            menu: isMini ? 5 : 6,
-            music: 4,
+            menu: isMini ? 5 : isClassicColor ? 8 : 6,
+            music: isClassicColor ? 5 : 4,
+            coverFlow: SIM_SHOWCASE_COVERS.length,
             playlists: 3,
             artists: 3,
             songs: SIM_TRACKS.length,
@@ -365,7 +385,7 @@ export function InteractiveIpodDevice({
             if (nextIdx === top.selectedIdx) return prev;
             return [...prev.slice(0, -1), { ...top, selectedIdx: nextIdx }];
         });
-    }, [isMini]);
+    }, [isMini, isClassicColor]);
 
     const handleSelectPress = () => {
         triggerClick('press');
@@ -724,9 +744,18 @@ export function InteractiveIpodDevice({
                             /* =================================================
                                AUTHENTIC iPOD CLASSIC 6G/7G COLOR SPLIT SCREEN
                                ================================================= */
-                            currentView.screen !== 'nowPlaying' && screenConfig.splitPreview ? (
+                            currentView.screen !== 'nowPlaying' && currentView.screen !== 'coverFlow' && screenConfig.splitPreview ? (
                                 /* Full-Height 50/50 Split Screen: Chrome bar stays strictly in Left 50% */
-                                <div className="flex-1 flex overflow-hidden bg-white">
+                                <div
+                                    key={`${currentView.screen}-${navTransition.tick}`}
+                                    className={`flex-1 flex overflow-hidden bg-white ${
+                                        navTransition.dir === 'forward'
+                                            ? 'ipod-slide-forward'
+                                            : navTransition.dir === 'back'
+                                                ? 'ipod-slide-back'
+                                                : ''
+                                    }`}
+                                >
                                     <div className="w-1/2 flex flex-col border-r border-[#c8cdd4] overflow-hidden">
                                         <div className="h-[19px] px-1.5 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[8.5px] font-bold text-[#1d1d1f] shrink-0">
                                             <div className="flex items-center gap-1 min-w-0">
@@ -875,8 +904,17 @@ export function InteractiveIpodDevice({
                                     })()}
                                 </div>
                             ) : (
-                                /* Full-Width Chrome Header (Now Playing, Songs, Settings, About) */
-                                <div className="flex-1 flex flex-col overflow-hidden bg-white">
+                                /* Full-Width Chrome Header (Cover Flow, Now Playing, Songs, Settings, About) */
+                                <div
+                                    key={`${currentView.screen}-${navTransition.tick}`}
+                                    className={`flex-1 flex flex-col overflow-hidden bg-white ${
+                                        navTransition.dir === 'forward'
+                                            ? 'ipod-slide-forward'
+                                            : navTransition.dir === 'back'
+                                                ? 'ipod-slide-back'
+                                                : ''
+                                    }`}
+                                >
                                     <div className="relative h-[19px] px-2 flex items-center justify-between bg-gradient-to-b from-[#fafbfc] via-[#e4e7ec] to-[#cdd2d9] border-b border-[#9da3ad] text-[9px] font-bold text-[#1d1d1f] shrink-0">
                                         <div className="flex items-center gap-1 min-w-0 z-10">
                                             <span className="text-[7px] text-[#0066cc]">
@@ -901,7 +939,85 @@ export function InteractiveIpodDevice({
                                         </div>
                                     </div>
 
-                                    {currentView.screen === 'nowPlaying' ? (
+                                    {currentView.screen === 'coverFlow' ? (
+                                        /* Authentic Classic 6G/7G 3D Cover Flow Stage */
+                                        <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#171920] via-[#0d0e13] to-[#050507] text-white overflow-hidden select-none">
+                                            <div
+                                                className="flex-1 relative flex items-center justify-center overflow-hidden"
+                                                style={{ perspective: '420px' }}
+                                            >
+                                                {SIM_SHOWCASE_COVERS.map((cover, cIdx) => {
+                                                    const offset = cIdx - activeListIdx;
+                                                    const absOffset = Math.abs(offset);
+                                                    const isCenter = offset === 0;
+                                                    const tx = offset * 48;
+                                                    const tz = isCenter ? 0 : -34 - absOffset * 10;
+                                                    const ry = offset === 0 ? 0 : offset < 0 ? 48 : -48;
+                                                    const scale = isCenter ? 1 : 0.76;
+
+                                                    return (
+                                                        <button
+                                                            key={cover.src}
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                triggerClick('press');
+                                                                if (isCenter) {
+                                                                    playTrackAt(cover.trackIdx);
+                                                                } else {
+                                                                    setNavStack((prev) => [
+                                                                        ...prev.slice(0, -1),
+                                                                        { ...prev[prev.length - 1], selectedIdx: cIdx },
+                                                                    ]);
+                                                                }
+                                                            }}
+                                                            className="absolute transition-all duration-300 ease-out cursor-pointer focus:outline-none"
+                                                            style={{
+                                                                width: '66px',
+                                                                height: '66px',
+                                                                zIndex: 20 - absOffset,
+                                                                opacity: absOffset > 2 ? 0 : isCenter ? 1 : 0.85,
+                                                                transform: `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`,
+                                                            }}
+                                                            title={isCenter ? 'Тоглуулах' : cover.album}
+                                                        >
+                                                            <img
+                                                                src={cover.src}
+                                                                alt={cover.alt}
+                                                                draggable={false}
+                                                                className="w-full h-full object-cover rounded-[1px] border border-white/25 shadow-[0_6px_16px_rgba(0,0,0,0.7)]"
+                                                            />
+                                                            {/* Glossy Floor Reflection */}
+                                                            <div
+                                                                aria-hidden="true"
+                                                                className="absolute left-0 right-0 top-full h-[20px] overflow-hidden opacity-30 pointer-events-none"
+                                                                style={{
+                                                                    transform: 'scaleY(-1)',
+                                                                    maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
+                                                                    WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)',
+                                                                }}
+                                                            >
+                                                                <img
+                                                                    src={cover.src}
+                                                                    alt=""
+                                                                    draggable={false}
+                                                                    className="w-full h-[66px] object-cover"
+                                                                />
+                                                            </div>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                            <div className="px-2 pb-2 pt-1 text-center shrink-0">
+                                                <div className="text-[9.5px] font-bold text-white leading-tight truncate">
+                                                    {SIM_SHOWCASE_COVERS[activeListIdx]?.album}
+                                                </div>
+                                                <div className="text-[8px] font-semibold text-white/70 leading-tight truncate mt-0.5">
+                                                    {SIM_SHOWCASE_COVERS[activeListIdx]?.artist}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : currentView.screen === 'nowPlaying' ? (
                                         <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#ffffff] to-[#eef2f8]">
                                             {/* Track Counter & Crossed-Arrows Shuffle Glyph */}
                                             <div className="px-2.5 pt-1.5 flex items-center justify-between text-[7.5px] font-semibold text-[#3f3f46]">

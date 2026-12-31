@@ -26,6 +26,36 @@
   will-change: transform;
 }
 
+@keyframes ipod-slide-in-right {
+  from {
+    transform: translate3d(18%, 0, 0);
+    opacity: 0.72;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ipod-slide-in-left {
+  from {
+    transform: translate3d(-18%, 0, 0);
+    opacity: 0.72;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.ipod-slide-forward {
+  animation: ipod-slide-in-right 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ipod-slide-back {
+  animation: ipod-slide-in-left 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-heading: "Space Grotesk", sans-serif;
