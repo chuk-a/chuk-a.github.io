@@ -1,6 +1,12 @@
 /* eslint-disable react/prop-types -- React 19 workspace without prop-types package */
+/*
+ * Multi-Generation Interactive iPod Simulator
+ * Classic 6G/7G Header, 3D BatteryIndicator, ActionSheet & Brick Breakout adapted from
+ * ipod-classic-js (https://github.com/tvillarete/ipod-classic-js) — MIT License Copyright (c) 2019 Tanner Villarete
+ */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { IPOD_MODELS, MINI_COLORS, SIM_SHOWCASE_COVERS, SIM_TRACKS } from '../utils/ipodSimulatorData';
+import { IpodBrickGame } from './IpodBrickGame';
 
 function formatTime(totalSec) {
     const clamped = Math.max(0, Math.floor(totalSec));
@@ -102,6 +108,27 @@ export function InteractiveIpodDevice({
     const [shuffleOn, setShuffleOn] = useState(false);
     const [showcaseIdx, setShowcaseIdx] = useState(0);
     const [navTransition, setNavTransition] = useState({ dir: 'none', tick: 0 });
+    const [classicThemeOverride, setClassicThemeOverride] = useState(null);
+    const [themeSheetIdx, setThemeSheetIdx] = useState(null);
+
+    useEffect(() => {
+        setClassicThemeOverride(null);
+    }, [faceplateColor, clickwheelColor]);
+
+    const activeFaceplateColor =
+        classicThemeOverride === 'silver'
+            ? 'silver'
+            : classicThemeOverride === 'black' || classicThemeOverride === 'u2'
+                ? 'black'
+                : faceplateColor;
+    const activeClickwheelColor =
+        classicThemeOverride === 'u2'
+            ? 'red'
+            : classicThemeOverride === 'silver'
+                ? 'silver'
+                : classicThemeOverride === 'black'
+                    ? 'black'
+                    : clickwheelColor;
 
     const audioCtxRef = useRef(null);
     const wheelRef = useRef(null);
@@ -209,7 +236,7 @@ export function InteractiveIpodDevice({
                                 { label: 'Music', arrow: true, action: () => pushScreen('music') },
                                 { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
                                 { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                                { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
+                                { label: 'Games', arrow: true, action: () => pushScreen('games') },
                                 { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
                                 { label: 'About', arrow: true, action: () => pushScreen('about') },
                                 {
@@ -286,11 +313,40 @@ export function InteractiveIpodDevice({
                         action: () => playTrackAt(idx),
                     })),
                 };
+            case 'games':
+                return {
+                    title: 'Games',
+                    splitPreview: isClassicColor,
+                    items: [
+                        { label: 'Brick', arrow: true, action: () => pushScreen('brick') },
+                    ],
+                };
+            case 'brick':
+                return {
+                    title: 'Brick',
+                    splitPreview: false,
+                    items: [],
+                };
             case 'settings':
                 return {
                     title: 'Settings',
                     splitPreview: isClassicColor,
                     items: [
+                        ...(isClassicColor
+                            ? [
+                                {
+                                    label: 'Device Theme',
+                                    value:
+                                        classicThemeOverride === 'u2'
+                                            ? 'U2'
+                                            : activeFaceplateColor === 'silver'
+                                                ? 'Silver'
+                                                : 'Black',
+                                    arrow: true,
+                                    action: () => setThemeSheetIdx(0),
+                                },
+                            ]
+                            : []),
                         {
                             label: 'Backlight',
                             value: backlightOn ? 'On' : 'Off',
@@ -348,11 +404,31 @@ export function InteractiveIpodDevice({
 
     const goBack = () => {
         triggerClick('press');
+        if (themeSheetIdx !== null) {
+            setThemeSheetIdx(null);
+            return;
+        }
         setNavStack((prev) => {
             if (prev.length <= 1) return prev;
             setNavTransition((t) => ({ dir: 'back', tick: t.tick + 1 }));
             return prev.slice(0, -1);
         });
+    };
+
+    const THEME_SHEET_OPTIONS = [
+        { id: 'silver', label: 'Silver' },
+        { id: 'black', label: 'Black' },
+        { id: 'u2', label: 'U2 Edition' },
+        { id: 'cancel', label: 'Cancel' },
+    ];
+
+    const applyThemeSheetOption = (idx) => {
+        const opt = THEME_SHEET_OPTIONS[idx];
+        if (!opt) return;
+        if (opt.id !== 'cancel') {
+            setClassicThemeOverride(opt.id);
+        }
+        setThemeSheetIdx(null);
     };
 
     const playTrackAt = (idx) => {
@@ -367,14 +443,28 @@ export function InteractiveIpodDevice({
     };
 
     const stepList = useCallback((delta) => {
+        if (themeSheetIdx !== null) {
+            setThemeSheetIdx((prev) =>
+                prev === null ? 0 : Math.max(0, Math.min(3, prev + delta))
+            );
+            return;
+        }
+        if (currentView.screen === 'brick') {
+            window.dispatchEvent(
+                new CustomEvent(delta > 0 ? 'ipod-wheel-forward' : 'ipod-wheel-backward')
+            );
+            return;
+        }
         const listLengths = {
             menu: isMini ? 5 : isClassicColor ? 8 : 6,
             music: isClassicColor ? 5 : 4,
             coverFlow: SIM_SHOWCASE_COVERS.length,
             playlists: 3,
             artists: 3,
+            games: 1,
+            brick: 0,
             songs: SIM_TRACKS.length,
-            settings: 4,
+            settings: isClassicColor ? 5 : 4,
             about: 0,
         };
         setNavStack((prev) => {
@@ -385,10 +475,18 @@ export function InteractiveIpodDevice({
             if (nextIdx === top.selectedIdx) return prev;
             return [...prev.slice(0, -1), { ...top, selectedIdx: nextIdx }];
         });
-    }, [isMini, isClassicColor]);
+    }, [isMini, isClassicColor, currentView.screen, themeSheetIdx]);
 
     const handleSelectPress = () => {
         triggerClick('press');
+        if (themeSheetIdx !== null) {
+            applyThemeSheetOption(themeSheetIdx);
+            return;
+        }
+        if (currentView.screen === 'brick') {
+            window.dispatchEvent(new CustomEvent('ipod-wheel-select'));
+            return;
+        }
         if (currentView.screen === 'nowPlaying') {
             const next = (trackIdx + 1) % SIM_TRACKS.length;
             setTrackIdx(next);
@@ -560,9 +658,9 @@ export function InteractiveIpodDevice({
         ? '0 22px 44px -14px rgba(0,0,0,0.18), 0 6px 14px -4px rgba(0,0,0,0.08)'
         : '0 24px 48px -12px rgba(0,0,0,0.48)';
 
-    let frontBackground = getFaceplateGradient(faceplateColor);
+    let frontBackground = getFaceplateGradient(activeFaceplateColor);
     let frontBoxShadow =
-        faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
+        activeFaceplateColor === 'silver' || activeFaceplateColor === 'gold' || activeFaceplateColor === 'yellow'
             ? `inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px ${isLightBg ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.22)'}, ${outerShadow}`
             : `inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1), ${outerShadow}`;
 
@@ -610,13 +708,13 @@ export function InteractiveIpodDevice({
                     width: '60.3%',
                     top: '72.86%',
                     backgroundColor:
-                        clickwheelColor === 'silver'
+                        activeClickwheelColor === 'silver'
                             ? '#f3f3f4'
-                            : clickwheelColor === 'red'
+                            : activeClickwheelColor === 'red'
                                 ? '#cc1f1f'
                                 : '#222225',
                     boxShadow:
-                        clickwheelColor === 'silver'
+                        activeClickwheelColor === 'silver'
                             ? 'inset 0 1px 3px rgba(255,255,255,0.9), inset 0 -2px 5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.12)'
                             : 'inset 0 1px 2px rgba(255,255,255,0.12), inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45)',
                 };
@@ -660,7 +758,7 @@ export function InteractiveIpodDevice({
                         className="absolute inset-0 pointer-events-none transition-all duration-300"
                         style={{
                             borderRadius: chassisRadius,
-                            background: getEdgeGradient(faceplateColor),
+                            background: getEdgeGradient(activeFaceplateColor),
                             transform: 'translateZ(-12px) translateX(3px) translateY(1px)',
                             boxShadow:
                                 '0 36px 46px -14px rgba(0, 0, 0, 0.72), 0 14px 20px -8px rgba(0, 0, 0, 0.5)',
@@ -854,6 +952,32 @@ export function InteractiveIpodDevice({
 
                                     {/* Right 50%: Full-Height Moving Ken Burns Album Artwork & Context Showcase */}
                                     {(() => {
+                                        if (currentView.screen === 'games' || selectedMenuLabel === 'Games' || selectedMenuLabel === 'Brick') {
+                                            return (
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#40a2f7] to-[#8dccfe] flex flex-col items-center justify-between p-2.5 relative overflow-hidden shadow-[inset_4px_0_10px_rgba(0,0,0,0.22)]">
+                                                    <div className="w-full space-y-1 pt-2">
+                                                        {[
+                                                            'from-[#ffc4c4] to-[#ef1a1a]',
+                                                            'from-[#ffcaa1] to-[#ff781e]',
+                                                            'from-[#fef2bd] to-[#f0c31f]',
+                                                            'from-[#a7ffd1] to-[#17c870]',
+                                                        ].map((g) => (
+                                                            <div key={g} className="grid grid-cols-4 gap-1">
+                                                                {[0, 1, 2, 3].map((k) => (
+                                                                    <div
+                                                                        key={k}
+                                                                        className={`h-[6px] rounded-[1px] bg-gradient-to-b ${g} border border-black/20`}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    <div className="w-[10px] h-[10px] rounded-full bg-radial from-white via-[#cbd5e1] to-[#475569] shadow-md" />
+                                                    <div className="w-[38px] h-[5px] rounded-full bg-gradient-to-b from-[#f8fafc] via-[#cbd5e1] to-[#64748b] border border-black/40 mb-1" />
+                                                </div>
+                                            );
+                                        }
+
                                         if (currentView.screen === 'settings' || selectedMenuLabel === 'Settings') {
                                             const freeGbMap = {
                                                 sd_32: '28 GB Free',
@@ -995,7 +1119,9 @@ export function InteractiveIpodDevice({
                                         </div>
                                     </div>
 
-                                    {currentView.screen === 'coverFlow' ? (
+                                    {currentView.screen === 'brick' ? (
+                                        <IpodBrickGame onQuit={goBack} />
+                                    ) : currentView.screen === 'coverFlow' ? (
                                         /* Authentic Classic 6G/7G 3D Cover Flow Stage */
                                         <div className="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#171920] via-[#0d0e13] to-[#050507] text-white overflow-hidden select-none">
                                             <div
@@ -1376,6 +1502,54 @@ export function InteractiveIpodDevice({
                             </div>
                         )}
 
+                        {/* Skeuomorphic Device Theme Action Sheet (ipod-classic-js) */}
+                        {isClassicColor && themeSheetIdx !== null && (
+                            <div
+                                className="absolute inset-x-0 bottom-0 z-30 py-1.5 px-2.5 flex flex-col gap-1 border-t border-white/40 shadow-[0_-2px_10px_rgba(0,0,0,0.65)]"
+                                style={{
+                                    background: 'linear-gradient(180deg, #bbbcbf 0%, #626770 16%, #626770 100%)',
+                                }}
+                            >
+                                {THEME_SHEET_OPTIONS.map((opt, idx) => {
+                                    const active = idx === themeSheetIdx;
+                                    const isCancel = opt.id === 'cancel';
+                                    return (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                triggerClick('press');
+                                                applyThemeSheetOption(idx);
+                                            }}
+                                            className="w-full py-[3px] rounded-[7px] text-[9px] font-bold text-center cursor-pointer focus:outline-none transition-all"
+                                            style={
+                                                active
+                                                    ? {
+                                                        background: 'linear-gradient(180deg, rgb(60, 184, 255) 0%, rgb(52, 122, 181) 100%)',
+                                                        color: '#ffffff',
+                                                        border: '1.5px solid #ececec',
+                                                    }
+                                                    : isCancel
+                                                        ? {
+                                                            background: 'linear-gradient(180deg, #707379 0%, #3b3f46 50%, #363c44 100%)',
+                                                            color: '#ffffff',
+                                                            border: '1.5px solid #3e4249',
+                                                        }
+                                                        : {
+                                                            background: 'linear-gradient(180deg, #ffffff 0%, #cbccce 48%, #dfdfdf 100%)',
+                                                            color: '#1d1d1f',
+                                                            border: '1.5px solid #3e4249',
+                                                        }
+                                            }
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+
                         {/* Diagonal Glass Specular Reflection */}
                         <div
                             aria-hidden="true"
@@ -1501,7 +1675,7 @@ export function InteractiveIpodDevice({
                                     } ${
                                         isMini
                                             ? ''
-                                            : is4G || clickwheelColor === 'silver'
+                                            : is4G || activeClickwheelColor === 'silver'
                                                 ? 'text-[#6e7278]'
                                                 : 'text-white/75'
                                     }`}
@@ -1521,7 +1695,7 @@ export function InteractiveIpodDevice({
                                     className={`absolute left-[6%] top-1/2 -translate-y-1/2 p-1.5 transition-opacity hover:opacity-100 cursor-pointer ${
                                         isMini
                                             ? ''
-                                            : is4G || clickwheelColor === 'silver'
+                                            : is4G || activeClickwheelColor === 'silver'
                                                 ? 'text-[#6e7278]'
                                                 : 'text-white/75'
                                     }`}
@@ -1545,7 +1719,7 @@ export function InteractiveIpodDevice({
                                     className={`absolute right-[6%] top-1/2 -translate-y-1/2 p-1.5 transition-opacity hover:opacity-100 cursor-pointer ${
                                         isMini
                                             ? ''
-                                            : is4G || clickwheelColor === 'silver'
+                                            : is4G || activeClickwheelColor === 'silver'
                                                 ? 'text-[#6e7278]'
                                                 : 'text-white/75'
                                     }`}
@@ -1569,7 +1743,7 @@ export function InteractiveIpodDevice({
                                     className={`absolute bottom-[6%] left-1/2 -translate-x-1/2 p-1 transition-opacity hover:opacity-100 cursor-pointer ${
                                         isMini
                                             ? ''
-                                            : is4G || clickwheelColor === 'silver'
+                                            : is4G || activeClickwheelColor === 'silver'
                                                 ? 'text-[#6e7278]'
                                                 : 'text-white/75'
                                     }`}
@@ -1603,12 +1777,12 @@ export function InteractiveIpodDevice({
                                         ? 'linear-gradient(145deg, #fbfbfc 0%, #eeeff1 100%)'
                                         : is4G
                                             ? 'linear-gradient(145deg, #f1f2f2 0%, #e4e6e5 100%)'
-                                            : getCenterGradient(faceplateColor),
+                                            : getCenterGradient(activeFaceplateColor),
                                 boxShadow: is3G
                                     ? '0 0 0 1px rgba(0,0,0,0.065), inset 0 1.5px 3px rgba(0,0,0,0.055), inset 0 -1.5px 2px rgba(255,255,255,0.95)'
                                     : isMini
                                         ? '0 0 0 1px rgba(0,0,0,0.2), inset 0 1.5px 2.5px rgba(255,255,255,0.95), inset 0 -1.5px 2.5px rgba(0,0,0,0.07)'
-                                        : is4G || faceplateColor === 'silver' || faceplateColor === 'gold' || faceplateColor === 'yellow'
+                                        : is4G || activeFaceplateColor === 'silver' || activeFaceplateColor === 'gold' || activeFaceplateColor === 'yellow'
                                             ? '0 0 0 1px rgba(0,0,0,0.14), inset 0 1.5px 3px rgba(0,0,0,0.08), inset 0 -1px 2px rgba(255,255,255,0.75)'
                                             : '0 0 0 1px rgba(0,0,0,0.45), inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.12)',
                             }}
