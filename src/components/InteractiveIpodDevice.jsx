@@ -203,14 +203,34 @@ export function InteractiveIpodDevice({
                             { label: 'About', arrow: true, action: () => pushScreen('about') },
                             { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
                         ]
-                        : [
-                            { label: 'Music', arrow: true, action: () => pushScreen('music') },
-                            { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
-                            { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
-                            { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
-                            { label: 'About', arrow: true, action: () => pushScreen('about') },
-                            { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
-                        ],
+                        : isClassicColor
+                            ? [
+                                { label: 'Music', arrow: true, action: () => pushScreen('music') },
+                                { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                                { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
+                                { label: 'Artists', arrow: true, action: () => pushScreen('artists') },
+                                { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                                { label: 'About', arrow: true, action: () => pushScreen('about') },
+                                {
+                                    label: 'Shuffle Songs',
+                                    arrow: false,
+                                    action: () => {
+                                        setShuffleOn(true);
+                                        setPlaying(true);
+                                        setTrackIdx((i) => (i + 1) % SIM_TRACKS.length);
+                                        pushScreen('nowPlaying');
+                                    },
+                                },
+                                { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
+                            ]
+                            : [
+                                { label: 'Music', arrow: true, action: () => pushScreen('music') },
+                                { label: 'Playlists', arrow: true, action: () => pushScreen('playlists') },
+                                { label: 'Songs', arrow: true, action: () => pushScreen('songs') },
+                                { label: 'Settings', arrow: true, action: () => pushScreen('settings') },
+                                { label: 'About', arrow: true, action: () => pushScreen('about') },
+                                { label: 'Now Playing', arrow: true, action: () => pushScreen('nowPlaying') },
+                            ],
                 };
             case 'music':
                 return {
@@ -474,7 +494,7 @@ export function InteractiveIpodDevice({
         currentView.selectedIdx,
         Math.max(0, screenConfig.items.length - 1)
     );
-    const maxVisibleRows = isMini ? 5 : 6;
+    const maxVisibleRows = isMini ? 5 : isClassicColor ? 8 : 6;
     const windowStart = Math.max(
         0,
         Math.min(
@@ -717,20 +737,35 @@ export function InteractiveIpodDevice({
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="flex items-center gap-1 shrink-0">
-                                                <span className="text-[6.5px] text-[#0066cc]">
-                                                    {playing ? '▶' : '❚❚'}
-                                                </span>
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                {playing ? (
+                                                    <svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true">
+                                                        <defs>
+                                                            <linearGradient id="ipodAquaPlay" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0%" stopColor="#65b8ff" />
+                                                                <stop offset="100%" stopColor="#165ab5" />
+                                                            </linearGradient>
+                                                        </defs>
+                                                        <polygon
+                                                            points="1,0.8 7.2,4.5 1,8.2"
+                                                            fill="url(#ipodAquaPlay)"
+                                                            stroke="#1e3a5f"
+                                                            strokeWidth="0.7"
+                                                        />
+                                                    </svg>
+                                                ) : (
+                                                    <span className="text-[6.5px] text-[#3a3d42]">❚❚</span>
+                                                )}
                                                 <div className="flex items-center">
-                                                    <div className="w-[13px] h-[7.5px] border border-[#52565c] rounded-[1px] bg-white p-[1px] flex">
-                                                        <div className="h-full w-[85%] bg-gradient-to-b from-[#82e663] via-[#3bc427] to-[#268f15]" />
+                                                    <div className="w-[15px] h-[8.5px] border border-[#3d4045] rounded-[1px] bg-white p-[1px] flex shadow-[inset_0_1px_1px_rgba(0,0,0,0.18)]">
+                                                        <div className="h-full w-[88%] bg-gradient-to-b from-[#98f174] via-[#41c72c] to-[#1e8810]" />
                                                     </div>
-                                                    <div className="w-[1.5px] h-[3.5px] bg-[#52565c] rounded-r-[1px]" />
+                                                    <div className="w-[1.5px] h-[4px] bg-[#3d4045] rounded-r-[1px]" />
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="flex-1 flex flex-col py-0.5 overflow-hidden">
+                                        <div className="flex-1 flex flex-col py-0 overflow-hidden">
                                             {visibleItems.map((item, idx) => {
                                                 const actualIdx = windowStart + idx;
                                                 const isSelected = actualIdx === activeListIdx;
@@ -749,17 +784,27 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
+                                                        className={`w-full h-[18px] px-2 flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
                                                             isSelected
                                                                 ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white border-y border-[#1050a8]/60'
-                                                                : 'text-[#0a0a0c] hover:bg-[#f2f4f8]'
+                                                                : 'text-[#0a0a0c] hover:bg-black/[0.03]'
                                                         }`}
                                                     >
                                                         <span className="truncate pr-1">{item.label}</span>
                                                         {isSelected && item.arrow && (
-                                                            <span className="shrink-0 text-[10.5px] font-bold leading-none text-white">
-                                                                ›
-                                                            </span>
+                                                            <svg
+                                                                width="6.5"
+                                                                height="9.5"
+                                                                viewBox="0 0 7 10"
+                                                                fill="none"
+                                                                stroke="#ffffff"
+                                                                strokeWidth="2.1"
+                                                                strokeLinecap="square"
+                                                                strokeLinejoin="miter"
+                                                                className="shrink-0"
+                                                            >
+                                                                <polyline points="1.5,1.5 5.2,5 1.5,8.5" />
+                                                            </svg>
                                                         )}
                                                     </button>
                                                 );
@@ -954,7 +999,21 @@ export function InteractiveIpodDevice({
                                                                     {item.value}
                                                                 </span>
                                                             )}
-                                                            {isSelected && item.arrow && <span className="text-[10.5px] font-bold leading-none text-white">›</span>}
+                                                            {isSelected && item.arrow && (
+                                                                <svg
+                                                                    width="6.5"
+                                                                    height="9.5"
+                                                                    viewBox="0 0 7 10"
+                                                                    fill="none"
+                                                                    stroke="#ffffff"
+                                                                    strokeWidth="2.1"
+                                                                    strokeLinecap="square"
+                                                                    strokeLinejoin="miter"
+                                                                    className="shrink-0"
+                                                                >
+                                                                    <polyline points="1.5,1.5 5.2,5 1.5,8.5" />
+                                                                </svg>
+                                                            )}
                                                         </span>
                                                     </button>
                                                 );
