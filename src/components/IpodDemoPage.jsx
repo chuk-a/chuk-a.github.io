@@ -226,11 +226,11 @@ export function IpodDemoPage() {
                         })}
                     </div>
 
-                    {/* Studio Simulator Workspace */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        {/* Interactive Light-Mode Studio Box */}
-                        <div className="lg:col-span-6 flex flex-col items-center">
-                            <div className="w-full max-w-md bg-gradient-to-b from-[#fafafa] to-[#f2f2f5] border border-[#e5e5ea] rounded-3xl px-6 pt-12 pb-6 flex flex-col items-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] relative">
+                    {/* Centered Studio Simulator Workspace */}
+                    <div className="space-y-8">
+                        {/* Centered Interactive Light-Mode Studio Box */}
+                        <div className="flex flex-col items-center">
+                            <div className="w-full max-w-lg mx-auto bg-gradient-to-b from-[#fafafa] to-[#f2f2f5] border border-[#e5e5ea] rounded-3xl px-6 pt-12 pb-6 flex flex-col items-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] relative">
                                 <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {model === 'classic' && (
@@ -361,8 +361,8 @@ export function IpodDemoPage() {
                             </div>
                         </div>
 
-                        {/* Generation Details & Controls Guide Column */}
-                        <div className="lg:col-span-6 space-y-5">
+                        {/* Centered Generation Details & Controls Guide */}
+                        <div className="max-w-4xl mx-auto">
                             <div className="bg-white border border-[#e5e5ea] rounded-3xl p-6 sm:p-8 space-y-5 shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
                                 <div>
                                     <div className="flex flex-wrap gap-2">
@@ -472,7 +472,7 @@ export function IpodDemoPage() {
                                             : 'bg-transparent border-transparent hover:bg-[#fafafa] hover:border-[#e5e5ea] hover:-translate-y-1'
                                     }`}
                                 >
-                                    <div className="h-[268px] sm:h-[280px] flex items-end justify-center pb-4">
+                                    <div className="h-[268px] sm:h-[280px] flex items-center justify-center">
                                         <InteractiveIpodDevice
                                             model={item.id}
                                             miniColor={item.id === 'mini' ? miniColor : 'silver'}
