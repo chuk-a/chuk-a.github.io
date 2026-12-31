@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types -- React 19 workspace without prop-types package */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { IPOD_MODELS, MINI_COLORS, SIM_TRACKS } from '../utils/ipodSimulatorData';
-import { drawMonochromeIpodScreen } from '../utils/ipodMonoRenderer';
 
 function formatTime(totalSec) {
     const clamped = Math.max(0, Math.floor(totalSec));
@@ -103,7 +102,6 @@ export function InteractiveIpodDevice({
     const [shuffleOn, setShuffleOn] = useState(false);
 
     const audioCtxRef = useRef(null);
-    const monoCanvasRef = useRef(null);
     const wheelRef = useRef(null);
     const wheelDragRef = useRef({
         active: false,
@@ -477,43 +475,19 @@ export function InteractiveIpodDevice({
     const visibleItems = screenConfig.items.slice(windowStart, windowStart + maxVisibleRows);
     const progressPct = Math.min(100, Math.max(2, (elapsedSec / activeTrack.durationSec) * 100));
 
-    const monoCanvasW = isMini ? 138 : 160;
-    const monoCanvasH = isMini ? 110 : 128;
-    const pxScale = 3;
-
-    // Render pixel-accurate 1-bit Monochrome bitmap OS onto 3x supersampled LCD canvas
-    useEffect(() => {
-        if (isClassicColor) return;
-        const canvas = monoCanvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.imageSmoothingEnabled = false;
-        drawMonochromeIpodScreen(
-            ctx,
-            monoCanvasW,
-            monoCanvasH,
-            {
-                title: screenConfig.title,
-                screenId: currentView.screen,
-                items: visibleItems,
-                totalItems: screenConfig.items.length,
-                selectedIdx: activeListIdx,
-                windowStart,
-                playing,
-                backlightOn,
-                shuffleOn,
-                activeTrack,
-                trackIdx,
-                totalTracks: SIM_TRACKS.length,
-                elapsedSec,
-                durationSec: activeTrack.durationSec,
-                formatTimeFn: formatTime,
-                fontStyle: isMini ? 'espy' : 'chicago',
-            },
-            pxScale
-        );
-    });
+    // Authentic Monochrome UI palette matching Apple iPod Mini / 4G / 3G
+    const monoInk = backlightOn ? '#1b213a' : '#242921';
+    const monoLcdBg = !backlightOn
+        ? 'linear-gradient(180deg, #dfe2d3 0%, #d2d6c5 100%)'
+        : 'linear-gradient(180deg, #d7e0f0 0%, #c0cde3 100%)';
+    const monoActiveBg = backlightOn
+        ? 'linear-gradient(180deg, #353f7f 0%, #242b5b 100%)'
+        : '#242921';
+    const monoActiveInk = backlightOn ? '#ffffff' : '#dfe2d3';
+    const showMonoScrollbar = screenConfig.items.length > maxVisibleRows;
+    const monoScrollRatio = screenConfig.items.length > 1
+        ? activeListIdx / Math.max(1, screenConfig.items.length - 1)
+        : 0;
 
     // Canonical base sizes scaled smoothly so typography & sprites stay sharp at every size
     const baseW = isMini ? 216 : isClassicColor ? 268 : 262;
@@ -700,14 +674,14 @@ export function InteractiveIpodDevice({
                                 ? backlightOn
                                     ? '#ffffff'
                                     : '#43464c'
-                                : backlightOn
-                                    ? '#d2e4f8'
-                                    : '#e0e1d3',
-                            color: '#111113',
+                                : monoLcdBg,
+                            color: isClassicColor ? '#111113' : monoInk,
                             boxShadow: isClassicColor
                                 ? 'inset 0 1px 3px rgba(0,0,0,0.35)'
-                                : '0 0 0 1.5px rgba(20,22,28,0.55), inset 0 2px 5px rgba(0,0,0,0.22)',
-                            fontFamily: '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif',
+                                : '0 0 0 1.5px rgba(20,24,36,0.52), inset 0 2px 5px rgba(0,0,0,0.22)',
+                            fontFamily: isClassicColor
+                                ? '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif'
+                                : '"ChicagoFLF", "Manrope", "Helvetica Neue", sans-serif',
                         }}
                     >
                         {isClassicColor ? (
@@ -876,48 +850,157 @@ export function InteractiveIpodDevice({
                             </div>
                         ) : (
                             /* =================================================
-                               AUTHENTIC 1-BIT MONOCHROME 160x128 / 138x110 CANVAS (3x SUPERSAMPLED)
+                               AUTHENTIC APPLE CHICAGO iPOD 4G / 3G / MINI OS
                                ================================================= */
-                            <div className="relative w-full h-full">
-                                <canvas
-                                    ref={monoCanvasRef}
-                                    width={monoCanvasW * pxScale}
-                                    height={monoCanvasH * pxScale}
-                                    className="w-full h-full block"
-                                    style={{ imageRendering: 'pixelated' }}
-                                />
+                            <div className="flex-1 flex flex-col overflow-hidden">
+                                {/* Top Header Bar */}
+                                <div
+                                    className="relative px-2 flex items-center justify-between border-b shrink-0"
+                                    style={{
+                                        height: isMini ? '19px' : '21px',
+                                        borderColor: `${monoInk}99`,
+                                    }}
+                                >
+                                    <span className="text-[7px] w-[14px] flex items-center leading-none">
+                                        {playing ? '▶' : '❚❚'}
+                                    </span>
 
-                                {/* Clickable invisible list hitboxes aligned to canvas rows */}
-                                {currentView.screen !== 'nowPlaying' && !readOnly && (
-                                    <div
-                                        className="absolute inset-x-0 flex flex-col"
-                                        style={{
-                                            top: `${((isMini ? 20 : 21) / monoCanvasH) * 100}%`,
-                                            height: `${((visibleItems.length * 17) / monoCanvasH) * 100}%`,
-                                        }}
+                                    <span
+                                        className="absolute inset-x-6 text-center truncate leading-none tracking-[-0.01em] pointer-events-none"
+                                        style={{ fontSize: isMini ? '9.5px' : '10.5px' }}
                                     >
-                                        {visibleItems.map((item, idx) => {
-                                            const actualIdx = windowStart + idx;
-                                            return (
-                                                <button
-                                                    key={`${currentView.screen}-${item.label}`}
-                                                    type="button"
-                                                    aria-label={item.label}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setNavStack((prev) => [
-                                                            ...prev.slice(0, -1),
-                                                            { ...prev[prev.length - 1], selectedIdx: actualIdx },
-                                                        ]);
-                                                        if (item.action) {
-                                                            triggerClick('press');
-                                                            item.action();
-                                                        }
-                                                    }}
-                                                    className="w-full flex-1 bg-transparent cursor-pointer focus:outline-none"
+                                        {currentView.screen === 'nowPlaying' ? 'Now Playing' : screenConfig.title}
+                                    </span>
+
+                                    {/* Crisp Apple Monochrome Battery Outline */}
+                                    <div className="flex items-center shrink-0">
+                                        <div
+                                            className="w-[15px] h-[8px] border rounded-[1px] p-[1px] flex"
+                                            style={{ borderColor: monoInk }}
+                                        >
+                                            <div className="h-full w-[85%]" style={{ backgroundColor: monoInk }} />
+                                        </div>
+                                        <div className="w-[1.5px] h-[4px]" style={{ backgroundColor: monoInk }} />
+                                    </div>
+                                </div>
+
+                                {currentView.screen === 'nowPlaying' ? (
+                                    <div className="flex-1 flex flex-col justify-between px-2.5 py-2">
+                                        <div
+                                            className="flex justify-between items-center leading-none"
+                                            style={{ fontSize: isMini ? '8px' : '8.5px' }}
+                                        >
+                                            <span>
+                                                {trackIdx + 1} of {SIM_TRACKS.length}
+                                            </span>
+                                            {shuffleOn && <span>SHF</span>}
+                                        </div>
+
+                                        <div className="text-center my-auto space-y-0.5 leading-snug">
+                                            <div className="truncate" style={{ fontSize: isMini ? '10px' : '11.5px' }}>
+                                                {activeTrack.title}
+                                            </div>
+                                            <div className="truncate opacity-85" style={{ fontSize: isMini ? '8.5px' : '9.5px' }}>
+                                                {activeTrack.artist}
+                                            </div>
+                                            {!isMini && (
+                                                <div className="truncate opacity-75" style={{ fontSize: '8.5px' }}>
+                                                    {activeTrack.album}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-1">
+                                            <div className="w-full h-[6px] border p-[1px]" style={{ borderColor: monoInk }}>
+                                                <div
+                                                    className="h-full transition-all duration-300"
+                                                    style={{ width: `${progressPct}%`, backgroundColor: monoInk }}
                                                 />
-                                            );
-                                        })}
+                                            </div>
+                                            <div
+                                                className="flex justify-between leading-none"
+                                                style={{ fontSize: isMini ? '8px' : '8.5px' }}
+                                            >
+                                                <span>{formatTime(elapsedSec)}</span>
+                                                <span>-{formatTime(activeTrack.durationSec - elapsedSec)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    /* Crisp List Menu matching Apple Mini / 4G / 3G Press Photos */
+                                    <div className="flex-1 flex overflow-hidden py-[2px]">
+                                        <div className="flex-1 flex flex-col justify-start overflow-hidden">
+                                            {visibleItems.map((item, idx) => {
+                                                const actualIdx = windowStart + idx;
+                                                const isSelected =
+                                                    actualIdx === activeListIdx && currentView.screen !== 'about';
+                                                return (
+                                                    <button
+                                                        key={`${currentView.screen}-${item.label}`}
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setNavStack((prev) => [
+                                                                ...prev.slice(0, -1),
+                                                                { ...prev[prev.length - 1], selectedIdx: actualIdx },
+                                                            ]);
+                                                            if (item.action) {
+                                                                triggerClick('press');
+                                                                item.action();
+                                                            }
+                                                        }}
+                                                        className="w-full px-2 flex items-center justify-between text-left cursor-pointer leading-none focus:outline-none transition-colors"
+                                                        style={{
+                                                            height: `${100 / maxVisibleRows}%`,
+                                                            fontSize: isMini ? '9.5px' : '10.5px',
+                                                            letterSpacing: '-0.01em',
+                                                            background: isSelected ? monoActiveBg : 'transparent',
+                                                            color: isSelected ? monoActiveInk : monoInk,
+                                                        }}
+                                                    >
+                                                        <span className="truncate pr-1">{item.label}</span>
+                                                        <span className="shrink-0 flex items-center gap-1">
+                                                            {item.value && (
+                                                                <span style={{ fontSize: isMini ? '8px' : '9px', opacity: isSelected ? 0.95 : 0.8 }}>
+                                                                    {item.value}
+                                                                </span>
+                                                            )}
+                                                            {item.arrow && (
+                                                                <svg
+                                                                    width="6"
+                                                                    height="9"
+                                                                    viewBox="0 0 6 9"
+                                                                    fill="none"
+                                                                    stroke={isSelected ? monoActiveInk : monoInk}
+                                                                    strokeWidth="1.6"
+                                                                    strokeLinecap="square"
+                                                                    strokeLinejoin="miter"
+                                                                >
+                                                                    <polyline points="1.2,1.2 4.5,4.5 1.2,7.8" />
+                                                                </svg>
+                                                            )}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+
+                                        {/* Scrollbar rendered ONLY when items overflow screen */}
+                                        {showMonoScrollbar && (
+                                            <div
+                                                className="relative w-[6px] border shrink-0 mr-[2px] ml-[1px] my-[1px]"
+                                                style={{ borderColor: monoInk }}
+                                            >
+                                                <div
+                                                    className="absolute inset-x-[1px] transition-all duration-150"
+                                                    style={{
+                                                        height: '42%',
+                                                        top: `${Math.round(3 + monoScrollRatio * 52)}%`,
+                                                        backgroundColor: monoInk,
+                                                    }}
+                                                />
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </div>
