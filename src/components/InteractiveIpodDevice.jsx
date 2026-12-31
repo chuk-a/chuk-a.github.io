@@ -749,15 +749,15 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer focus:outline-none ${
+                                                        className={`w-full px-2 py-[3px] flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
                                                             isSelected
-                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white font-semibold border-y border-[#1050a8]/60'
-                                                                : 'text-[#1d1d1f] font-medium hover:bg-[#f2f4f8]'
+                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white border-y border-[#1050a8]/60'
+                                                                : 'text-[#0a0a0c] hover:bg-[#f2f4f8]'
                                                         }`}
                                                     >
                                                         <span className="truncate pr-1">{item.label}</span>
-                                                        {item.arrow && (
-                                                            <span className={`shrink-0 text-[9px] ${isSelected ? 'text-white' : 'text-[#8e8e93]'}`}>
+                                                        {isSelected && item.arrow && (
+                                                            <span className="shrink-0 text-[10.5px] font-bold leading-none text-white">
                                                                 ›
                                                             </span>
                                                         )}
@@ -941,20 +941,20 @@ export function InteractiveIpodDevice({
                                                                 item.action();
                                                             }
                                                         }}
-                                                        className={`w-full px-2.5 py-[3px] flex items-center justify-between text-left text-[9.5px] cursor-pointer focus:outline-none ${
+                                                        className={`w-full px-2.5 py-[3px] flex items-center justify-between text-left text-[9.5px] font-bold tracking-[-0.01em] cursor-pointer focus:outline-none ${
                                                             isSelected
-                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white font-semibold border-y border-[#1050a8]/60'
-                                                                : 'text-[#1d1d1f] font-medium hover:bg-[#f2f4f8]'
+                                                                ? 'bg-gradient-to-b from-[#5ca9fa] via-[#2479e2] to-[#135ec4] text-white border-y border-[#1050a8]/60'
+                                                                : 'text-[#0a0a0c] hover:bg-[#f2f4f8]'
                                                         }`}
                                                     >
                                                         <span className="truncate pr-1">{item.label}</span>
                                                         <span className="shrink-0 flex items-center gap-1 text-[8.5px]">
                                                             {item.value && (
-                                                                <span className={isSelected ? 'text-white/95' : 'text-[#6e6e73] font-mono text-[8px]'}>
+                                                                <span className={isSelected ? 'text-white/95 font-bold' : 'text-[#6e6e73] font-mono font-semibold text-[8px]'}>
                                                                     {item.value}
                                                                 </span>
                                                             )}
-                                                            {item.arrow && <span className={isSelected ? 'text-white' : 'text-[#8e8e93]'}>›</span>}
+                                                            {isSelected && item.arrow && <span className="text-[10.5px] font-bold leading-none text-white">›</span>}
                                                         </span>
                                                     </button>
                                                 );
