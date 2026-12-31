@@ -226,13 +226,12 @@ export function IpodDemoPage() {
                         })}
                     </div>
 
-                    {/* Centered Studio Simulator Workspace */}
+                    {/* Centered Seamless Studio Simulator */}
                     <div className="space-y-8">
-                        {/* Centered Interactive Light-Mode Studio Box */}
                         <div className="flex flex-col items-center">
-                            <div className="w-full max-w-lg mx-auto bg-gradient-to-b from-[#fafafa] to-[#f2f2f5] border border-[#e5e5ea] rounded-3xl px-6 pt-12 pb-6 flex flex-col items-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] relative">
-                                <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="w-full max-w-lg mx-auto py-2 flex flex-col items-center">
+                                <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-center gap-1.5">
                                         {model === 'classic' && (
                                             <button
                                                 type="button"
