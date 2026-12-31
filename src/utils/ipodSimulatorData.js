@@ -49,6 +49,13 @@ export const MINI_COLORS = [
     { id: 'gold', label: 'Gold', hex: '#d8c286', ring: '#b39a5d', legend: '#8a7338' },
 ];
 
+export const SIM_SHOWCASE_COVERS = [
+    { src: '/covers/cover-gereg.webp', alt: 'The HU — The Gereg' },
+    { src: '/covers/cover-tengri.webp', alt: 'ThunderZ — Tengri' },
+    { src: '/covers/cover-khurd.webp', alt: 'Хурд — Цэргийн бодол' },
+    { src: '/covers/cover-ub.webp', alt: 'ThunderZ — Ulaanbaatar' },
+];
+
 export const SIM_TRACKS = [
     {
         id: 'wolf-totem',
@@ -58,6 +65,7 @@ export const SIM_TRACKS = [
         durationSec: 338,
         initialSec: 102,
         badge: 'HU',
+        coverImg: '/covers/cover-gereg.webp',
         accent: 'from-amber-700 via-stone-800 to-neutral-950',
     },
     {
@@ -68,6 +76,7 @@ export const SIM_TRACKS = [
         durationSec: 219,
         initialSec: 124,
         badge: 'TZ',
+        coverImg: '/covers/cover-tengri.webp',
         accent: 'from-rose-700 via-red-900 to-neutral-950',
     },
     {
@@ -78,6 +87,7 @@ export const SIM_TRACKS = [
         durationSec: 235,
         initialSec: 75,
         badge: 'ХР',
+        coverImg: '/covers/cover-khurd.webp',
         accent: 'from-sky-700 via-slate-800 to-neutral-950',
     },
     {
@@ -88,6 +98,7 @@ export const SIM_TRACKS = [
         durationSec: 282,
         initialSec: 48,
         badge: 'HU',
+        coverImg: '/covers/cover-gereg.webp',
         accent: 'from-orange-700 via-zinc-800 to-neutral-950',
     },
     {
@@ -98,6 +109,7 @@ export const SIM_TRACKS = [
         durationSec: 204,
         initialSec: 90,
         badge: 'TZ',
+        coverImg: '/covers/cover-ub.webp',
         accent: 'from-indigo-700 via-slate-900 to-neutral-950',
     },
 ];

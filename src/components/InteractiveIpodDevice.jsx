@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types -- React 19 workspace without prop-types package */
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { IPOD_MODELS, MINI_COLORS, SIM_TRACKS } from '../utils/ipodSimulatorData';
+import { IPOD_MODELS, MINI_COLORS, SIM_SHOWCASE_COVERS, SIM_TRACKS } from '../utils/ipodSimulatorData';
 
 function formatTime(totalSec) {
     const clamped = Math.max(0, Math.floor(totalSec));
@@ -100,6 +100,7 @@ export function InteractiveIpodDevice({
     const [elapsedSec, setElapsedSec] = useState(SIM_TRACKS[0].initialSec);
     const [playing, setPlaying] = useState(true);
     const [shuffleOn, setShuffleOn] = useState(false);
+    const [showcaseIdx, setShowcaseIdx] = useState(0);
 
     const audioCtxRef = useRef(null);
     const wheelRef = useRef(null);
@@ -156,6 +157,15 @@ export function InteractiveIpodDevice({
         },
         [clickerEnabled]
     );
+
+    // Auto-cycle Classic 6G/7G split-screen album artwork smoothly like real iPod OS
+    useEffect(() => {
+        if (!isClassicColor) return;
+        const cycleTimer = window.setInterval(() => {
+            setShowcaseIdx((prev) => (prev + 1) % SIM_SHOWCASE_COVERS.length);
+        }, 3500);
+        return () => window.clearInterval(cycleTimer);
+    }, [isClassicColor]);
 
     // Advance playback clock smoothly every second while playing
     useEffect(() => {
@@ -757,38 +767,67 @@ export function InteractiveIpodDevice({
                                         </div>
                                     </div>
 
-                                    {/* Right 50%: Full-Height Top-to-Bottom Artwork Showcase */}
-                                    <div
-                                        className={`w-1/2 h-full bg-gradient-to-br ${
+                                    {/* Right 50%: Full-Height Moving Ken Burns Album Artwork Showcase */}
+                                    {(() => {
+                                        if (selectedMenuLabel === 'Settings') {
+                                            return (
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#d8dde6] via-[#b7c0ce] to-[#8f99ab] flex flex-col items-center justify-center p-2.5 text-[#2c3340] relative overflow-hidden shadow-[inset_3px_0_7px_rgba(0,0,0,0.16)]">
+                                                    <div className="w-[54px] h-[54px] rounded-full bg-gradient-to-b from-white/75 to-white/25 border border-black/15 shadow-[0_6px_14px_rgba(0,0,0,0.18)] flex items-center justify-center">
+                                                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                                            <circle cx="12" cy="12" r="3" />
+                                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.82 1 1.48 1.05H21a2 2 0 1 1 0 4h-.09c-.66.05-1.22.45-1.51 1.05z" />
+                                                        </svg>
+                                                    </div>
+                                                    <span className="mt-2 text-[8px] font-bold tracking-tight">Settings</span>
+                                                </div>
+                                            );
+                                        }
+
+                                        if (selectedMenuLabel === 'About') {
+                                            return (
+                                                <div className="w-1/2 h-full bg-gradient-to-b from-[#2a2d35] via-[#1b1d23] to-[#111216] flex flex-col items-center justify-center p-2.5 text-white relative overflow-hidden shadow-[inset_3px_0_7px_rgba(0,0,0,0.3)]">
+                                                    <div className="w-[34px] h-[54px] rounded-[4px] bg-gradient-to-b from-[#e4e5e8] to-[#b8bac0] border border-white/50 shadow-[0_6px_16px_rgba(0,0,0,0.5)] flex flex-col items-center justify-between p-[4px]">
+                                                        <div className="w-full h-[22px] rounded-[1.5px] bg-[#1c2331]" />
+                                                        <div className="w-[18px] h-[18px] rounded-full bg-[#242529] flex items-center justify-center">
+                                                            <div className="w-[6px] h-[6px] rounded-full bg-[#45474f]" />
+                                                        </div>
+                                                    </div>
+                                                    <span className="mt-2 text-[8px] font-bold tracking-tight">
+                                                        {customCap || activeModelMeta.stockCapacity}
+                                                    </span>
+                                                </div>
+                                            );
+                                        }
+
+                                        const activeCoverSlot =
                                             selectedMenuLabel === 'Now Playing'
-                                                ? activeTrack.accent
-                                                : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].accent
-                                        } flex flex-col items-center justify-center p-2.5 text-white relative overflow-hidden`}
-                                    >
-                                        <div
-                                            aria-hidden="true"
-                                            className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_58%)] pointer-events-none"
-                                        />
-                                        <div className="relative z-10 flex flex-col items-center text-center">
-                                            <div className="w-[54px] h-[54px] rounded-[4px] bg-black/25 backdrop-blur-xs border border-white/25 shadow-[0_8px_18px_rgba(0,0,0,0.45)] flex items-center justify-center">
-                                                <span className="text-[18px] font-extrabold tracking-tight leading-none">
-                                                    {selectedMenuLabel === 'Settings'
-                                                        ? '⚙'
-                                                        : selectedMenuLabel === 'About'
-                                                            ? 'iPod'
-                                                            : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].badge}
-                                                </span>
+                                                ? SIM_SHOWCASE_COVERS.findIndex((c) => c.src === activeTrack.coverImg)
+                                                : (showcaseIdx + activeListIdx) % SIM_SHOWCASE_COVERS.length;
+                                        const resolvedSlot = activeCoverSlot >= 0 ? activeCoverSlot : 0;
+
+                                        return (
+                                            <div className="w-1/2 h-full relative overflow-hidden bg-[#101216]">
+                                                {SIM_SHOWCASE_COVERS.map((cover, cIdx) => {
+                                                    const isCurrent = cIdx === resolvedSlot;
+                                                    return (
+                                                        <img
+                                                            key={cover.src}
+                                                            src={cover.src}
+                                                            alt={cover.alt}
+                                                            draggable={false}
+                                                            className={`ipod-album-kenburns absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                                                                isCurrent ? 'opacity-100' : 'opacity-0'
+                                                            }`}
+                                                        />
+                                                    );
+                                                })}
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0 pointer-events-none shadow-[inset_4px_0_8px_rgba(0,0,0,0.28)]"
+                                                />
                                             </div>
-                                            <span className="mt-2.5 text-[8.5px] font-bold tracking-tight drop-shadow-xs truncate max-w-[92px]">
-                                                {selectedMenuLabel === 'About' && customCap ? customCap : selectedMenuLabel}
-                                            </span>
-                                            <span className="text-[6.5px] font-mono uppercase text-white/70 mt-0.5 truncate max-w-[92px]">
-                                                {selectedMenuLabel === 'Now Playing'
-                                                    ? activeTrack.artist
-                                                    : SIM_TRACKS[activeListIdx % SIM_TRACKS.length].title}
-                                            </span>
-                                        </div>
-                                    </div>
+                                        );
+                                    })()}
                                 </div>
                             ) : (
                                 /* Full-Width Chrome Header (Now Playing, Songs, Settings, About) */
@@ -844,14 +883,14 @@ export function InteractiveIpodDevice({
 
                                             <div className="flex-1 px-2.5 py-1 flex items-center gap-2.5">
                                                 <div
-                                                    className={`w-[56px] h-[56px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} border border-black/15 shadow-[0_3px_10px_rgba(0,0,0,0.2)] flex flex-col items-center justify-center text-white shrink-0 relative overflow-hidden`}
+                                                    className={`w-[56px] h-[56px] rounded-[2px] bg-gradient-to-br ${activeTrack.accent} border border-black/20 shadow-[0_3px_10px_rgba(0,0,0,0.25)] shrink-0 relative overflow-hidden`}
                                                 >
-                                                    <span className="text-[13px] font-extrabold tracking-tight leading-none">
-                                                        {activeTrack.badge}
-                                                    </span>
-                                                    <span className="text-[6px] font-mono uppercase opacity-75 mt-0.5 tracking-wider">
-                                                        {activeTrack.artist}
-                                                    </span>
+                                                    <img
+                                                        src={activeTrack.coverImg}
+                                                        alt={activeTrack.album}
+                                                        draggable={false}
+                                                        className="w-full h-full object-cover"
+                                                    />
                                                     <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none" />
                                                 </div>
 
