@@ -36,7 +36,7 @@ function getBatteryLabel(batteryOption) {
 
 function getFaceplateGradient(color) {
     if (color === 'gold') return 'linear-gradient(175deg, #f3dc93 0%, #d8b24c 52%, #b58a24 100%)';
-    if (color === 'silver') return 'linear-gradient(175deg, #ebebed 0%, #d4d4d8 52%, #b8b8be 100%)';
+    if (color === 'silver') return 'linear-gradient(180deg, #e3e3e3 0%, #d6d6d6 100%)';
     if (color === 'blue') return 'linear-gradient(175deg, #5b9cf7 0%, #2563eb 55%, #1a3f9e 100%)';
     if (color === 'green') return 'linear-gradient(175deg, #52df85 0%, #16a34a 55%, #12582c 100%)';
     if (color === 'red') return 'linear-gradient(175deg, #f16767 0%, #dc2626 55%, #891a1a 100%)';
@@ -53,7 +53,7 @@ function getEdgeGradient(faceplateColor) {
 
 function getCenterGradient(color) {
     if (color === 'gold') return 'linear-gradient(180deg, #ebd284 0%, #c89f36 100%)';
-    if (color === 'silver') return 'linear-gradient(180deg, #c4c4c8 0%, #e6e6ea 100%)';
+    if (color === 'silver') return 'radial-gradient(circle at 50% 68%, #ffffff 0%, #f1f1f1 56%, #d0d0d0 100%)';
     if (color === 'red') return 'linear-gradient(180deg, #b91c1c 0%, #ef4444 100%)';
     if (color === 'blue') return 'linear-gradient(180deg, #1d4ed8 0%, #3b82f6 100%)';
     if (color === 'green') return 'linear-gradient(180deg, #15803d 0%, #22c55e 100%)';
@@ -757,9 +757,11 @@ export function InteractiveIpodDevice({
 
     let frontBackground = getFaceplateGradient(activeFaceplateColor);
     let frontBoxShadow =
-        activeFaceplateColor === 'silver' || activeFaceplateColor === 'gold' || activeFaceplateColor === 'yellow'
-            ? `inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px ${isLightBg ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.22)'}, ${outerShadow}`
-            : `inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1), ${outerShadow}`;
+        activeFaceplateColor === 'silver'
+            ? `inset 0 0 22px rgba(85,85,85,0.68), 0 0 0 1px rgba(0,0,0,0.08), ${outerShadow}`
+            : activeFaceplateColor === 'gold' || activeFaceplateColor === 'yellow'
+                ? `inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -18px 26px rgba(0,0,0,0.22), inset 12px 0 20px rgba(0,0,0,0.12), inset -12px 0 20px rgba(0,0,0,0.12), 0 0 0 1px ${isLightBg ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.22)'}, ${outerShadow}`
+                : `inset 0 1.5px 2px rgba(255,255,255,0.2), inset 0 -18px 26px rgba(0,0,0,0.45), inset 12px 0 20px rgba(0,0,0,0.32), inset -12px 0 20px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.1), ${outerShadow}`;
 
     if (is4G || is3G) {
         frontBackground = 'linear-gradient(199deg, #fbfbfa 0%, #f3f2ef 100%)';
@@ -806,13 +808,13 @@ export function InteractiveIpodDevice({
                     top: '72.86%',
                     backgroundColor:
                         activeClickwheelColor === 'silver'
-                            ? '#f3f3f4'
+                            ? '#ffffff'
                             : activeClickwheelColor === 'red'
-                                ? '#cc1f1f'
+                                ? '#de2029'
                                 : '#222225',
                     boxShadow:
                         activeClickwheelColor === 'silver'
-                            ? 'inset 0 1px 3px rgba(255,255,255,0.9), inset 0 -2px 5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.12)'
+                            ? '0 0 0 1px #b9b9b9'
                             : 'inset 0 1px 2px rgba(255,255,255,0.12), inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45)',
                 };
 
@@ -1849,7 +1851,7 @@ export function InteractiveIpodDevice({
                                         isMini
                                             ? ''
                                             : is4G || activeClickwheelColor === 'silver'
-                                                ? 'text-[#6e7278]'
+                                                ? 'text-[#afafaf]'
                                                 : 'text-white/75'
                                     }`}
                                     style={isMini ? { color: miniColorObj.legend } : undefined}
@@ -1869,7 +1871,7 @@ export function InteractiveIpodDevice({
                                         isMini
                                             ? ''
                                             : is4G || activeClickwheelColor === 'silver'
-                                                ? 'text-[#6e7278]'
+                                                ? 'text-[#afafaf]'
                                                 : 'text-white/75'
                                     }`}
                                     style={isMini ? { color: miniColorObj.legend } : undefined}
@@ -1893,7 +1895,7 @@ export function InteractiveIpodDevice({
                                         isMini
                                             ? ''
                                             : is4G || activeClickwheelColor === 'silver'
-                                                ? 'text-[#6e7278]'
+                                                ? 'text-[#afafaf]'
                                                 : 'text-white/75'
                                     }`}
                                     style={isMini ? { color: miniColorObj.legend } : undefined}
@@ -1917,7 +1919,7 @@ export function InteractiveIpodDevice({
                                         isMini
                                             ? ''
                                             : is4G || activeClickwheelColor === 'silver'
-                                                ? 'text-[#6e7278]'
+                                                ? 'text-[#afafaf]'
                                                 : 'text-white/75'
                                     }`}
                                     style={isMini ? { color: miniColorObj.legend } : undefined}
