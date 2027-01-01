@@ -117,11 +117,6 @@ export function IpodDemoPage() {
     const story = MODEL_STORY[model] || MODEL_STORY.classic;
     const storePath = isIpodDedicatedSite() ? '/' : '/ipod-mongolia';
 
-    const cycleModel = () => {
-        const order = IPOD_MODELS.map((m) => m.id);
-        setModel((curr) => order[(order.indexOf(curr) + 1) % order.length]);
-    };
-
     const selectShelfModel = (targetId) => {
         setModel(targetId);
         if (typeof window !== 'undefined') {
@@ -204,7 +199,7 @@ export function IpodDemoPage() {
                             <strong className="text-[#1d1d1f]">Classic</strong>,{' '}
                             <strong className="text-[#1d1d1f]">4th Gen</strong>,{' '}
                             <strong className="text-[#1d1d1f]">3rd Gen</strong> болон{' '}
-                            <strong className="text-[#1d1d1f]">iPod Mini</strong> — их бие эсвэл доороос сонгоод бодитоор удирдаарай.
+                            <strong className="text-[#1d1d1f]">iPod Mini</strong> загваруудаас сонгоод туршаарай.
                         </p>
                     </motion.div>
 
@@ -284,7 +279,7 @@ export function IpodDemoPage() {
                                         initialScreen="menu"
                                         clickerEnabled={clickerEnabled}
                                         onToggleClicker={() => setClickerEnabled((c) => !c)}
-                                        onChassisClick={cycleModel}
+                                        lockTouchScroll
                                     />
                                 )}
 
@@ -337,10 +332,10 @@ export function IpodDemoPage() {
 
                                 <p className="mt-4 text-[11px] text-[#6e6e73] text-center leading-relaxed">
                                     {model === '3g'
-                                        ? '4 ширхэг дугуй товчоор удирдаж, их бие дээр дарж загвараа солиорой.'
+                                        ? 'Дуу солихдоо өмнөх, дараах товчийг дарна уу.'
                                         : model === 'classic'
                                         ? 'Дугуйг тойруулан эргүүлж, голын товчоор сонгоно уу · Music → Cover Flow'
-                                        : 'Их бие дээр дарж загвар солих · Цагиргийг тойруулах эсвэл MENU / Select дарж удирдана уу.'}
+                                        : 'Дуу солихдоо хүрдний өмнөх, дараах товчийг дарна уу.'}
                                 </p>
                             </div>
                         </div>

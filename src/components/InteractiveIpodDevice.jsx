@@ -85,6 +85,7 @@ export function InteractiveIpodDevice({
     clickerEnabled: clickerProp,
     onToggleClicker,
     onChassisClick,
+    lockTouchScroll = false,
 }) {
     const [internalClicker, setInternalClicker] = useState(true);
     const clickerEnabled = clickerProp ?? internalClicker;
@@ -832,7 +833,12 @@ export function InteractiveIpodDevice({
             className={`relative ${size === 'shelf' ? 'my-0' : 'my-1'} flex items-center justify-center select-none ${
                 readOnly ? 'pointer-events-none' : ''
             }`}
-            style={{ width: outerW, height: outerH, perspective: '1200px' }}
+            style={{
+                width: outerW,
+                height: outerH,
+                perspective: '1200px',
+                touchAction: lockTouchScroll ? 'none' : undefined,
+            }}
         >
             <div
                 onClick={handleShellClick}
@@ -1837,7 +1843,7 @@ export function InteractiveIpodDevice({
                             transform: use3DTilt
                                 ? 'translate(-50%, -50%) translateZ(6px)'
                                 : 'translate(-50%, -50%)',
-                            touchAction: 'pan-y',
+                            touchAction: lockTouchScroll ? 'none' : 'pan-y',
                         }}
                         title="Цагираг дээр тойруулан эргүүлэх эсвэл товч дээр дарна уу"
                     >
