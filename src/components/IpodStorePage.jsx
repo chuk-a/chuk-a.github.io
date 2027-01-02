@@ -8,6 +8,22 @@ import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
 const SHEETS_API_URL =
     'https://script.google.com/macros/s/AKfycbwI9VwqeAx5um5edW3Nau_0pZD7K97f8j4t8hU9mXpg5-O20-Huh5wUbYFikeNwQ0Sm/exec';
 
+const extractSerial = (product) => {
+    if (product.serial) return String(product.serial).trim().toUpperCase();
+    const m = String(product.description || '').match(/SN:\s*([A-Z0-9]{8,14})/i);
+    return m ? m[1].toUpperCase() : '';
+};
+
+const lookupByProduct = (map, product) => {
+    if (!map || typeof map !== 'object') return undefined;
+    if (map[product.id] !== undefined && map[product.id] !== '') return map[product.id];
+    const sn = extractSerial(product);
+    if (!sn) return undefined;
+    if (map[sn] !== undefined && map[sn] !== '') return map[sn];
+    if (map[sn.toLowerCase()] !== undefined && map[sn.toLowerCase()] !== '') return map[sn.toLowerCase()];
+    return undefined;
+};
+
 const IPOD_PRODUCTS = [
     {
         id: 'classic-sd64-2000mah-800k',
@@ -216,8 +232,9 @@ const IPOD_PRODUCTS = [
     },
     {
         id: 'classic-4-mono-40gb-a',
+        serial: 'JQ429KMGPQ7',
         name: 'iPod 4th Gen (Click Wheel)',
-        subtitle: '40GB · Цагаан (A1059 Mono)',
+        subtitle: '40GB · Цагаан (A1059 · SN: ...GPQ7)',
         category: 'classic',
         capacity: '40GB',
         color: 'Цагаан (Classic White)',
@@ -236,8 +253,9 @@ const IPOD_PRODUCTS = [
     },
     {
         id: 'classic-4-mono-40gb-b',
+        serial: '4J438C1FPQ7',
         name: 'iPod 4th Gen (Click Wheel #2)',
-        subtitle: '40GB · Цагаан (A1059 Mono)',
+        subtitle: '40GB · Цагаан (A1059 · SN: ...FPQ7)',
         category: 'classic',
         capacity: '40GB',
         color: 'Цагаан (Classic White)',
@@ -257,6 +275,7 @@ const IPOD_PRODUCTS = [
     },
     {
         id: 'classic-4-mono-15gb-dps9',
+        serial: 'JQ52229DPS9',
         name: 'iPod 4th Gen (Click Wheel)',
         subtitle: 'Бодит 15GB (Арын гэр 20GB) · Цагаан (A1059 · SN: ...DPS9)',
         category: 'classic',
@@ -656,8 +675,8 @@ export function IpodStorePage() {
     const products = useMemo(
         () =>
             IPOD_PRODUCTS.map((p) => {
-                const remote = liveStatuses[p.id];
-                const remotePrice = Number(livePrices[p.id]);
+                const remote = lookupByProduct(liveStatuses, p);
+                const remotePrice = Number(lookupByProduct(livePrices, p));
                 const resolvedPrice =
                     Number.isFinite(remotePrice) && remotePrice > 0 ? remotePrice : p.price;
                 const stockStatus =
@@ -2414,11 +2433,14 @@ export function IpodStorePage() {
             <footer className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 text-center text-xs text-[#6e6e73] space-y-2">
                 <p className="font-medium text-[#424245]">iPod Mongolia · Улаанбаатар</p>
                 <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                    <span>Ажиллагаа шалгагдсан оригинал Apple iPod цуглуулга</span>
+                    <span>Оригинал Apple iPod</span>
                     <span>·</span>
-                    <a href="tel:60421111" className="font-mono font-semibold text-[#1d1d1f] hover:underline">
-                        60421111
-                    </a>
+                    <span>
+                        Утас:{' '}
+                        <a href="tel:60421111" className="font-mono font-semibold text-[#1d1d1f] hover:underline">
+                            60421111
+                        </a>
+                    </span>
                     <span>·</span>
                     <a href="mailto:info@ipodmongolia.store" className="font-medium text-[#1d1d1f] hover:underline">
                         info@ipodmongolia.store
