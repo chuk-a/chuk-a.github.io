@@ -2445,21 +2445,25 @@ export function IpodStorePage() {
                         </div>
                     </div>
                 </section>
-                {/* Bottom Family Showcase (moved from Hero) */}
-                <section className="pt-4">
-                    <div className="bg-white rounded-3xl border border-[#e5e5ea] shadow-[0_2px_12px_rgba(0,0,0,0.03)] px-4 sm:px-8 pt-6 pb-5 text-center overflow-hidden">
-                        <div className="max-w-[790px] mx-auto">
-                            <img
-                                src="/ipods/ipod-mongolia-hero.webp"
-                                alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
-                                loading="lazy"
-                                className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none mix-blend-multiply"
-                            />
-                        </div>
-                        <p className="mt-2 text-xs text-[#6e6e73]">
-                            iPod Classic · Video · Nano · Mini — бүх үеийн цуглуулга
-                        </p>
+                {/* Bottom Family Showcase (seamlessly blended into page background) */}
+                <section className="pt-8 pb-2 text-center">
+                    <div className="max-w-[820px] mx-auto px-2 sm:px-4">
+                        <img
+                            src="/ipods/ipod-mongolia-hero.webp"
+                            alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
+                            loading="lazy"
+                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none pointer-events-none mix-blend-multiply"
+                            style={{
+                                WebkitMaskImage:
+                                    'radial-gradient(ellipse 84% 78% at 50% 52%, #000 58%, transparent 100%)',
+                                maskImage:
+                                    'radial-gradient(ellipse 84% 78% at 50% 52%, #000 58%, transparent 100%)',
+                            }}
+                        />
                     </div>
+                    <p className="mt-1 text-xs text-[#6e6e73]">
+                        iPod Classic · Video · Nano · Mini — бүх үеийн цуглуулга
+                    </p>
                 </section>
             </main>
 
