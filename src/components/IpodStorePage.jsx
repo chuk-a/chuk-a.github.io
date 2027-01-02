@@ -1028,47 +1028,41 @@ export function IpodStorePage() {
                 />
 
                 <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5 sm:pt-8 sm:pb-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
-                        {/* Left Column: Brand Headline, CTAs & Classic 7 Finish Switcher */}
+                    <div className="flex flex-col items-center text-center gap-4">
+                        {/* Centered Brand Headline */}
                         <motion.div
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                            className="relative z-10 lg:col-span-7 text-center lg:text-left space-y-3 sm:space-y-4"
+                            className="relative z-10 max-w-2xl mx-auto space-y-2"
                         >
-                            <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.15] pb-1 -mb-1">
+                            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.15] pb-1 -mb-1">
                                 iPod Mongolia
                             </h1>
 
-                            <p className="text-sm sm:text-[16px] text-[#6e6e73] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            <p className="text-sm sm:text-[15px] text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
                                 Ажиллагаа шалгагдсан оригинал{' '}
                                 <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
                                 <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
-                                <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд болон SD карт, батарей солих Custom Modding.
+                                <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд.
                             </p>
+                        </motion.div>
 
-                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const el = document.getElementById('catalog-section');
-                                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-b from-[#2b2b2f] to-[#111113] hover:from-[#38383d] hover:to-[#18181b] border border-[#1d1d1f] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                                >
-                                    <span>Бэлэн загварууд</span>
-                                    <span aria-hidden="true">↓</span>
-                                </button>
-                                <Link
-                                    to="/ipod"
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#f2f2f7] hover:to-[#e8e8ed] border border-[#d2d2d7] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                                >
-                                    <span>Custom Modding</span>
-                                    <span aria-hidden="true">→</span>
-                                </Link>
-                            </div>
+                        {/* Centered Live Interactive iPod Classic 7 Emulator */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                            className="w-full flex flex-col items-center emu-hero-light"
+                        >
+                            <IpodEmulatorPage
+                                embedded
+                                compact
+                                active
+                                finish={heroFinish}
+                            />
 
-                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                            <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
                                 <span className="text-[11px] font-mono text-[#6e6e73] uppercase tracking-wider">
                                     Classic 7:
                                 </span>
@@ -1101,21 +1095,6 @@ export function IpodStorePage() {
                                     <span aria-hidden="true">→</span>
                                 </Link>
                             </div>
-                        </motion.div>
-
-                        {/* Right Column: Live Interactive iPod Classic 7 Emulator */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="lg:col-span-5 flex flex-col items-center emu-hero-light"
-                        >
-                            <IpodEmulatorPage
-                                embedded
-                                compact
-                                active
-                                finish={heroFinish}
-                            />
                         </motion.div>
                     </div>
 
