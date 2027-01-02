@@ -40,7 +40,15 @@ const OTHER_PARTS = [
     { id: 'headphone_jack', name: 'Чихэвч болон lock button солих', description: 'Чихэвчний оролт (headphone jack) болон Hold (lock) товчлуурын угсралт солих.', price: 30000, category: 'parts' },
     { id: 'case', name: 'Тунгалаг кэйс (Clear Case)', description: 'Тунгалаг хамгаалалтын гэр (кэйс). iPod-ыг зурагдахаас хамгаална.', price: 20000, category: 'parts', image: '/clear-case.jpg' },
     { id: 'adapter', name: 'SD card adapter', description: 'SD картны адаптер (олон картны үүр бүхий адаптер).', price: 60000, category: 'parts' },
-    { id: 'bypass', name: '128GB хязгаарлалт давах (Bypass Limit)', description: 'iPod Classic 6 дахь үеийн (6th gen) хувьд 128GB-аас дээш багтаамжтай карт (256GB эсвэл 512GB) ашиглах үед 128GB-ийн хязгаарлалтыг тойрч гарах систем суулгах.', price: 20000, category: 'parts' }
+    { id: 'bypass', name: '128GB хязгаарлалт давах (Bypass Limit)', description: 'iPod Classic 6 дахь үеийн (6th gen) хувьд 128GB-аас дээш багтаамжтай карт (256GB эсвэл 512GB) ашиглах үед 128GB-ийн хязгаарлалтыг тойрч гарах систем суулгах.', price: 20000, category: 'parts' },
+    {
+        id: 'os_mod',
+        name: 'Үйлдлийн систем солих & Theme (Rockbox / Dark Theme)',
+        description: 'Rockbox үйлдлийн систем (dual-boot) суулгах, Dark Theme болон өөр загварын цэс тохируулах, iTunes-гүйгээр FLAC/MP3 шууд хуулах, зарим машины USB / CarPlay аудио системтэй нийцүүлэн тохируулах үйлчилгээ.',
+        price: 30000,
+        category: 'software',
+        tags: ['Rockbox OS', 'Dark Theme', 'CarPlay / Car Audio', 'FLAC · iTunes-гүй'],
+    }
 ];
 
 const CUSTOM_BUILDS = [
@@ -82,7 +90,8 @@ export function IpodDannyPage() {
         headphone_jack: false,
         case: false,
         adapter: false,
-        bypass: false
+        bypass: false,
+        os_mod: false
     });
 
     const [batteryOption, setBatteryOption] = useState('none');
@@ -157,6 +166,7 @@ export function IpodDannyPage() {
         if (selectedParts.case) total += 20000;
         if (selectedParts.adapter) total += 60000;
         if (selectedParts.bypass) total += 20000;
+        if (selectedParts.os_mod) total += 30000;
         
         // Battery option
         const selectedBattery = BATTERY_OPTIONS.find(b => b.id === batteryOption);
@@ -220,6 +230,7 @@ export function IpodDannyPage() {
         if (backplate && backplate.price > 0) selectedList.push(`- ${backplate.name} (${backplate.price.toLocaleString()} ₮)`);
         
         if (selectedParts.case) selectedList.push(`- Тунгалаг кэйс (20,000 ₮)`);
+        if (selectedParts.os_mod) selectedList.push(`- Үйлдлийн систем солих & Theme: Rockbox / Dark Theme / CarPlay нийцэл (30,000 ₮)`);
         
         return selectedList.join('\n') || 'Сонгосон эд анги байхгүй';
     };
@@ -478,11 +489,12 @@ export function IpodDannyPage() {
                                 </div>
                             )}
 
-                            {previewModel === 'classic' && (storageOption !== 'none' || batteryOption !== 'none' || selectedParts.lcd) && (
+                            {previewModel === 'classic' && (storageOption !== 'none' || batteryOption !== 'none' || selectedParts.lcd || selectedParts.os_mod) && (
                                 <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-neutral-300">
                                     {storageOption !== 'none' && <span>{storageOption.slice(3)} GB SD</span>}
                                     {batteryOption !== 'none' && <span>{batteryOption.slice(8)} mAh</span>}
                                     {selectedParts.lcd && <span>LCD дэлгэц солих</span>}
+                                    {selectedParts.os_mod && <span>Rockbox / Dark Theme</span>}
                                 </div>
                             )}
 
@@ -915,6 +927,54 @@ export function IpodDannyPage() {
                                                                         </svg>
                                                                         Зураг харах
                                                                     </button>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-right shrink-0">
+                                                            <span className="text-sm font-semibold text-indigo-300 font-mono">
+                                                                +{part.price.toLocaleString()} ₮
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Category 6: Software / OS & Theme */}
+                                            <div className="space-y-4 border-t border-white/5 pt-6">
+                                                <h4 className="text-xs font-mono uppercase text-indigo-400 tracking-wider">1.6 Программ ба Үйлдлийн систем (OS &amp; Theme)</h4>
+
+                                                {OTHER_PARTS.filter(p => p.category === 'software').map((part) => (
+                                                    <div
+                                                        key={part.id}
+                                                        onClick={() => handlePartToggle(part.id)}
+                                                        className={`p-4 rounded-2xl border transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 select-none cursor-pointer ${
+                                                            selectedParts[part.id]
+                                                                ? 'bg-indigo-950/20 border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.05)]'
+                                                                : 'bg-neutral-900/10 border-white/5 hover:border-white/10'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-start gap-4">
+                                                            <div className={`w-5 h-5 rounded-md border flex items-center justify-center mt-1 shrink-0 transition-all ${
+                                                                selectedParts[part.id]
+                                                                    ? 'bg-indigo-600 border-indigo-500 text-white'
+                                                                    : 'border-neutral-700'
+                                                            }`}>
+                                                                {selectedParts[part.id] && <span className="text-[10px]">✓</span>}
+                                                            </div>
+                                                            <div>
+                                                                <h4 className="font-bold text-sm text-neutral-100">{part.name}</h4>
+                                                                <p className="text-xs text-neutral-400 mt-1 max-w-md leading-relaxed">{part.description}</p>
+                                                                {part.tags && (
+                                                                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                                                                        {part.tags.map((tag) => (
+                                                                            <span
+                                                                                key={tag}
+                                                                                className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-indigo-500/10 border border-indigo-400/20 text-indigo-300"
+                                                                            >
+                                                                                {tag}
+                                                                            </span>
+                                                                        ))}
+                                                                    </div>
                                                                 )}
                                                             </div>
                                                         </div>
