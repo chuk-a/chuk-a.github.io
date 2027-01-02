@@ -968,7 +968,11 @@ export function IpodStorePage() {
                         <button
                             type="button"
                             onClick={() => {
-                                const el = document.getElementById('checkout-section');
+                                const targetId =
+                                    selectedProducts.length > 0 || status === 'success'
+                                        ? 'checkout-section'
+                                        : 'catalog-section';
+                                const el = document.getElementById(targetId);
                                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                             }}
                             className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shadow-[0_2px_6px_rgba(0,113,227,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all cursor-pointer"
@@ -1478,9 +1482,18 @@ export function IpodStorePage() {
                 </div>
                 )}
 
-                {/* Checkout & Music Add-on Section */}
-                <section id="checkout-section" className="pt-8 scroll-mt-20">
-                    <div className="bg-white rounded-3xl border border-[#d2d2d7]/80 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
+                {/* Checkout & Music Add-on Section (shown only after selecting an iPod or submitting) */}
+                <AnimatePresence>
+                    {(selectedProducts.length > 0 || status === 'success') && (
+                        <motion.section
+                            id="checkout-section"
+                            initial={{ opacity: 0, y: 18 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 12 }}
+                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                            className="pt-8 scroll-mt-20"
+                        >
+                            <div className="bg-white rounded-3xl border border-[#d2d2d7]/80 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
                         <div className="bg-gradient-to-b from-[#fafafa] to-[#f2f2f5] border-b border-[#e5e5ea] px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <span className="text-[11px] font-mono uppercase tracking-widest text-[#0071e3] font-semibold">
@@ -2098,7 +2111,9 @@ export function IpodStorePage() {
                             )}
                         </div>
                     </div>
-                </section>
+                        </motion.section>
+                    )}
+                </AnimatePresence>
 
                 {/* Cross-Link Promo Card to Custom Workshop & Interactive Simulator */}
                 <section className="rounded-3xl bg-gradient-to-br from-[#1d1d1f] via-[#2b2b30] to-[#121215] text-white p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 shadow-xl">
@@ -2449,7 +2464,11 @@ export function IpodStorePage() {
                         <button
                             type="button"
                             onClick={() => {
-                                const el = document.getElementById('checkout-section');
+                                const targetId =
+                                    selectedProducts.length > 0 || status === 'success'
+                                        ? 'checkout-section'
+                                        : 'catalog-section';
+                                const el = document.getElementById(targetId);
                                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                             }}
                             className="px-5 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-b from-[#2c8ff8] to-[#0071e3] hover:from-[#3698ff] hover:to-[#0066cc] border border-[#0062c4] shrink-0 cursor-pointer"
