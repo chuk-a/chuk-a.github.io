@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { isIpodDedicatedSite } from '../utils/siteDomain';
 import { InteractiveIpodDevice } from './InteractiveIpodDevice';
+import { IpodEmulatorPage } from './IpodEmulatorPage';
 import { IPOD_MODELS, MINI_COLORS } from '../utils/ipodSimulatorData';
 
 const SHEETS_API_URL =
@@ -653,6 +654,7 @@ export function IpodStorePage() {
     const [openCareItems, setOpenCareItems] = useState({});
     const [workshopSimModel, setWorkshopSimModel] = useState('classic');
     const [workshopMiniColor, setWorkshopMiniColor] = useState('pink');
+    const [heroFinish, setHeroFinish] = useState('black');
 
     const toggleCareItem = (id) => {
         setOpenCareItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -1025,67 +1027,104 @@ export function IpodStorePage() {
                     }}
                 />
 
-                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 sm:pt-8 sm:pb-5">
-                    {/* Centered Header Block */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative z-10 text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3"
-                    >
-                        <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.2] pb-1 -mb-1">
-                            iPod Mongolia
-                        </h1>
+                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5 sm:pt-8 sm:pb-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
+                        {/* Left Column: Brand Headline, CTAs & Classic 7 Finish Switcher */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                            className="relative z-10 lg:col-span-7 text-center lg:text-left space-y-3 sm:space-y-4"
+                        >
+                            <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.04em] bg-gradient-to-b from-[#1d1d1f] via-[#1d1d1f] to-[#4a4a50] bg-clip-text text-transparent leading-[1.15] pb-1 -mb-1">
+                                iPod Mongolia
+                            </h1>
 
-                        <p className="text-sm sm:text-[16px] text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
-                            Ажиллагаа шалгагдсан оригинал{' '}
-                            <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
-                            <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
-                            <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд болон SD карт, батарей солих Custom Modding.
-                        </p>
+                            <p className="text-sm sm:text-[16px] text-[#6e6e73] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                                Ажиллагаа шалгагдсан оригинал{' '}
+                                <strong className="text-[#1d1d1f] font-semibold">iPod Classic</strong>,{' '}
+                                <strong className="text-[#1d1d1f] font-semibold">Mini</strong>,{' '}
+                                <strong className="text-[#1d1d1f] font-semibold">Nano</strong> загварууд болон SD карт, батарей солих Custom Modding.
+                            </p>
 
-                        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    const el = document.getElementById('catalog-section');
-                                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-b from-[#2b2b2f] to-[#111113] hover:from-[#38383d] hover:to-[#18181b] border border-[#1d1d1f] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                            >
-                                <span>Бэлэн загварууд</span>
-                                <span aria-hidden="true">↓</span>
-                            </button>
-                            <Link
-                                to="/ipod"
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#f2f2f7] hover:to-[#e8e8ed] border border-[#d2d2d7] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                            >
-                                <span>Custom Modding</span>
-                                <span aria-hidden="true">→</span>
-                            </Link>
-                        </div>
-                    </motion.div>
+                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const el = document.getElementById('catalog-section');
+                                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-b from-[#2b2b2f] to-[#111113] hover:from-[#38383d] hover:to-[#18181b] border border-[#1d1d1f] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                                >
+                                    <span>Бэлэн загварууд</span>
+                                    <span aria-hidden="true">↓</span>
+                                </button>
+                                <Link
+                                    to="/ipod"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-gradient-to-b from-white to-[#f2f2f7] hover:to-[#e8e8ed] border border-[#d2d2d7] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+                                >
+                                    <span>Custom Modding</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            </div>
 
-                    {/* Seamless Pure-White 6-iPod Family Visual */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 16, scale: 0.985 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.62, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative max-w-[790px] mx-auto -mt-2 sm:-mt-5 pointer-events-none"
-                    >
-                        <img
-                            src="/ipods/ipod-mongolia-hero.webp"
-                            alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
-                            className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none pointer-events-none mix-blend-multiply"
-                        />
-                    </motion.div>
+                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                                <span className="text-[11px] font-mono text-[#6e6e73] uppercase tracking-wider">
+                                    Classic 7:
+                                </span>
+                                {[
+                                    { id: 'black', label: 'Black', dot: '#1d1d1f' },
+                                    { id: 'silver', label: 'Silver', dot: '#d4d4d8' },
+                                ].map((f) => (
+                                    <button
+                                        key={f.id}
+                                        type="button"
+                                        onClick={() => setHeroFinish(f.id)}
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono border transition-all cursor-pointer ${
+                                            heroFinish === f.id
+                                                ? 'bg-[#1d1d1f] text-white border-[#1d1d1f] font-semibold'
+                                                : 'bg-white text-[#424245] border-[#d2d2d7] hover:border-[#86868b]'
+                                        }`}
+                                    >
+                                        <span
+                                            className="w-2.5 h-2.5 rounded-full border border-black/20"
+                                            style={{ backgroundColor: f.dot }}
+                                        />
+                                        <span>{f.label}</span>
+                                    </button>
+                                ))}
+                                <Link
+                                    to="/demo"
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold text-[#0066cc] bg-[#0071e3]/8 hover:bg-[#0071e3]/15 border border-[#0071e3]/20 transition-colors"
+                                >
+                                    <span>Бүх загварыг турших</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            </div>
+                        </motion.div>
+
+                        {/* Right Column: Live Interactive iPod Classic 7 Emulator */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                            className="lg:col-span-5 flex flex-col items-center emu-hero-light"
+                        >
+                            <IpodEmulatorPage
+                                embedded
+                                compact
+                                active
+                                finish={heroFinish}
+                            />
+                        </motion.div>
+                    </div>
 
                     {/* Refined Bento Micro-Pill Trust Strip */}
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                        className="mt-1 grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#f5f5f7]/80 border border-[#e5e5ea]/90"
+                        className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#f5f5f7]/80 border border-[#e5e5ea]/90"
                     >
                         <div className="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2 rounded-xl bg-white/85 border border-[#e5e5ea]/70 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-xs">
                             <span className="w-6 h-6 rounded-lg bg-[#f5f5f7] border border-[#e5e5ea] flex items-center justify-center shrink-0 text-[#1d1d1f]">
@@ -2425,6 +2464,22 @@ export function IpodStorePage() {
                                 );
                             })}
                         </div>
+                    </div>
+                </section>
+                {/* Bottom Family Showcase (moved from Hero) */}
+                <section className="pt-4">
+                    <div className="bg-white rounded-3xl border border-[#e5e5ea] shadow-[0_2px_12px_rgba(0,0,0,0.03)] px-4 sm:px-8 pt-6 pb-5 text-center overflow-hidden">
+                        <div className="max-w-[790px] mx-auto">
+                            <img
+                                src="/ipods/ipod-mongolia-hero.webp"
+                                alt="iPod Mongolia — Classic, Video, Nano болон Mini цуглуулга"
+                                loading="lazy"
+                                className="w-full aspect-[19/9] sm:aspect-[21/9] object-cover object-[50%_55%] block select-none mix-blend-multiply"
+                            />
+                        </div>
+                        <p className="mt-2 text-xs text-[#6e6e73]">
+                            iPod Classic · Video · Nano · Mini — бүх үеийн цуглуулга
+                        </p>
                     </div>
                 </section>
             </main>
